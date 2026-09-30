@@ -9,6 +9,7 @@ interface Props {
   description?: string;
   /** hide the chrome (nav/footer) — used for focused surfaces later */
   bare?: boolean;
+  landing?: boolean;
   ogImage?: string;
 }
 
@@ -16,6 +17,7 @@ const {
   title = "Kex Programming Language",
   description = "Pragmatically functional language for the BEAM VM and more",
   bare = false,
+  landing = false,
   ogImage = "/og.png",
 } = Astro.props;
 
@@ -89,13 +91,13 @@ const structured = {
       href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=JetBrains+Mono:wght@400;500;600&display=swap"
     />
 
-    <meta name="theme-color" content="#fcf5e2" />
+    <meta name="theme-color" content={landing ? "#111210" : "#fcf5e2"} />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <script type="application/ld+json" set:html={JSON.stringify(structured)} />
 
     <meta name="generator" content={Astro.generator} />
   </head>
-  <body class="min-h-screen bg-[var(--color-bg)]">
+  <body class:list={["min-h-screen bg-[var(--color-bg)]", { "landing-page": landing }]}>
     {!bare && <Nav />}
 
     <main>
