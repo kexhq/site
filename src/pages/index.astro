@@ -25,29 +25,34 @@ const features = [
         <div class="hero-actions"><a class="landing-button primary" href="/playground">Try Kex in your browser <span>↗</span></a><a class="landing-button secondary" href="/install">Get started <span>→</span></a></div>
         <div class="hero-meta"><span>OPEN SOURCE</span><span>MIT LICENSED</span><span>BUILT FOR BEAM</span></div>
       </div>
-      <div class="beam-visual" aria-label="Conceptual animation of independent BEAM processes exchanging messages">
-        <div class="beam-toolbar"><span><i></i> BEAM / MESSAGE PASSING</span><button type="button" id="beam-motion" aria-pressed="false" aria-label="Pause process animation">Pause <span aria-hidden="true">Ⅱ</span></button></div>
+      <div class="beam-visual" aria-label="Conceptual animation of a BEAM supervision tree and worker messages">
+        <div class="beam-toolbar"><span><i></i> BEAM / SUPERVISION TREE</span><button type="button" id="beam-motion" aria-pressed="false" aria-label="Pause process animation">Pause <span aria-hidden="true">Ⅱ</span></button></div>
         <svg class="beam-network" viewBox="0 0 560 440" role="img" aria-labelledby="beam-title beam-desc">
-          <title id="beam-title">Small processes. Shared possibilities.</title>
-          <desc id="beam-desc">A coordinator sends messages to three independent workers. Each worker processes its message and sends a reply. This is an illustrative animation, not live runtime telemetry.</desc>
+          <title id="beam-title">A tree of supervisors. A network of workers.</title>
+          <desc id="beam-desc">An application supervisor oversees two supervisors: requests and jobs. Each supervises two workers. Solid amber branches show supervision; dashed green paths carry messages directly between workers. This is a conceptual BEAM diagram.</desc>
           <defs><pattern id="beam-grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="#454a39" /></pattern></defs>
           <rect width="560" height="440" fill="url(#beam-grid)" />
-          <g class="beam-wires" fill="none">
-            <path d="M182 220 C260 220 255 92 360 92" />
-            <path d="M182 220 H360" />
-            <path d="M182 220 C260 220 255 348 360 348" />
+          <g class="supervision-wires" fill="none">
+            <path d="M280 88 V122 H150 V158 M280 122 H410 V158" />
+            <path d="M150 224 V264 H77.5 V302 M150 264 H212.5 V302" />
+            <path d="M410 224 V264 H347.5 V302 M410 264 H482.5 V302" />
           </g>
-          <g class="beam-packets" fill="#ffbb48">
-            <circle class="packet packet-a" r="4" /><circle class="packet packet-b" r="4" /><circle class="packet packet-c" r="4" />
+          <g class="beam-wires message-wires" fill="none">
+            <path d="M77.5 362 C77.5 416 212.5 416 212.5 362" />
+            <path d="M212.5 362 C212.5 438 347.5 438 347.5 362" />
+            <path d="M347.5 362 C347.5 416 482.5 416 482.5 362" />
           </g>
-          <g class="beam-node coordinator"><rect x="38" y="179" width="144" height="82" rx="8" /><circle cx="57" cy="200" r="3" /><text x="70" y="204" class="node-id">PROCESS / 01</text><text x="56" y="235" class="node-name">coordinator</text></g>
-          <g class="beam-node worker worker-a"><rect x="360" y="51" width="162" height="82" rx="8" /><circle cx="379" cy="72" r="3" /><text x="392" y="76" class="node-id">PROCESS / 02</text><text x="378" y="107" class="node-name">worker.alpha</text></g>
-          <g class="beam-node worker worker-b"><rect x="360" y="179" width="162" height="82" rx="8" /><circle cx="379" cy="200" r="3" /><text x="392" y="204" class="node-id">PROCESS / 03</text><text x="378" y="235" class="node-name">worker.beta</text></g>
-          <g class="beam-node worker worker-c"><rect x="360" y="307" width="162" height="82" rx="8" /><circle cx="379" cy="328" r="3" /><text x="392" y="332" class="node-id">PROCESS / 04</text><text x="378" y="363" class="node-name">worker.gamma</text></g>
-          <text x="244" y="77" class="message-label">send →</text><text x="236" y="369" class="message-label">← reply</text>
+          <g class="beam-packets" fill="#c6e59a"><circle class="packet packet-a" r="4" /><circle class="packet packet-b" r="4" /><circle class="packet packet-c" r="4" /></g>
+          <g class="beam-node supervisor"><rect x="200" y="22" width="160" height="66" rx="7" /><circle cx="213" cy="40" r="3" /><text x="223" y="44" class="node-id">ROOT SUPERVISOR</text><text x="213" y="68" class="node-name">application</text></g>
+          <g class="beam-node supervisor"><rect x="60" y="158" width="180" height="66" rx="7" /><circle cx="73" cy="176" r="3" /><text x="83" y="180" class="node-id">SUPERVISOR</text><text x="73" y="204" class="node-name">requests.sup</text></g>
+          <g class="beam-node supervisor"><rect x="320" y="158" width="180" height="66" rx="7" /><circle cx="333" cy="176" r="3" /><text x="343" y="180" class="node-id">SUPERVISOR</text><text x="333" y="204" class="node-name">jobs.sup</text></g>
+          <g class="beam-node worker worker-a"><rect x="20" y="302" width="115" height="60" rx="7" /><circle cx="33" cy="320" r="3" /><text x="43" y="324" class="node-id">WORKER</text><text x="33" y="348" class="node-name">http</text></g>
+          <g class="beam-node worker worker-b"><rect x="155" y="302" width="115" height="60" rx="7" /><circle cx="168" cy="320" r="3" /><text x="178" y="324" class="node-id">WORKER</text><text x="168" y="348" class="node-name">session</text></g>
+          <g class="beam-node worker worker-c"><rect x="290" y="302" width="115" height="60" rx="7" /><circle cx="303" cy="320" r="3" /><text x="313" y="324" class="node-id">WORKER</text><text x="303" y="348" class="node-name">queue</text></g>
+          <g class="beam-node worker worker-d"><rect x="425" y="302" width="115" height="60" rx="7" /><circle cx="438" cy="320" r="3" /><text x="448" y="324" class="node-id">WORKER</text><text x="438" y="348" class="node-name">tasks</text></g>
         </svg>
-        <div class="beam-summary"><span class="asterisk">✳</span><p>Small processes.<br /><strong>Shared possibilities.</strong></p></div>
-        <div class="beam-footer"><span>ISOLATED STATE</span><span>ASYNC MESSAGES</span><span>BEAM POWERED</span></div>
+        <div class="beam-summary"><span class="asterisk">✳</span><p>Independent workers.<br /><strong>Supervised together.</strong></p></div>
+        <div class="beam-footer"><span class="supervision-key">SUPERVISION</span><span class="message-key">WORKER MESSAGES</span></div>
       </div>
     </div>
     <div class="hero-bottom"><span>GOOD IDEAS PLAY WELL TOGETHER.</span><a href="#language">Meet the language <span>↓</span></a></div>

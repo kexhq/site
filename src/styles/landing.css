@@ -69,7 +69,7 @@
 .beam-toolbar {display:flex;justify-content:space-between;align-items:center;padding:15px 18px;border-bottom:1px solid #303728;font:10px var(--font-mono);letter-spacing:.04em;color:#afb5a1;gap:12px}
 .beam-toolbar>span {display:flex;align-items:center;gap:8px}.beam-toolbar i {width:6px;height:6px;background:#bbd68b;border-radius:50%}.beam-toolbar button {color:#e1e5d6;cursor:pointer;padding:6px;border-radius:3px}.beam-toolbar button:hover {background:#343b2a}.beam-toolbar button span {margin-left:7px;color:var(--color-accent)}
 .beam-network {display:block;width:100%;height:auto;overflow:visible}.beam-wires {stroke:#657448;stroke-width:1.5}.beam-node rect {fill:#22271c;stroke:#505c3a;stroke-width:1}.beam-node circle {fill:#bdd893}.beam-node text {font-family:var(--font-mono)}.node-id {font-size:10px;fill:#a3ad93;letter-spacing:1px}.node-name {font-size:14px;fill:#e9eddf}.coordinator rect {stroke:#bc934b;fill:#302a1a}.coordinator circle {fill:#ffbb48}.message-label {font:10px var(--font-mono);fill:#b4bc9d}
-.packet {offset-rotate:0deg;filter:drop-shadow(0 0 5px #ffbb48);animation:beam-message 6s linear infinite;offset-distance:0%}.packet-a {offset-path:path('M182 220 C260 220 255 92 360 92')}.packet-b {offset-path:path('M182 220 L360 220');animation-delay:-2s}.packet-c {offset-path:path('M182 220 C260 220 255 348 360 348');animation-delay:-4s}
+.packet {offset-rotate:0deg;filter:drop-shadow(0 0 5px #ffbb48);animation:beam-message 6s linear infinite;offset-distance:0%}.packet-a {offset-path:path('M77.5 362 C77.5 416 212.5 416 212.5 362')}.packet-b {offset-path:path('M212.5 362 C212.5 438 347.5 438 347.5 362');animation-delay:-2s}.packet-c {offset-path:path('M347.5 362 C347.5 416 482.5 416 482.5 362');animation-delay:-4s}
 .worker rect {animation:beam-receive 6s linear infinite}.worker-b rect {animation-delay:-2s}.worker-c rect {animation-delay:-4s}
 @keyframes beam-message {0%,8% {offset-distance:0%;opacity:0}12% {opacity:1}40% {offset-distance:100%;opacity:1;fill:#ffbb48}45%,53% {offset-distance:100%;opacity:0}57% {opacity:1;fill:#c6e59a}85% {offset-distance:0%;opacity:1;fill:#c6e59a}90%,100% {offset-distance:0%;opacity:0}}
 @keyframes beam-receive {0%,37%,65%,100% {stroke:#505c3a;fill:#22271c}42%,55% {stroke:#ffbb48;fill:#393321}}
@@ -78,3 +78,14 @@
 @media(max-width:800px) {.beam-visual {max-width:600px;width:100%;margin-inline:auto;transform:none}.beam-summary p {font-size:25px}.beam-toolbar {font-size:11px}}
 @media(max-width:480px) {.beam-toolbar {font-size:9px;padding:12px}.beam-footer {font-size:8px;padding:12px}.beam-summary p {font-size:21px}}
 @media(prefers-reduced-motion:reduce) {.beam-packets {display:none}.beam-toolbar button {display:none}}
+
+/* Supervision is a hierarchy; worker messages travel on separate paths. */
+.supervision-wires {stroke:#bd934b;stroke-width:1.5}
+.supervisor rect {fill:#302a1a;stroke:#bc934b}
+.supervisor circle {fill:#ffbb48}
+.supervisor .node-id {font-size:9px;letter-spacing:.5px;fill:#e6c386}
+.message-wires {stroke:#78915b;stroke-dasharray:4 5}
+.worker-d rect {animation-delay:-1s}
+.beam-footer>span {display:flex;align-items:center;gap:8px}
+.beam-footer>span:before {content:'';display:inline-block;width:20px;border-top:2px solid #bd934b}
+.beam-footer>.message-key:before {border-top:2px dashed #98b773}
