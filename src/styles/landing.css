@@ -89,3 +89,30 @@
 .beam-footer>span {display:flex;align-items:center;gap:8px}
 .beam-footer>span:before {content:'';display:inline-block;width:20px;border-top:2px solid #bd934b}
 .beam-footer>.message-key:before {border-top:2px dashed #98b773}
+/* Direct manipulation replaces the decorative looping activity. */
+.beam-visual {transform:none}
+.beam-node.worker {cursor:pointer;outline:none}
+.beam-node.worker rect {animation:none;transition:fill .15s,stroke .15s}
+.beam-node.worker:hover rect,.beam-node.worker:focus-visible rect {stroke:#f2f1e9;stroke-width:2}
+.beam-node.worker.is-selected rect {stroke:#ffbb48;stroke-width:2}
+.beam-node.worker.is-receiving rect {fill:#3b502b}
+.beam-node.worker[data-state=crashed] rect {fill:#49271f;stroke:#f18d77}
+.beam-node.worker[data-state=crashed] circle {fill:#f18d77}
+.beam-node.worker[data-state=restarting] rect,.supervisor.is-restarting rect {fill:#43391e;stroke:#ffce78}
+.beam-node.worker[data-state=restarting] circle {fill:#ffce78}
+.beam-node.worker .node-id {font-size:9px;letter-spacing:0}
+.beam-demo-controls {padding:0 20px 16px}
+.beam-demo-heading {display:flex;flex-wrap:wrap;gap:8px 15px;justify-content:space-between;align-items:center}
+.beam-demo-heading strong {font-size:18px;letter-spacing:-.04em;font-weight:600}
+.beam-demo-heading>span {font:10px var(--font-mono);color:var(--color-faint)}
+.beam-demo-controls>p {font-size:14px;line-height:1.6;color:var(--color-muted);margin-top:10px}
+.beam-demo-actions {display:flex;flex-wrap:wrap;gap:8px;margin-block:15px;align-items:center}
+.beam-demo-actions>span {font:12px var(--font-mono);color:#e7c388;margin-right:auto}
+.beam-demo-actions button {font-size:12px;padding:10px 12px;border:1px solid #626a51;border-radius:4px;cursor:pointer;background:#29311f;color:#dcebc9}
+.beam-demo-actions #beam-crash {border-color:#775047;background:#39261e;color:#ffc4ae}
+.beam-demo-actions button:hover:not(:disabled) {filter:brightness(1.25)}
+.beam-demo-actions button:disabled {opacity:.4;cursor:not-allowed}
+.beam-demo-metrics {display:flex;flex-wrap:wrap;gap:15px;font:11px var(--font-mono);color:var(--color-muted)}
+.beam-demo-metrics b {color:#dcebc9;font-weight:500}
+.beam-demo-controls #beam-event {min-height:3.2em;font:12px/1.6 var(--font-mono);border-top:1px solid var(--color-line);padding-top:12px;margin-top:15px;color:#bec6ad}
+@media(prefers-reduced-motion:reduce) {.beam-toolbar button {display:block}}
