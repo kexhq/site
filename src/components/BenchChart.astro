@@ -110,7 +110,9 @@ const shortDate = (d: string) =>
   ))}
 
   <p class="bench-source">
-    Each round runs on one Ubuntu runner in GitHub Actions, in shuffled order. We take the median time ratio for each program and the geometric mean across programs.
+    Kex {latest.kexVersion} · <time datetime={latest.date}>{latest.date}</time> · {latest.benchmarks.length} programs.
+    Each round runs in shuffled order on the same GitHub Actions Ubuntu runner.
+    The overall comparison uses the geometric mean of the median time ratios for each program.
     <a href={BENCH_SITE}>Full results on bench.kex.run ↗</a>
   </p>
   <div class="bench-tooltip" role="tooltip" hidden></div>

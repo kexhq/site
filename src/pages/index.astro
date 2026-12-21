@@ -19,13 +19,6 @@ const release = await latestRelease();
 const bench = await benchData();
 const vsErlang = speedPhrase(bench.latest.erlang);
 const vsElixir = speedPhrase(bench.latest.elixir);
-const benchDate = new Date(`${bench.latest.date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
-const slowerThanErlang = bench.latest.benchmarks
-  .filter((b) => b.erlang >= 1.03) // within 3% is noise, not "slower"
-  .sort((a, b) => b.erlang - a.erlang)
-  .map((b) => b.benchmark);
-const list = (xs: string[]) => xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
-
 const run = (command: string, output: string) => `$ ${command}\n${output.replace(/\n+$/, "")}`;
 const oops = (code: string) => `${OOPS}/${code}/`;
 
@@ -204,10 +197,6 @@ end`,
             ? "Faster than Erlang and Elixir"
             : "Benchmarks"}
         </h2>
-        <p class="sec-lead mt-4">
-          We benchmark Kex against Erlang and Elixir every night. On {benchDate}, Kex {bench.latest.kexVersion} ran {vsErlang.amount} {vsErlang.word} than Erlang and {vsElixir.amount} {vsElixir.word} than Elixir across {bench.latest.benchmarks.length} programs.
-          {slowerThanErlang.length > 0 && ` Erlang led by at least 3% on ${list(slowerThanErlang)}.`}
-        </p>
       </div>
       <div class="mt-8 max-w-4xl"><BenchChart tiles={false} /></div>
     </div>
