@@ -1,0 +1,60 @@
+---
+const script = "https://kex.run/install.sh";
+const command = `curl -fsSL ${script} | sh`;
+---
+
+<div class="quick-install">
+  <div class="command">
+    <code>{command}</code>
+    <button type="button" aria-label="Copy install command" aria-live="polite">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <rect x="8" y="8" width="13" height="13" rx="2" />
+        <path d="M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2" />
+      </svg>
+    </button>
+  </div>
+  <div class="details">
+    <a href={script}>View install script</a>
+    <span role="status"></span>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>(".quick-install").forEach(root => {
+    const code = root.querySelector("code")!;
+    const status = root.querySelector<HTMLElement>('[role="status"]')!;
+    let timer: number;
+    root.querySelector("button")!.addEventListener("click", async () => {
+      clearTimeout(timer);
+      try {
+        await navigator.clipboard.writeText(code.textContent!);
+        status.textContent = "Copied!";
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        status.textContent = "Copy the selected command";
+      }
+      timer = window.setTimeout(() => { status.textContent = ""; }, 3000);
+    });
+  });
+</script>
+
+<style>
+  .quick-install { max-width: 34rem; min-width: 0; margin-top: 1.25rem; }
+  .command {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--color-code-border);
+    border-radius: .6rem;
+    background: var(--color-code-bg);
+    color: #ffe2aa;
+  }
+  code { flex: 1; min-width: 0; padding: .8rem .9rem; font-size: .875rem; overflow-wrap: anywhere; user-select: all; }
+  button { display: grid; place-items: center; width: 44px; min-height: 44px; align-self: stretch; cursor: pointer; color: #ffca70; border-left: 1px solid var(--color-code-border); }
+  button:hover { color: white; background: #ffffff0d; }
+  .details { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-top: .5rem; font-size: .875rem; color: var(--color-muted); }
+  a { text-decoration: underline; text-underline-offset: .2em; color: var(--color-accent-strong); }
+</style>

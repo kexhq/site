@@ -1,4 +1,5 @@
 ---
+import InstallCommand from "~/components/InstallCommand.astro";
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import ShellBlock from "~/components/ShellBlock.astro";
 import InstallCard from "~/components/InstallCard.astro";
@@ -8,7 +9,7 @@ import { REPO, latestRelease } from "~/data/site";
 
 const release = await latestRelease();
 
-const quickInstall = `brew tap kexhq/tey
+const brewInstall = `brew tap kexhq/tey
 brew install kexhq/tey/tey
 tey kex install`;
 
@@ -46,7 +47,7 @@ const CODE =
 
 <BaseLayout
   title="Installation | Kex"
-  description="Install the kex compiler with Homebrew via Tey, run it in Docker, or build from source."
+  description="Install Kex and Tey with the install script or Homebrew, run Kex in Docker, or build from source."
 >
   <section
     class="border-b border-[var(--color-line)] bg-[var(--color-bg-subtle)]"
@@ -60,8 +61,12 @@ const CODE =
       <p
         class="mt-3 max-w-2xl text-[16px] leading-relaxed text-[var(--color-muted)]"
       >
-        Three commands with Homebrew and you're running the latest release.
-        Prefer Docker or building from source? Those work too.
+        On macOS or Linux, run this command to install Tey and the latest stable version of Kex.
+        You’ll need Erlang/OTP 27 or later. Linux also requires glibc 2.38 or later.
+      </p>
+      <InstallCommand />
+      <p class="mt-4 max-w-2xl text-[16px] leading-relaxed text-[var(--color-muted)]">
+        Follow the installer’s instructions to add Tey to your <code>PATH</code>, then run <code>kex --version</code>.
       </p>
       <p class="mt-3 font-mono text-[12.5px] text-[var(--color-faint)]">
         latest stable:
@@ -84,9 +89,7 @@ const CODE =
           title="Homebrew"
           icon={ICONS.brew}
           description="Sets up Tey, which installs and manages Kex versions. macOS and Linux."
-          code={quickInstall}
-          tag="Recommended"
-          tagClass="bg-[var(--color-accent-soft)] text-[var(--color-accent-ink)]"
+          code={brewInstall}
         />
 
         <InstallCard
@@ -142,7 +145,7 @@ const CODE =
                 class="mt-2 max-w-2xl text-[15px] leading-relaxed text-[var(--color-muted)]"
               >
                 For contributors, packagers, or anyone who prefers a self-built
-                binary. Most users should use Homebrew or Docker above.
+                binary. For a prebuilt release, use the install script above.
               </p>
             </div>
             <span

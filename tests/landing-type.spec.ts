@@ -19,3 +19,19 @@ for (const width of [375, 1024, 1440]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }
+
+test("the homepage and install page copy the README install command", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const command = "curl -fsSL https://kex.run/install.sh | sh";
+  for (const path of ["/", "/install"]) {
+    await page.goto(path);
+    for (const block of await page.locator(".quick-install").all()) {
+      await expect(block.locator("code")).toHaveText(command);
+      await expect(block.getByRole("link")).toHaveAttribute("href", "https://kex.run/install.sh");
+      await block.getByRole("button", { name: "Copy install command" }).click();
+      await expect(block.getByRole("status")).toHaveText("Copied!");
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(command);
+    }
+    await expect(page.locator(".quick-install").first()).toBeVisible();
+  }
+});
