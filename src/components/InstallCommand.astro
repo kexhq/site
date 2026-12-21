@@ -1,6 +1,10 @@
 ---
+interface Props {
+  command?: string;
+  note?: string;
+}
 const script = "https://kex.run/install.sh";
-const command = `curl -fsSL ${script} | sh`;
+const { command = `curl -fsSL ${script} | sh`, note } = Astro.props;
 ---
 
 <div class="quick-install">
@@ -14,7 +18,9 @@ const command = `curl -fsSL ${script} | sh`;
     </button>
   </div>
   <div class="details">
-    <span>macOS and Linux, needs Erlang/OTP 27 or later · <a href={script}>view the script</a></span>
+    {note
+      ? <span>{note}</span>
+      : <span>macOS and Linux, needs Erlang/OTP 27 or later · <a href={script}>view the script</a></span>}
     <span role="status"></span>
   </div>
 </div>
@@ -52,7 +58,7 @@ const command = `curl -fsSL ${script} | sh`;
     background: var(--color-code-bg);
     color: #ffe2aa;
   }
-  code { flex: 1; min-width: 0; padding: .8rem .9rem; font-size: .875rem; white-space: nowrap; overflow-x: auto; user-select: all; }
+  code { flex: 1; min-width: 0; padding: .8rem .9rem; font-size: .875rem; white-space: pre; overflow-x: auto; user-select: all; }
   button { display: grid; place-items: center; width: 44px; min-height: 44px; align-self: stretch; cursor: pointer; color: #ffca70; border-left: 1px solid var(--color-code-border); }
   button:hover { color: white; background: #ffffff0d; }
   .details { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-top: .5rem; font-size: .875rem; color: var(--color-muted); }

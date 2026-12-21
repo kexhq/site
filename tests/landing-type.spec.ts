@@ -26,14 +26,18 @@ for (const width of [375, 1024, 1440]) {
 test("the homepage and install page copy the README install command", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   const command = "curl -fsSL https://kex.run/install.sh | sh";
+  const brew = "brew tap kexhq/tey\nbrew install kexhq/tey/tey";
   for (const path of ["/", "/install"]) {
     await page.goto(path);
     for (const block of await page.locator(".quick-install").all()) {
-      await expect(block.locator("code")).toHaveText(command);
-      await expect(block.getByRole("link")).toHaveAttribute("href", "https://kex.run/install.sh");
+      const shown = (await block.locator("code").textContent())!;
+      expect([command, brew]).toContain(shown);
+      if (shown === command) {
+        await expect(block.getByRole("link")).toHaveAttribute("href", "https://kex.run/install.sh");
+      }
       await block.getByRole("button", { name: "Copy install command" }).click();
       await expect(block.getByRole("status")).toHaveText("Copied!");
-      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(command);
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(shown);
     }
     await expect(page.locator(".quick-install").first()).toBeVisible();
   }
