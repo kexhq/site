@@ -11,8 +11,8 @@ for (const width of [375, 1024, 1440]) {
     const fonts = (selector: string) => page.locator(selector).evaluateAll(nodes =>
       [...new Set(nodes.map(n => getComputedStyle(n).fontFamily.split(",")[0].replaceAll('"', "")))]
     );
-    expect(await fonts(".home :is(h1, h2, h3, strong, dt), a, button")).toEqual(["Fraunces"]);
-    expect(await fonts(".pitch p, .prose-block p, .sec-lead, .tools dd, .bench-name, footer p")).toEqual(["Cabin"]);
+    expect(await fonts(".home :is(h1, h2, h3, strong, dt), .home a:not(nav a), button")).toEqual(["Fraunces"]);
+    expect(await fonts(".pitch p, .prose-block p, .sec-lead, .tools dd, .bench-name, footer p, footer a, nav a, #site-header a:not(.kex-wordmark)")).toEqual(["Cabin"]);
     await expect(page.locator("#panel-hello pre code").first()).toHaveCSS("font-family", /IBM Plex Mono/);
     const sizes = await page.locator(".pitch p, .prose-block p, .sec-lead, .tools dd").evaluateAll(nodes => [...new Set(nodes.map(n => getComputedStyle(n).fontSize))]);
     expect(sizes).toEqual(["17px"]);
