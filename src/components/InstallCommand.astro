@@ -11,10 +11,11 @@ const { command = `curl -fsSL ${script} | sh`, note } = Astro.props;
   <div class="command">
     <code>{command}</code>
     <button type="button" aria-label="Copy install command" aria-live="polite">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <rect x="8" y="8" width="13" height="13" rx="2" />
         <path d="M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2" />
       </svg>
+      Copy
     </button>
   </div>
   <div class="details">
@@ -52,15 +53,27 @@ const { command = `curl -fsSL ${script} | sh`, note } = Astro.props;
   .quick-install { max-width: 34rem; min-width: 0; margin-top: 1.25rem; }
   .command {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     border: 1px solid var(--color-code-border);
     border-radius: .6rem;
     background: var(--color-code-bg);
     color: #ffe2aa;
   }
   code { flex: 1; min-width: 0; padding: .8rem .9rem; font-size: .875rem; white-space: pre; overflow-x: auto; user-select: all; }
-  button { display: grid; place-items: center; width: 44px; min-height: 44px; align-self: stretch; cursor: pointer; color: #ffca70; border-left: 1px solid var(--color-code-border); }
-  button:hover { color: white; background: #ffffff0d; }
+  /* the same small "Copy" as the code windows' toolbars */
+  button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    margin: 8px 8px 0 0;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font: 11px var(--font-mono);
+    color: #9a9ab0;
+    cursor: pointer;
+  }
+  button:hover { color: #e6e6f0; background: #ffffff0d; }
   .details { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-top: .5rem; font-size: .875rem; color: var(--color-muted); }
   a { text-decoration: underline; text-underline-offset: .2em; color: var(--color-accent-strong); }
 </style>
