@@ -2,6 +2,14 @@ import generics from "~/examples/generics.kex?raw";
 import dates from "~/examples/dates.kex?raw";
 import router from "~/examples/router.kex?raw";
 import purityFull from "~/examples/purity.kex?raw";
+import brew from "~/examples/hero/brew.kex?raw";
+import christmas from "~/examples/hero/christmas.kex?raw";
+import functor from "~/examples/hero/functor.kex?raw";
+import kettle from "~/examples/hero/kettle.kex?raw";
+import monad from "~/examples/hero/monad.kex?raw";
+import orders from "~/examples/hero/orders.kex?raw";
+import tab from "~/examples/hero/tab.kex?raw";
+import { SERVER_KEX } from "~/data/landing";
 
 export interface Example {
   slug: string;
@@ -287,5 +295,78 @@ end`,
     source: "router.kex",
     code: router,
     output: "GET /users",
+  },
+  // The homepage shows these too (src/pages/index.astro).
+  {
+    slug: "christmas",
+    title: "Dates and cultures",
+    tagline: "Add days or hours with plain numbers, then ask what day it is.",
+    category: "Basics",
+    source: "examples/christmas.kex",
+    code: christmas.trimEnd(),
+    output: "Friday\n2027-01-01\nSaturday\n2026. december 26., szombat\n01:00:00",
+  },
+  {
+    slug: "orders",
+    title: "Sum types",
+    tagline: "One clause per state of the order. Leave one out and it doesn’t compile.",
+    category: "Types",
+    source: "examples/orders.kex",
+    code: orders.trimEnd(),
+    output: 'shipped: Shipped("1Z999")\nrefused: not paid yet\nrefused: cancelled: no stock',
+  },
+  {
+    slug: "kettle",
+    title: "Units of measure",
+    tagline: "Power times time is energy, and the compiler works that out. Adding a kilowatt to a minute doesn’t compile.",
+    category: "Types",
+    source: "examples/kettle.kex",
+    code: kettle.trimEnd(),
+    output: "480000.0 J\n48.67 kWh\n€14.60 a year",
+  },
+  {
+    slug: "tab",
+    title: "Make",
+    tagline: "Functions on a record go in a make block. Call one with ! and it mutates the var; only a var takes it.",
+    category: "Types",
+    source: "examples/tab.kex",
+    code: tab.trimEnd(),
+    output: "table 4: 3 items, 1050 cents\ntable 4: 0 items, 0 cents",
+  },
+  {
+    slug: "functor",
+    title: "Higher-kinded types",
+    tagline: "One function for anything you can map over, including your own types.",
+    category: "Types",
+    source: "examples/functor.kex",
+    code: functor.trimEnd(),
+    output: "[360, 280]\nJust(400) : Optional<Integer>\n[800, 200]",
+  },
+  {
+    slug: "monad",
+    title: "Monads",
+    tagline: "Optionals stop at None, results at the first Error, and lists try every pair. Same function.",
+    category: "Types",
+    source: "examples/monad.kex",
+    code: monad.trimEnd(),
+    output: 'Just(3) : Optional<Integer>\nNone : Optional\nOk(42) : Result<Integer, ?>\nError("no price") : Result<?, String>\n[11, 21, 12, 22] : [Integer]',
+  },
+  {
+    slug: "brew",
+    title: "Processes",
+    tagline: "Each drink brews in its own process, so three take as long as the slowest.",
+    category: "Effects",
+    source: "examples/brew.kex",
+    code: brew.trimEnd(),
+    output: "latte after 300 ms\ntea after 100 ms\nmocha after 200 ms\nall three in 327 ms, not 600",
+  },
+  {
+    slug: "shopping-list",
+    title: "Typed server",
+    tagline: "An OTP server whose calls are type-checked.",
+    category: "Effects",
+    source: "examples/shopping_list.kex",
+    code: SERVER_KEX,
+    output: '1\n2\n["milk", "coffee"]',
   },
 ];

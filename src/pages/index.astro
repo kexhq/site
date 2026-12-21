@@ -35,17 +35,8 @@ const CHECKOUT_SPEC = `describe("total") do
   end
 end`;
 import rodolfo from "~/examples/rodolfo.kex?raw";
-// Hero examples written for this page. Each was checked and run with kex
-// 0.4.0-rc.7; the outputs below are what it printed.
-import christmas from "~/examples/hero/christmas.kex?raw";
-import orders from "~/examples/hero/orders.kex?raw";
-import kettle from "~/examples/hero/kettle.kex?raw";
-import functor from "~/examples/hero/functor.kex?raw";
-import monad from "~/examples/hero/monad.kex?raw";
-import tasks from "~/examples/hero/brew.kex?raw";
-import tab from "~/examples/hero/tab.kex?raw";
 import { SHOWCASE } from "~/data/showcase";
-import { EXAMPLES } from "~/data/examples";
+import { EXAMPLES, exampleFilename } from "~/data/examples";
 // Real `kex --colors` output, kex 0.4.0-rc.7. Refresh by re-running the
 // compiler on the two programs shown in the comments of each file's section.
 import checkoutOut from "~/data/terminal/checkout.ansi?raw";
@@ -83,84 +74,32 @@ const showcase = (slug: string) => {
   if (!ex) throw new Error(`Missing showcase example ${slug}`);
   return ex;
 };
+// The same examples as on /examples, under the homepage's shorter titles.
+const gallery = (slug: string, title?: string) => {
+  const ex = EXAMPLES.find((e) => e.slug === slug);
+  if (!ex?.output) throw new Error(`Missing example or output: ${slug}`);
+  return {
+    slug: ex.slug,
+    title: title ?? ex.title,
+    source: ex.source,
+    file: exampleFilename(ex),
+    code: ex.code,
+    output: ex.output,
+    blurb: ex.tagline,
+  };
+};
 // A short example first; the typed server has its own section below.
 const examples = [
   showcase("pattern-matching"),
   { ...hello, output: hello.output, blurb: "That’s the whole program." },
-  {
-    slug: "dates",
-    title: "Dates",
-    source: "",
-    file: "christmas.kex",
-    code: christmas.trimEnd(),
-    output:
-      "Friday\n2027-01-01\nSaturday\n2026. december 26., szombat\n01:00:00",
-    blurb: "Add days or hours with plain numbers, then ask what day it is.",
-  },
-  {
-    slug: "sum-types",
-    title: "Sum types",
-    source: "",
-    file: "orders.kex",
-    code: orders.trimEnd(),
-    output:
-      'shipped: Shipped("1Z999")\nrefused: not paid yet\nrefused: cancelled: no stock',
-    blurb:
-      "One clause per state of the order. Leave one out and it doesn’t compile.",
-  },
-  {
-    slug: "units",
-    title: "Units of measure",
-    source: "",
-    file: "kettle.kex",
-    code: kettle.trimEnd(),
-    output: "480000.0 J\n48.67 kWh\n€14.60 a year",
-    blurb:
-      "Power times time is energy, and the compiler works that out. Adding a kilowatt to a minute doesn’t compile.",
-  },
-  {
-    slug: "make",
-    title: "Make",
-    source: "",
-    file: "tab.kex",
-    code: tab.trimEnd(),
-    output: "table 4: 3 items, 1050 cents\ntable 4: 0 items, 0 cents",
-    blurb:
-      "Functions on a record go in a make block. Call one with ! and it mutates the var; only a var takes it.",
-  },
+  gallery("christmas", "Dates"),
+  gallery("orders"),
+  gallery("kettle"),
+  gallery("tab"),
   showcase("traits"),
-  {
-    slug: "functor",
-    title: "Higher-kinded types",
-    source: "",
-    file: "functor.kex",
-    code: functor.trimEnd(),
-    output: "[360, 280]\nJust(400) : Optional<Integer>\n[800, 200]",
-    blurb:
-      "One function for anything you can map over, including your own types.",
-  },
-  {
-    slug: "monad",
-    title: "Monads",
-    source: "",
-    file: "monad.kex",
-    code: monad.trimEnd(),
-    output:
-      'Just(3) : Optional<Integer>\nNone : Optional\nOk(42) : Result<Integer, ?>\nError("no price") : Result<?, String>\n[11, 21, 12, 22] : [Integer]',
-    blurb:
-      "Optionals stop at None, results at the first Error, and lists try every pair. Same function.",
-  },
-  {
-    slug: "tasks",
-    title: "Processes",
-    source: "",
-    file: "brew.kex",
-    code: tasks.trimEnd(),
-    output:
-      "latte after 300 ms\ntea after 100 ms\nmocha after 200 ms\nall three in 327 ms, not 600",
-    blurb:
-      "Each drink brews in its own process, so three take as long as the slowest.",
-  },
+  gallery("functor"),
+  gallery("monad"),
+  gallery("brew"),
   {
     slug: "typed-server",
     blurb: "",
