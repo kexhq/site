@@ -6,8 +6,9 @@ import BaseLayout from "~/layouts/BaseLayout.astro";
 import Code from "~/components/Code.astro";
 import BenchChart from "~/components/BenchChart.astro";
 import LatestRelease from "~/components/LatestRelease.astro";
-import { OOPS, latestRelease, repoBlob, guidePage } from "~/data/site";
+import { OOPS, latestRelease, repoBlob, guidePage, docsGuide } from "~/data/site";
 const overview = await guidePage("overview");
+const guideHome = await docsGuide();
 import { benchData, speedPhrase } from "~/data/bench";
 import { SERVER_KEX, SERVER_ELIXIR, SERVER_ERLANG } from "~/data/landing";
 
@@ -209,8 +210,8 @@ const examples = [
             <a href="/playground" class="install-link">
               Try it in the browser
             </a>
-            <a href="/install" class="link">
-              Installation guide
+            <a href={guideHome} class="link">
+              Read the guide
             </a>
           </div>
           <div class="release">

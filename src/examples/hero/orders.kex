@@ -4,10 +4,10 @@ type Order = Placed
            | Cancelled(String)
 
 ship : Order -> String -> Order or! String
-let ship(Paid(_), id)         = Ok(Shipped(id))
-let ship(Placed, _)           = Error("not paid yet")
-let ship(Shipped(_), _)       = Error("already shipped")
-let ship(Cancelled(why), _)   = Error("cancelled: ${why}")
+let ship(Paid(_), id)       = Ok(Shipped(id))
+let ship(Placed, _)         = Error("not paid yet")
+let ship(Shipped(_), _)     = Error("already shipped")
+let ship(Cancelled(why), _) = Error("cancelled: ${why}")
 
 main do
   let orders = [Paid(1200), Placed, Cancelled("no stock")]
