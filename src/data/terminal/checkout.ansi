@@ -1,0 +1,5 @@
+[90mcheckout.kex:4:15:[0m [1m[31m[KEXEF-0001]: Error[0m, cannot call foul function '[36mDateTime[0m.now' from pure context
+[90m  |[0m
+[90m4 |[0m   [36mDateTime[0m.now().hour == [33m17[0m [35mthen[0m sum * [33m8[0m / [33m10[0m [35melse[0m sum
+[90m  |[0m   [31m^^^^^^^^^^^^^^[0m
+[1m[35mAborted:[0m 1 type error. Fix them before running, or skip the check with --no-check.

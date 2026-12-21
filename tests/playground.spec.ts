@@ -477,7 +477,7 @@ test.describe("Open in Playground links", () => {
     page,
   }) => {
     await page.goto("/");
-    await expect(page.locator("#panel-typed-server")).toBeVisible();
+    await expect(page.locator("#panel-pattern-matching")).toBeVisible();
     await expect(page.locator("[data-showcase-tab]").last()).toHaveText("Web server");
     for (const panel of await page.locator("[data-showcase-panel]").all()) {
       const local = (await panel.getAttribute("data-showcase-panel")) === "rodolfo";

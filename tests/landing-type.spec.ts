@@ -16,7 +16,7 @@ for (const width of [375, 1024, 1440]) {
     expect(await fonts(".home :is(h1, h2, h3, strong, dt), .home a:not(nav a, figure a)")).toEqual(["Fraunces"]);
     expect(await fonts(".picks button, .home figure :is(a, button), .bench-filter button")).toEqual(["Cabin"]);
     expect(await fonts(".pitch p, .prose-block p, .sec-lead, .tools dd, .bench-name, footer p, footer a, nav a, #site-header a:not(.kex-wordmark)")).toEqual(["Cabin"]);
-    await expect(page.locator("#panel-typed-server pre code").first()).toHaveCSS("font-family", /IBM Plex Mono/);
+    await expect(page.locator("#panel-pattern-matching pre code").first()).toHaveCSS("font-family", /IBM Plex Mono/);
     const sizes = await page.locator(".pitch p, .prose-block p, .sec-lead, .tools dd").evaluateAll(nodes => [...new Set(nodes.map(n => getComputedStyle(n).fontSize))]);
     expect(sizes).toEqual(["17px"]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

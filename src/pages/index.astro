@@ -7,17 +7,37 @@ import LatestRelease from "~/components/LatestRelease.astro";
 import { OOPS, latestRelease, repoBlob, guidePage } from "~/data/site";
 const overview = await guidePage("overview");
 import { benchData, speedPhrase } from "~/data/bench";
-import { SERVER_KEX, SERVER_ELIXIR, SERVER_ERLANG, EFFECTS_CODE, EFFECTS_SPEC } from "~/data/landing";
+import { SERVER_KEX, SERVER_ELIXIR, SERVER_ERLANG } from "~/data/landing";
+
+// The effects story. Each step was checked with kex 0.4.0-rc.7: the second
+// gives checkout.ansi (`kex --colors checkout.kex`), the spec passes.
+const CHECKOUT_BEFORE = `# Prices are in cents.
+let total(prices: [Integer]) -> Integer = prices.sum`;
+const CHECKOUT_AFTER = `# Prices are in cents. 20% off between five and six.
+let total(prices: [Integer]) -> Integer do
+  let sum = prices.sum
+  DateTime.now().hour == 17 then sum * 8 / 10 else sum
+end`;
+const CHECKOUT_SPEC = `describe("total") do
+  it("takes 20% off at happy hour") do
+    let fiveThirty = DateTime.parse("2026-07-30T17:30:00Z").try
+    with Time.Clock = Mock.Clock { at: fiveThirty } do
+      Assert.equal(total([450, 350]), 640)
+    end
+  end
+end`;
 import rodolfo from "~/examples/rodolfo.kex?raw";
 import { SHOWCASE } from "~/data/showcase";
 import { EXAMPLES } from "~/data/examples";
 // Real `kex --colors` output, kex 0.4.0-rc.7. Refresh by re-running the
 // compiler on the two programs shown in the comments of each file's section.
-import unitsOut from "~/data/terminal/units.ansi?raw";
-import shapesOut from "~/data/terminal/shapes.ansi?raw";
+import checkoutOut from "~/data/terminal/checkout.ansi?raw";
 import serverOut from "~/data/terminal/server.ansi?raw";
 
 const release = await latestRelease();
+// The page shows 0.4 code. Until 0.4.0 is out, say so next to the release.
+const [major = 0, minor = 0] = release.tag.replace(/^v/, "").split(".").map(Number);
+const before04 = major === 0 && minor < 4;
 const bench = await benchData();
 const vsErlang = speedPhrase(bench.latest.erlang);
 const vsElixir = speedPhrase(bench.latest.elixir);
@@ -33,11 +53,10 @@ const showcase = (slug: string) => {
   if (!ex) throw new Error(`Missing showcase example ${slug}`);
   return ex;
 };
-// Typed server first: it's the one thing on this list no other BEAM language does.
+// A short example first; the typed server has its own section below.
 const examples = [
-  { slug: "typed-server", blurb: "", title: "Typed server", code: SERVER_KEX, output: `1\n2\n["milk", "coffee"]`, source: "" },
-  { ...hello, output: hello.output, blurb: "That’s the whole program." },
   showcase("pattern-matching"),
+  { ...hello, output: hello.output, blurb: "That’s the whole program." },
   showcase("sum-types"),
   {
     slug: "sprint", title: "Units of measure", source: "examples/units_si.kex",
@@ -55,6 +74,7 @@ end`,
   },
   showcase("traits"),
   showcase("processes"),
+  { slug: "typed-server", blurb: "", title: "Typed server", code: SERVER_KEX, output: `1\n2\n["milk", "coffee"]`, source: "" },
   { slug: "rodolfo", title: "Web server", source: "rodolfo.kex", code: rodolfo, output: "", blurb: "" },
 ];
 ---
@@ -76,7 +96,7 @@ end`,
           <a href="/playground" class="install-link">Try it in the browser</a>
           <a href="/install" class="link">Installation guide</a>
         </div>
-        <div class="release">Latest release <a href={release.url} data-release-url data-release-tag>{release.tag}</a></div>
+        <div class="release">Latest release <a href={release.url} data-release-url data-release-tag>{release.tag}</a>{before04 && <>. The examples on this page are for Kex 0.4, coming soon.</>}</div>
       </div>
 
       <div data-showcase>
@@ -107,8 +127,8 @@ end`,
 
   <!-- ===================== WHAT IT IS ===================== -->
   <section class="bg-honey border-y border-[var(--color-line)]">
-    <div class="container-page py-12 sm:py-16">
-      <div class="max-w-3xl">
+    <div class="container-page py-12 sm:py-16 why">
+      <div>
         <h2 class="sec-h2">Why Kex?</h2>
         <div class="prose-block mt-6">
           <p>
@@ -119,51 +139,45 @@ end`,
           </p>
         </div>
       </div>
+      <div>
+        <h3 class="sub-h3">What comes with it</h3>
+        <dl class="tools mt-3">
+          <div><dt>Language server</dt><dd>Completion, types on hover, renaming and a test explorer in VS Code.</dd></div>
+          <div><dt><a class="link" href="/repl">REPL</a></dt><dd>Shows the type of every result.</dd></div>
+          <div><dt>Test runner</dt><dd>Specs, with mocks for the filesystem, environment, clock and network.</dd></div>
+          <div><dt>Standard library</dt><dd>HTTP client and server, WebSockets, TCP, UDP, TLS and DNS.</dd></div>
+          <div><dt>Erlang and Elixir</dt><dd>Call any module as <code>BEAM.lists</code> or <code>BEAM.Elixir.Enum</code>. Kex nodes cluster like any BEAM node.</dd></div>
+          <div><dt>Coding agents</dt><dd><code>kex --skill</code> prints a guide written for them, and <code>kex --check --json</code> gives them diagnostics they can act on.</dd></div>
+        </dl>
+      </div>
     </div>
   </section>
 
   <!-- ===================== THE SAME SERVER ===================== -->
-  <section id="genserver" class="container-page py-12 sm:py-16">
+  <section id="genserver" class="container-page py-12 sm:py-16" data-compare>
     <div class="max-w-2xl">
       <h2 class="sec-h2">A shopping list in three languages</h2>
       <p class="sec-lead mt-4">
         A <code>serving</code> block turns a Kex record into an OTP server, and each <code>slot</code> is a message it accepts. The list only takes strings: change <code>"coffee"</code> to <code>42</code> and the Kex version stops compiling. The Elixir and Erlang versions accept it and put a number in the list.
       </p>
     </div>
-    <div class="compare mt-8">
-      <div class="min-w-0">
-        <p class="col-head">Kex</p>
-        <Code code={SERVER_KEX} file="shopping_list.kex" openInPlayground={{ code: SERVER_KEX, name: "shopping_list.kex" }} />
-      </div>
-      <div class="min-w-0" data-compare>
-        <div class="col-head picks" role="group" aria-label="Show the server in">
-          <button type="button" data-compare-choice="elixir" aria-pressed="true">Elixir</button>
-          <button type="button" data-compare-choice="erlang" aria-pressed="false">Erlang</button>
-        </div>
-        <div data-compare-panel="elixir"><Code code={SERVER_ELIXIR} lang="elixir" file="shopping_list.exs" openInPlayground={null} /></div>
-        <div data-compare-panel="erlang" hidden><Code code={SERVER_ERLANG} lang="erlang" file="shopping_list.erl" openInPlayground={null} /></div>
-      </div>
-      <div class="compare-full min-w-0">
-        <p class="caption">With <code>42</code> instead of <code>"coffee"</code> (<a class="link" href={oops("KEXET-0491")}>KEXET-0491</a>):</p>
-        <div class="wrap-out"><Code code={run("kex groceries.kex", serverOut)} file="terminal" terminal openInPlayground={null} /></div>
+    <div class="compare-bar mt-8" role="group" aria-label="Show the server in">
+      <span>Compare with</span>
+      <div class="picks">
+        <button type="button" data-compare-choice="elixir" aria-pressed="true">Elixir</button>
+        <button type="button" data-compare-choice="erlang" aria-pressed="false">Erlang</button>
       </div>
     </div>
-  </section>
-
-  <!-- ===================== COMPILER ===================== -->
-  <section class="border-t border-[var(--color-line)]">
-    <div class="container-page py-12 sm:py-16">
-      <div class="max-w-2xl">
-        <h2 class="sec-h2">Compile-time checks</h2>
-        <p class="sec-lead mt-4">
-          Add a variant to a type and Kex finds the matches that need updating. It also checks units of measure, so a distance can’t slip into a calculation that expects a duration. <a class="link" href={oops("KEXEC-0054")}>Regular expression literals</a> and <a class="link" href={oops("KEXEF-0001")}>side effects</a> are checked too, and every diagnostic has a page on <a class="link" href={OOPS}>oops.kex.run</a>.
-        </p>
+    <div class="compare mt-4">
+      <div class="min-w-0">
+        <Code code={SERVER_KEX} file="shopping_list.kex" openInPlayground={{ code: SERVER_KEX, name: "shopping_list.kex" }} />
+        <p class="caption mt-6">With <code>42</code> instead of <code>"coffee"</code> (<a class="link" href={oops("KEXET-0491")}>KEXET-0491</a>):</p>
+        <div class="wrap-out"><Code code={run("kex groceries.kex", serverOut)} file="terminal" terminal openInPlayground={null} /></div>
+        <p class="caption">The last line is <code>add</code> as the caller sees it. Every call returns a <code>Result</code>, because the server might have stopped or might not answer in time, and the compiler makes you deal with that too.</p>
       </div>
-      <div class="mt-8">
-        <p class="caption">A length assigned to a duration:</p>
-        <Code code={run("kex units.kex", unitsOut)} file="terminal" terminal openInPlayground={null} />
-        <p class="caption mt-8">A missing case in a <code>match</code>:</p>
-        <Code code={run("kex shapes.kex", shapesOut)} file="terminal" terminal openInPlayground={null} />
+      <div class="min-w-0">
+        <div data-compare-panel="elixir"><Code code={SERVER_ELIXIR} lang="elixir" file="shopping_list.exs" openInPlayground={null} /></div>
+        <div data-compare-panel="erlang" hidden><Code code={SERVER_ERLANG} lang="erlang" file="shopping_list.erl" openInPlayground={null} /></div>
       </div>
     </div>
   </section>
@@ -174,15 +188,28 @@ end`,
       <div class="max-w-2xl">
         <h2 class="sec-h2">Pure and foul</h2>
         <p class="sec-lead mt-4">
-          Functions are pure by default. A function that reads a file, checks the time or makes an HTTP request is <code>foul</code>. The compiler prevents pure functions from calling foul ones.
-        </p>
-        <p class="sec-lead mt-4">
-          In tests, <code>with</code> lets you replace the filesystem, clock, environment or network for a single block. This test runs <code>loadConfig</code> without touching your own <code>kex.toml</code>.
+          A function that reads a file, the clock or the network has to say so: it's <code>foul</code>. Here's what that means when a small change sneaks one in.
         </p>
       </div>
-      <div class="terminal-block mt-8">
-        <div class="min-w-0"><Code code={EFFECTS_CODE} file="config.kex" openInPlayground={null} /></div>
-        <div class="min-w-0 mt-4"><Code code={EFFECTS_SPEC} file="config.spec.kex" output={"loadConfig\n  ✓ reads the project file\n\n1 passed, 0 failed"} openInPlayground={null} /></div>
+      <div class="story mt-8">
+        <p class="caption">A checkout adds up prices. Same prices in, same total out:</p>
+        <Code code={CHECKOUT_BEFORE} file="checkout.kex" openInPlayground={null} />
+
+        <p class="caption">Then the café wants a happy hour, and someone reads the clock inside <code>total</code>:</p>
+        <Code code={CHECKOUT_AFTER} file="checkout.kex" openInPlayground={null} />
+        <Code code={run("kex checkout.kex", checkoutOut)} file="terminal" terminal openInPlayground={null} />
+
+        <p class="sec-lead">
+          Change <code>let</code> to <code>foul</code> and it compiles. Now the signature says <code>total</code> reads the outside world, and anything that calls it has to be <code>foul</code> too, all the way up.
+        </p>
+        <p class="sec-lead">
+          Testing it needs no mocking library. <code>with</code> swaps in a stopped clock for one block, and the code under test is the code you ship:
+        </p>
+        <Code code={CHECKOUT_SPEC} file="checkout.spec.kex" output={"total\n  ✓ takes 20% off at happy hour\n\n1 passed, 0 failed"} openInPlayground={null} />
+
+        <p class="caption">
+          The compiler checks more than effects: exhaustive matches, units of measure and <a class="link" href={oops("KEXEC-0054")}>regular expression literals</a>, among others. Every diagnostic has a page on <a class="link" href={OOPS}>oops.kex.run</a>.
+        </p>
       </div>
     </div>
   </section>
@@ -211,27 +238,20 @@ end`,
       <div><a class="link" href="https://github.com/kexhq/harmat">Harmat</a><p>A typed query builder with migrations. The same code runs on SQLite and PostgreSQL.</p></div>
       <div><a class="link" href="https://github.com/kexhq/rodolfo">Rodolfo</a><p>A small web framework inspired by Sinatra.</p></div>
     </div>
-    <h3 class="sub-h3 mt-12">Tools and libraries</h3>
-    <dl class="tools mt-4">
-      <div><dt>Language server</dt><dd>Completion, types on hover, renaming and a test explorer in VS Code.</dd></div>
-      <div><dt><a class="link" href="/repl">REPL</a></dt><dd>Shows the type of every result.</dd></div>
-      <div><dt>Test runner</dt><dd>Specs, with mocks for the filesystem, environment, clock and network.</dd></div>
-      <div><dt>Standard library</dt><dd>HTTP client and server, WebSockets, TCP, UDP, TLS and DNS.</dd></div>
-      <div><dt>Erlang and Elixir</dt><dd>Call any module as <code>BEAM.lists</code> or <code>BEAM.Elixir.Enum</code>. Kex nodes cluster like any BEAM node.</dd></div>
-    </dl>
-    <h3 class="sub-h3 mt-12">Coding agents</h3>
-    <p class="sec-lead mt-3 max-w-2xl">
-      Kex looks like Ruby but isn't, and agents get that wrong in predictable ways. <code>kex --skill</code> prints a guide written for them, and <code>kex --check --json</code> gives them diagnostics they can act on.
-    </p>
   </section>
 
   <!-- ===================== INSTALL ===================== -->
   <section class="bg-honey border-t border-[var(--color-line)]">
-    <div class="container-page py-12 sm:py-16">
-      <h2 class="sec-h2">Give Kex a try.</h2>
-      <nav class="sec-lead mt-4" aria-label="Get started">
-        <a class="link" href="/playground">Open the playground</a>, <a class="link" href={overview}>read the language overview</a> or <a class="link" href="/install">install Kex locally</a>.
-      </nav>
+    <div class="container-page py-14 sm:py-20 closing">
+      <div>
+        <h2 class="sec-h2">Give Kex a try.</h2>
+        <p class="sec-lead mt-4">The playground runs in your browser, nothing to install. When you want it locally, one command does it.</p>
+        <div class="start mt-7">
+          <a href="/playground" class="install-link">Try it in the browser</a>
+          <a class="link" href={overview}>Read the overview</a>
+        </div>
+      </div>
+      <div class="min-w-0"><InstallCommand /></div>
     </div>
   </section>
   <LatestRelease />
@@ -312,7 +332,7 @@ end`,
   .opening figure > .border-t > div { color:#c6b59d; }
   .opening figure > div:first-child > span:first-child { display:none; }
   .opening .caption { margin-top:6px; overflow-wrap:anywhere; }
-  .home .sec-h2 { font-weight:650; font-size:clamp(31px,3.2vw,40px); line-height:1.1; letter-spacing:-.025em; color:var(--color-ink); text-wrap:balance; }
+  .home .sec-h2 { font-weight:650; font-size:clamp(31px,3.2vw,40px); line-height:1.1; letter-spacing:-.025em; color:var(--color-accent-strong); text-wrap:balance; }
   .home :is(.pitch p, .prose-block p, .sec-lead, .tools dd) {
     font-size:var(--body-size);
     line-height:1.7;
@@ -348,18 +368,34 @@ end`,
   .picks button:hover, .home .bench-light .bench-filter button:hover { border-color: var(--color-accent); color: var(--color-ink); }
   .picks button[aria-selected="true"], .picks button[aria-pressed="true"], .home .bench-light .bench-filter button[aria-pressed="true"] { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
   .picks button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-  .col-head { min-height: 38px; display: flex; align-items: center; font-weight: 600; font-size: var(--detail-size); color: var(--color-ink); }
 
   .showcase-panel { display: grid; gap: 0 24px; }
   .showcase-panel[hidden] { display: none; }
 
   .compare { display: grid; gap: 24px; max-width: 60rem; }
   @media (min-width: 1200px) { .compare { max-width: none; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); } }
-  .terminal-block { max-width: 60rem; }
+  /* the effects story reads top to bottom, one column, one width */
+  .story { max-width: 60rem; }
+  .story > :is(p, figure) { margin: 0; }
+  .story > p { margin-top: 32px; }
+  .story > p:first-child { margin-top: 0; }
+  .story > p.caption { margin-bottom: 10px; }
+  .story > p.sec-lead + p.sec-lead { margin-top: 12px; }
+  .story > p.sec-lead:has(+ figure) { margin-bottom: 12px; }
+  .story > figure + script + figure, .story > figure + figure { margin-top: 12px; }
+  .story > p.caption:last-child { margin-top: 28px; }
+  .why { display: grid; gap: 40px; }
+  @media (min-width: 1000px) { .why { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 7%; } }
+  .why .tools > div { grid-template-columns: 150px 1fr; }
+  .compare-bar { display: flex; align-items: center; gap: 12px; font-size: var(--detail-size); color: var(--color-ink-soft); }
+  .closing { display: grid; gap: 32px; align-items: center; }
+  @media (min-width: 960px) { .closing { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 7%; } }
+  .closing .quick-install { margin-top: 0; }
+  .closing .install-link { display: inline-block; }
   .compare-full { grid-column: 1 / -1; }
   /* no caret lines in this output, so wrapping can't misalign anything */
   .wrap-out pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-  .sub-h3 { font: 650 1.25rem/1.3 var(--font-display); color: var(--color-ink); }
+  .sub-h3 { font: 650 1.25rem/1.3 var(--font-display); color: var(--color-accent-strong); }
   .projects { display: grid; gap: 20px 48px; }
   @media (min-width: 640px) { .projects { grid-template-columns: repeat(2, 1fr); } }
   @media (min-width: 1100px) { .projects { grid-template-columns: repeat(4, 1fr); } }
@@ -372,6 +408,7 @@ end`,
 
   .tools { display: grid; gap: 0 48px; }
   .tools { max-width: 48rem; }
+  .tools dd code { white-space: nowrap; }
   .tools > div { display: grid; grid-template-columns: 170px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--color-line); }
   .tools dt { font-weight: 700; color: var(--color-ink); font-size: var(--body-size); }
   @media (max-width: 520px) { .tools > div { grid-template-columns: 1fr; gap: 2px; } }
