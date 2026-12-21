@@ -108,16 +108,13 @@ end`,
   <section class="bg-honey border-y border-[var(--color-line)]">
     <div class="container-page grid gap-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-20">
       <div class="max-w-2xl">
-        <h2 class="sec-h2">Why Kex?</h2>
+        <h2 class="sec-h2">Type checking across processes</h2>
         <div class="prose-block mt-6">
           <p>
-            We like the way Ruby lets you chain calls, the way Haskell makes side effects explicit, and the way Erlang lets a failed process restart without taking the whole application down.
+            In Kex, the compiler checks a call to another process just as it checks a call to a local function.
           </p>
           <p>
-            Kex brings those ideas together. You can write <code>value.f(arg)</code> or <code>f(value, arg)</code> for the same function call. You can also give a process a typed interface. Change an argument type and the compiler points out which callers need updating.
-          </p>
-          <p>
-            Kex runs on the same virtual machine as Erlang and Elixir, so you can use their libraries directly.
+            Suppose your shopping list starts tracking quantities. You change <code>add</code> to take an item and a quantity. The next time you compile, Kex shows you every call that still passes just the item.
           </p>
         </div>
       </div>
