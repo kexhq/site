@@ -62,6 +62,8 @@ const run = (command: string, output: string) =>
 const oops = (code: string) => `${OOPS}/${code}/`;
 const VSCODE =
   "https://marketplace.visualstudio.com/items?itemName=Kex.kex-language";
+const NEOVIM =
+  "https://github.com/kexhq/kex/blob/main/editors/vim/README.md";
 
 const fileOf = (ex: { source: string; slug: string; file?: string }) =>
   ex.file ??
@@ -535,7 +537,8 @@ const examples = [
           <h2 class="sec-h2">In your editor</h2>
           <p class="sec-lead mt-4">
             Install{" "}
-            <a class="link" href={VSCODE}>Kex for VS Code</a> and the language
+            <a class="link" href={VSCODE}>Kex for VS Code</a> or the{" "}
+            <a class="link" href={NEOVIM}>Neovim plugin</a> and the language
             server gives you errors, types on hover and completion as you type.
             Other editors can run it with <code>kex --lsp</code>.
           </p>
