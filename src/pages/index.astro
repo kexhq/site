@@ -1,94 +1,153 @@
 ---
+import { Code as Highlight } from "astro:components";
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import Code from "~/components/Code.astro";
+import BenchChart from "~/components/BenchChart.astro";
 import LatestRelease from "~/components/LatestRelease.astro";
-import { EXAMPLES, exampleFilename } from "~/data/examples";
-import { REPO, latestRelease } from "~/data/site";
+import { REPO, OOPS, latestRelease } from "~/data/site";
+import { benchData, speedPhrase } from "~/data/bench";
+import {
+  SERVER_KEX, SERVER_KEX_USE, SERVER_ELIXIR, SERVER_ERLANG, SERVER_ERROR,
+  CATCHES, EFFECTS_CODE, EFFECTS_SPEC, SHIPPED, codeLines,
+} from "~/data/landing";
 import "~/styles/landing.css";
+
 const release = await latestRelease();
-const examples = ["fizzbuzz", "vectors", "purity", "traits"].map(slug => EXAMPLES.find(e => e.slug === slug)!);
-const features = [
-  { n: "01", title: "Follow the dots.", code: "value.f(arg) == f(value, arg)", body: "Plain functions. Fluent chains. Universal dots let you read transformations from left to right, without classes or monkey-patching.", href: "/docs/functions", label: "Universal dots" },
-  { n: "02", title: "Make intent a type.", code: "Just(value) | None", body: "Express your data with records, unions, and optional values. Haskell-inspired types give the compiler something useful to say.", href: "/docs/types", label: "Expressive types" },
-  { n: "03", title: "Keep effects honest.", code: "pure by default. foul by choice.", body: "Functions are pure unless marked foul. Pure code cannot call foul code, so side effects stay visible at the boundary.", href: "/docs/purity", label: "Explicit effects" },
-  { n: "04", title: "Behavior. Minus baggage.", code: "make X implement: Trait", body: "Group related functions with make. Share contracts and default implementations through traits. No class hierarchy required.", href: "/docs/traits", label: "Traits & make" },
-];
+const bench = await benchData();
+const vsErlang = speedPhrase(bench.latest.erlang);
+const vsElixir = speedPhrase(bench.latest.elixir);
+const fasterThanBoth = vsErlang.word === "faster" && vsElixir.word === "faster";
+const speedLine = fasterThanBoth
+  ? `${vsErlang.amount} faster than Erlang and ${vsElixir.amount} faster than Elixir`
+  : vsErlang.word === "faster"
+    ? `${vsErlang.amount} faster than Erlang`
+    : `within ${vsErlang.amount} of Erlang`;
+
+const lines = {
+  kex: codeLines(SERVER_KEX),
+  elixir: codeLines(SERVER_ELIXIR),
+  erlang: codeLines(SERVER_ERLANG),
+};
+const oops = (code: string) => `${OOPS}/${code}/`;
+const serverProgram = `${SERVER_KEX}\n\nmain do\n  let groceries = Process.spawn(ShoppingList {})\n  IO.printLine(groceries.add("coffee", within: 10_000))\n  IO.printLine(groceries.add("milk", within: 10_000))\n  IO.printLine(groceries.items(within: 10_000))\nend\n`;
 ---
-<BaseLayout landing title="Kex — Functional, with feeling." description="Type like Haskell. Code like Ruby. Scale like Erlang. Meet Kex, a pragmatically functional programming language for the BEAM and more.">
+<BaseLayout landing title="Kex — Pragmatically functional." description={`A typed, effect-checked functional language for the BEAM that reads like Ruby: typed OTP servers in a few lines, a compiler that catches more than types, and ${speedLine} by geomean.`}>
   <section class="landing-hero container-page">
     <div class="hero-topline"><span><i></i> THE KEX PROGRAMMING LANGUAGE</span><a href={release.url} data-release-tag data-release-url>{release.tag} ↗</a></div>
     <div class="hero-grid">
       <div class="hero-copy">
-        <h1>Functional,<br />with <em>feeling.</em><span class="title-dot">_</span></h1>
-        <p class="hero-description">A little Haskell. A little Ruby.<br />A whole lot of Erlang.</p>
-        <p class="hero-detail">A pragmatically functional language for the BEAM & more. Strong types, expressive syntax, and room to be practical.</p>
+        <h1>Pragmatically<br /><em>functional.</em><span class="title-dot">_</span></h1>
+        <p class="hero-description">Typed, effect-checked code on the BEAM<br />that reads like Ruby.</p>
+        <p class="hero-detail">The compiler catches the bug. The runtime survives the crash. And on bench.kex.run it runs {speedLine}.</p>
         <div class="hero-actions"><a class="landing-button primary" href="/playground">Try Kex in your browser <span>↗</span></a><a class="landing-button secondary" href="/install">Get started <span>→</span></a></div>
-        <div class="hero-meta"><span>OPEN SOURCE</span><span>MIT LICENSED</span><span>BUILT FOR BEAM</span></div>
-      </div>
-      <div class="beam-visual" aria-label="Conceptual animation of a BEAM supervision tree and worker messages">
-        <div class="beam-toolbar"><span><i></i> BEAM / SUPERVISION TREE</span><button type="button" id="beam-motion" aria-pressed="false" aria-label="Pause process animation">Pause <span aria-hidden="true">Ⅱ</span></button></div>
-        <svg class="beam-network" viewBox="0 0 560 440" role="group" aria-labelledby="beam-title beam-desc">
-          <title id="beam-title">A tree of supervisors. A network of workers.</title>
-          <desc id="beam-desc">An application supervisor oversees two supervisors: requests and jobs. Each supervises two workers. Solid amber branches show supervision; dashed green paths carry messages directly between workers. Select a worker to send it a message, or crash the selected worker to see a one-for-one restart. This is a conceptual simulation, not a live BEAM runtime.</desc>
-          <defs><pattern id="beam-grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="#454a39" /></pattern></defs>
-          <rect width="560" height="440" fill="url(#beam-grid)" />
-          <g class="supervision-wires" fill="none">
-            <path d="M280 88 V122 H150 V158 M280 122 H410 V158" />
-            <path d="M150 224 V264 H77.5 V302 M150 264 H212.5 V302" />
-            <path d="M410 224 V264 H347.5 V302 M410 264 H482.5 V302" />
-          </g>
-          <g class="beam-wires message-wires" fill="none">
-            <path d="M77.5 362 C77.5 416 212.5 416 212.5 362" />
-            <path d="M212.5 362 C212.5 438 347.5 438 347.5 362" />
-            <path d="M347.5 362 C347.5 416 482.5 416 482.5 362" />
-          </g>
-          <g class="beam-packets" fill="#c6e59a"></g>
-          <g class="beam-node supervisor"><rect x="200" y="22" width="160" height="66" rx="7" /><circle cx="213" cy="40" r="3" /><text x="223" y="44" class="node-id">ROOT SUPERVISOR</text><text x="213" y="68" class="node-name">application</text></g>
-          <g class="beam-node supervisor"><rect x="60" y="158" width="180" height="66" rx="7" /><circle cx="73" cy="176" r="3" /><text x="83" y="180" class="node-id">SUPERVISOR</text><text x="73" y="204" class="node-name">requests.sup</text></g>
-          <g class="beam-node supervisor"><rect x="320" y="158" width="180" height="66" rx="7" /><circle cx="333" cy="176" r="3" /><text x="343" y="180" class="node-id">SUPERVISOR</text><text x="333" y="204" class="node-name">jobs.sup</text></g>
-          <g class="beam-node worker worker-a" data-worker="0" role="button" tabindex="0" aria-label="Send a message to http" aria-pressed="false"><rect x="20" y="302" width="115" height="60" rx="7" /><circle cx="33" cy="320" r="3" /><text x="43" y="324" class="node-id">WORKER</text><text x="33" y="348" class="node-name">http</text></g>
-          <g class="beam-node worker worker-b" data-worker="1" role="button" tabindex="0" aria-label="Send a message to session" aria-pressed="false"><rect x="155" y="302" width="115" height="60" rx="7" /><circle cx="168" cy="320" r="3" /><text x="178" y="324" class="node-id">WORKER</text><text x="168" y="348" class="node-name">session</text></g>
-          <g class="beam-node worker worker-c" data-worker="2" role="button" tabindex="0" aria-label="Send a message to queue" aria-pressed="false"><rect x="290" y="302" width="115" height="60" rx="7" /><circle cx="303" cy="320" r="3" /><text x="313" y="324" class="node-id">WORKER</text><text x="303" y="348" class="node-name">queue</text></g>
-          <g class="beam-node worker worker-d" data-worker="3" role="button" tabindex="0" aria-label="Send a message to tasks" aria-pressed="false"><rect x="425" y="302" width="115" height="60" rx="7" /><circle cx="438" cy="320" r="3" /><text x="448" y="324" class="node-id">WORKER</text><text x="438" y="348" class="node-name">tasks</text></g>
-        </svg>
-        <div class="beam-demo-controls">
-          <div class="beam-demo-heading"><strong>Go ahead. Break something.</strong><span>Interactive simulation</span></div>
-          <p>Tap a worker to send a message. Crash it to see a one-for-one restart.</p>
-          <div class="beam-demo-actions"><span id="beam-selected">http selected</span><button type="button" id="beam-send">Send message ↗</button><button type="button" id="beam-crash">Crash worker ×</button></div>
-          <div class="beam-demo-metrics"><span><b id="beam-alive">4</b>/4 workers alive</span><span><b id="beam-delivered">0</b> delivered</span><span><b id="beam-restarts">0</b> restarts</span></div>
-          <p id="beam-event" role="status" aria-live="polite">Select a worker, or try crashing http.</p>
-        </div>
-        <div class="beam-footer"><span class="supervision-key">SUPERVISION</span><span class="message-key">WORKER MESSAGES</span></div>
+        <div class="hero-meta"><span>OPEN SOURCE</span><span>MIT LICENSED</span><span>RUNS ON THE BEAM</span></div>
       </div>
     </div>
-    <div class="hero-bottom"><span>GOOD IDEAS PLAY WELL TOGETHER.</span><a href="#language">Meet the language <span>↓</span></a></div>
+    <div class="hero-bottom"><span>TYPED · EFFECT-CHECKED · FAULT-TOLERANT</span><a href="#servers">A server in {lines.kex} lines <span>↓</span></a></div>
   </section>
 
-  <section class="language-strip" aria-label="Language inspirations"><div class="container-page"><span>Haskell’s <strong>type of thinking.</strong></span><span class="strip-plus" aria-hidden="true">+</span><span>Ruby’s <strong>way with words.</strong></span><span class="strip-plus" aria-hidden="true">+</span><span>Erlang’s <strong>engine underneath.</strong></span></div></section>
-
-  <section id="language" class="landing-features container-page">
-    <div class="section-heading"><p class="eyebrow">01 / THE LANGUAGE</p><h2>Serious ideas.<br /><span>Light on ceremony.</span></h2><p>Functional where it matters.<br />Practical where you need it.</p></div>
-    <div class="feature-grid">{features.map(feature => <a class="language-feature" href={feature.href}><div class="feature-top"><span>{feature.n} / {feature.label}</span><span class="feature-arrow">↗</span></div><h3>{feature.title}</h3><p>{feature.body}</p><code>{feature.code}</code></a>)}</div>
+  <section id="servers" class="landing-section container-page">
+    <div class="section-heading"><p class="eyebrow">01 / TYPED OTP</p><h2>A GenServer<br /><span>in {lines.kex} lines.</span></h2><p><code>serving</code> turns a record into a real OTP <code>gen_server</code>: typed slots, timeouts, and <code>new</code> as the next state. No callbacks, no message tuples, no client API to write by hand.</p></div>
+    <div class="compare">
+      <div class="compare-kex">
+        <div class="compare-label"><span>KEX</span><span><b>{lines.kex}</b> lines</span></div>
+        <Code code={SERVER_KEX} file="shopping_list.kex" openInPlayground={{ code: serverProgram, name: "shopping_list.kex" }} />
+        <Code code={SERVER_KEX_USE} file="main.kex" openInPlayground={null} />
+      </div>
+      <div class="compare-others" data-compare>
+        <div class="compare-tabs" role="group" aria-label="The same server in">
+          <button type="button" data-compare-choice="elixir" aria-pressed="true">Elixir <span>{lines.elixir} lines</span></button>
+          <button type="button" data-compare-choice="erlang" aria-pressed="false">Erlang <span>{lines.erlang} lines</span></button>
+        </div>
+        <div class="compare-code" data-compare-panel="elixir"><Highlight code={SERVER_ELIXIR} lang="elixir" theme="vitesse-dark" /></div>
+        <div class="compare-code" data-compare-panel="erlang" hidden><Highlight code={SERVER_ERLANG} lang="erlang" theme="vitesse-dark" /></div>
+        <p class="compare-note">The same server, the same behaviour. Count lines that hold code, client API included.</p>
+      </div>
+    </div>
+    <div class="typed-call">
+      <div>
+        <h3>And every call is checked.</h3>
+        <p>Elixir and Erlang send the wrong message and find out at run time. Kex knows each slot's type, so the mistake never ships. It's still a plain <code>gen_server</code>: Erlang and Elixir code call it with <code>gen_server:call</code>, and Kex calls any BEAM module as <code>BEAM.lists</code> or <code>BEAM.Elixir.Enum</code>.</p>
+      </div>
+      <div class="compiler-out">
+        <pre><code><span class="prompt">$</span> {SERVER_ERROR.call}</code></pre>
+        <p><a href={oops(SERVER_ERROR.code)}>[{SERVER_ERROR.code}]</a> {SERVER_ERROR.message}</p>
+      </div>
+    </div>
   </section>
 
-  <section class="example-section" id="examples"><div class="container-page example-layout">
-    <div class="example-intro"><p class="eyebrow">02 / SHOW, DON’T TELL</p><h2>Looks familiar.<br /><em>Thinks different.</em></h2><p>Follow a pattern. Give a record some behavior. Keep your effects in sight. Take a look at what Kex feels like.</p><a class="text-link" href="/examples">Explore all examples <span>↗</span></a><div class="example-choices" aria-label="Choose a code example">{examples.map((example, i) => <button type="button" data-example-choice={i} aria-pressed={i === 0 ? "true" : "false"} aria-controls={`example-${i}`}><span>0{i+1}</span>{["Pattern matching", "Records & operators", "Pure vs. foul", "Traits & make"][i]}<span>→</span></button>)}</div></div>
-    <div class="example-panels">{examples.map((example, i) => <div id={`example-${i}`} data-example-panel={i} hidden={i !== 0}><Code code={example.code} output={example.output} file={exampleFilename(example)} openInPlayground={{code: example.fullCode ?? example.code, name: exampleFilename(example)}} /></div>)}</div>
-  </div></section>
+  <section id="compiler" class="landing-band">
+    <div class="container-page">
+      <div class="section-heading"><p class="eyebrow">02 / THE COMPILER</p><h2>Wrong code<br /><span>doesn't run.</span></h2><p>The type checker runs before anything else, and it checks more than types. Every error has a code and an explanation on <a href={OOPS}>oops.kex.run</a>.</p></div>
+      <div class="catch-grid">
+        {CATCHES.map((c) => (
+          <article class="catch">
+            <h3>{c.title}</h3>
+            <p>{c.blurb}</p>
+            <Code code={c.code} compact openInPlayground={null} />
+            <div class="compiler-out"><p><a href={oops(c.errorCode)}>[{c.errorCode}]</a> {c.error}</p></div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
 
-  <section class="landing-install container-page"><div><p class="eyebrow">03 / YOUR NEXT LINE OF CODE</p><h2>Make something<br /><em>click.</em></h2><p>Start in the browser. Make yourself at home locally.</p><div class="hero-actions"><a class="landing-button primary" href="/playground">Open the playground <span>↗</span></a><a class="text-link" href="/install">Install Kex →</a></div></div><div class="install-terminal"><div class="terminal-top"><span>TERMINAL / HOMEBREW</span><span>macOS + Linux</span></div><pre><code><span>$</span> brew tap kexhq/tey
+  <section id="effects" class="landing-section container-page">
+    <div class="section-heading"><p class="eyebrow">03 / EFFECTS</p><h2>Side effects you can see.<br /><span>And swap out.</span></h2><p>Functions are pure unless marked <code>foul</code>. The filesystem, the environment, the clock and the network are capabilities: a test replaces one for a block, and the code under test stays exactly what ships.</p></div>
+    <div class="effects-grid">
+      <div><p class="code-kicker">config.kex: written for production</p><Code code={EFFECTS_CODE} file="config.kex" openInPlayground={null} /></div>
+      <div><p class="code-kicker">config.spec.kex: no injection, no globals</p><Code code={EFFECTS_SPEC} file="config.spec.kex" output={"loadConfig\n  ✓ reads the project file\n\n1 passed, 0 failed"} openInPlayground={null} /></div>
+    </div>
+  </section>
+
+  <section id="performance" class="landing-band">
+    <div class="container-page">
+      <div class="section-heading"><p class="eyebrow">04 / PERFORMANCE</p><h2>{vsErlang.word === "faster" ? "Faster than Erlang." : "Racing Erlang."}<br /><span>On Erlang's own VM.</span></h2><p>Types are a speed feature. Where the checker has proved a value's type, the compiler drops the run-time test that dynamically typed BEAM code has to make. Measured every night against Erlang, Elixir, Ruby, Python and Node.</p></div>
+      <BenchChart />
+    </div>
+  </section>
+
+  <section id="agents" class="landing-section container-page agents">
+    <div>
+      <p class="eyebrow">05 / AI AGENTS</p>
+      <h2>Made to be written<br /><em>by agents, too.</em></h2>
+      <p>Kex looks like Ruby but isn't, and an agent needs to know where the two differ. One command prints the guide written for it, and <code>kex --help</code> tells every agent to read it first. After that, the compiler does the teaching: each error names the expected type, the actual one, and the line that caused it.</p>
+    </div>
+    <div class="install-terminal">
+      <div class="terminal-top"><span>TERMINAL / AGENTS</span><span>any agent</span></div>
+      <pre><code><span>$</span> kex --skill                  <i># the guide to writing Kex</i>
+<span>$</span> kex --check --json app.kex   <i># diagnostics as data</i>
+
+<i># in Claude Code</i>
+<span>/</span>plugin install kex --marketplace kexhq/kex</code></pre>
+    </div>
+  </section>
+
+  <section id="toolbox" class="landing-band">
+    <div class="container-page">
+      <div class="section-heading"><p class="eyebrow">06 / IN THE BOX</p><h2>Everything to ship.<br /><span>Nothing to assemble.</span></h2><p>One install gets the compiler, the toolchain manager and a standard library that already speaks HTTP.</p></div>
+      <div class="shipped-grid">
+        {SHIPPED.map((s) => s.href
+          ? <a class="shipped" href={s.href}><h3>{s.title} <span>↗</span></h3><p>{s.body}</p></a>
+          : <div class="shipped"><h3>{s.title}</h3><p>{s.body}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="landing-install container-page"><div><p class="eyebrow">07 / YOUR NEXT LINE OF CODE</p><h2>Make something<br /><em>click.</em></h2><p>Start in the browser. Make yourself at home locally.</p><div class="hero-actions"><a class="landing-button primary" href="/playground">Open the playground <span>↗</span></a><a class="text-link" href="/install">Install Kex →</a></div></div><div class="install-terminal"><div class="terminal-top"><span>TERMINAL / HOMEBREW</span><span>macOS + Linux</span></div><pre><code><span>$</span> brew tap kexhq/tey
 <span>$</span> brew install kexhq/tey/tey
 <span>$</span> tey kex install</code></pre><div class="terminal-bottom"><span>Small start. Good possibilities.</span><a href={REPO}>View on GitHub ↗</a></div></div></section>
   <div class="landing-wordmark container-page" aria-hidden="true">kex<span>↗</span><p>TYPE. COMPOSE. MAKE.</p></div>
   <LatestRelease />
 </BaseLayout>
 <script>
-  import "~/lib/beam-demo";
-  const choices = document.querySelectorAll<HTMLButtonElement>('[data-example-choice]');
-  choices.forEach(button => button.addEventListener('click', () => {
-    choices.forEach(choice => choice.setAttribute('aria-pressed', String(choice === button)));
-    document.querySelectorAll<HTMLElement>('[data-example-panel]').forEach(panel => {
-      panel.hidden = panel.dataset.examplePanel !== button.dataset.exampleChoice;
-    });
-  }));
+  document.querySelectorAll<HTMLElement>("[data-compare]").forEach((root) => {
+    const choices = root.querySelectorAll<HTMLButtonElement>("[data-compare-choice]");
+    choices.forEach((button) => button.addEventListener("click", () => {
+      choices.forEach((c) => c.setAttribute("aria-pressed", String(c === button)));
+      root.querySelectorAll<HTMLElement>("[data-compare-panel]").forEach((panel) => {
+        panel.hidden = panel.dataset.comparePanel !== button.dataset.compareChoice;
+      });
+    }));
+  });
 </script>

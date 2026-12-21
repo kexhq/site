@@ -1,0 +1,203 @@
+---
+/**
+ * Kex's speed against Erlang and Elixir, from bench.kex.run's latest reliable
+ * session (see src/data/bench.ts). Two stat tiles carry the suite geomean and
+ * its trend; below them one diverging row per benchmark, on a log scale
+ * centred on "same speed". Each row is labelled, so the rows are also the
+ * table view; hover or focus adds the other runtime's figure.
+ */
+import { benchData, BENCH_SITE, RIVALS, speedPhrase, type Rival } from "~/data/bench";
+
+interface Props {
+  /** Show the two headline tiles with their trend lines. */
+  tiles?: boolean;
+}
+const { tiles = true } = Astro.props;
+const { latest, trend } = await benchData();
+const NAMES: Record<Rival, string> = { erlang: "Erlang", elixir: "Elixir" };
+
+/** Speedup: how many times faster Kex is (rival time / kex time). */
+const speedup = (ratio: number) => 1 / ratio;
+const times = (ratio: number) => {
+  const s = speedup(ratio);
+  const x = s >= 1 ? s : 1 / s;
+  const shown = x >= 10 ? x.toFixed(0) : x.toFixed(2);
+  if (shown === "1.00") return "same speed";
+  return `${shown}× ${s >= 1 ? "faster" : "slower"}`;
+};
+
+// One scale for both rivals, so switching does not rescale the bars.
+const extent = Math.max(
+  ...latest.benchmarks.flatMap((b) => RIVALS.map((r) => Math.abs(Math.log2(b[r])))),
+);
+const half = 50; // percent of the track on each side of "same speed"
+const barWidth = (ratio: number) => (Math.abs(Math.log2(ratio)) / extent) * half;
+
+const rows = (rival: Rival) =>
+  [...latest.benchmarks].sort((a, b) => a[rival] - b[rival]);
+
+// Sparkline: speedup over the trend sessions, "same speed" as a hairline.
+const W = 220, H = 56, PAD = 6;
+const allSpeedups = trend.flatMap((t) => RIVALS.map((r) => speedup(t[r])));
+const lo = Math.min(1, ...allSpeedups) * 0.95;
+const hi = Math.max(1, ...allSpeedups) * 1.05;
+const sx = (i: number) => PAD + (i * (W - 2 * PAD)) / Math.max(1, trend.length - 1);
+const sy = (v: number) => H - PAD - ((v - lo) / (hi - lo)) * (H - 2 * PAD);
+const line = (rival: Rival) =>
+  trend.map((t, i) => `${i ? "L" : "M"}${sx(i).toFixed(1)} ${sy(speedup(t[rival])).toFixed(1)}`).join(" ");
+const shortDate = (d: string) =>
+  new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+---
+<div class="bench" data-bench>
+  <div class="bench-filter" role="group" aria-label="Compare Kex with">
+    <span>Compared with</span>
+    {RIVALS.map((rival, i) => (
+      <button type="button" data-rival-choice={rival} aria-pressed={i === 0 ? "true" : "false"}>{NAMES[rival]}</button>
+    ))}
+  </div>
+
+  {tiles && <div class="bench-tiles">
+    {RIVALS.map((rival, i) => {
+      const phrase = speedPhrase(latest[rival]);
+      const last = trend.length - 1;
+      return (
+        <div class="bench-tile" data-rival-tile={rival} data-active={i === 0 ? "true" : "false"}>
+          <p class="bench-tile-label">Kex vs {NAMES[rival]}</p>
+          <p class="bench-tile-value">{phrase.word === "with" ? `Level with ${NAMES[rival]}` : <>{phrase.amount}{" "}<span>{phrase.word}</span></>}</p>
+          <p class="bench-tile-note">Geomean of {latest.benchmarks.length} benchmarks, {shortDate(latest.date)}</p>
+          {trend.length > 1 && (
+            <svg class="bench-spark" viewBox={`0 0 ${W} ${H}`} role="img"
+              aria-label={`Speed relative to ${NAMES[rival]} over ${trend.length} daily sessions: from ${times(trend[0][rival])} on ${shortDate(trend[0].date)} to ${times(trend[last][rival])} on ${shortDate(trend[last].date)}.`}>
+              <line class="spark-par" x1={PAD} x2={W - PAD} y1={sy(1)} y2={sy(1)} />
+              <text class="spark-par-label" x={W - PAD} y={sy(1) + (speedup(trend[last][rival]) >= 1 ? 12 : -5)} text-anchor="end">same speed</text>
+              <path class="spark-line" d={line(rival)} />
+              <circle class="spark-now" cx={sx(last)} cy={sy(speedup(trend[last][rival]))} r="4" />
+              {trend.map((t, j) => (
+                <rect class="spark-hit" x={sx(j) - (W - 2 * PAD) / Math.max(1, trend.length - 1) / 2} y="0"
+                  width={(W - 2 * PAD) / Math.max(1, trend.length - 1)} height={H}
+                  data-tip={`${shortDate(t.date)}: ${times(t[rival])}`} />
+              ))}
+            </svg>
+          )}
+          <p class="bench-spark-key"><span>{shortDate(trend[0].date)}</span><span>{shortDate(trend[trend.length - 1].date)}</span></p>
+        </div>
+      );
+    })}
+  </div>}
+
+  {RIVALS.map((rival, i) => (
+    <div class="bench-rows" data-rival-rows={rival} hidden={i !== 0}>
+      <div class="bench-axis" aria-hidden="true"><span>slower</span><span>same speed</span><span>faster</span></div>
+      <ul aria-label={`Kex against ${NAMES[rival]}, per benchmark`}>
+        {rows(rival).map((b) => {
+          const r = b[rival];
+          const other: Rival = rival === "erlang" ? "elixir" : "erlang";
+          const faster = r < 1;
+          const w = barWidth(r);
+          return (
+            <li tabindex="0" data-tip={`${b.benchmark}: ${times(r)} than ${NAMES[rival]}, ${times(b[other])} than ${NAMES[other]}`.replace("same speed than", "same speed as")}>
+              <span class="bench-name">{b.benchmark}</span>
+              <span class="bench-track">
+                <span class={`bench-bar ${faster ? "is-faster" : "is-slower"}`}
+                  style={faster ? `left:${half}%;width:${w}%` : `left:${half - w}%;width:${w}%`}></span>
+              </span>
+              <span class="bench-value">{times(r)}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  ))}
+
+  <p class="bench-source">
+    Kex {latest.kexVersion} on a GitHub Actions Ubuntu runner. Each round runs every implementation in shuffled order on the same machine; a benchmark's figure is the median of its per-round ratios.
+    <a href={BENCH_SITE}>Full results on bench.kex.run ↗</a>
+  </p>
+  <div class="bench-tooltip" role="tooltip" hidden></div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-bench]").forEach((root) => {
+    const choices = root.querySelectorAll<HTMLButtonElement>("[data-rival-choice]");
+    choices.forEach((button) => button.addEventListener("click", () => {
+      const rival = button.dataset.rivalChoice;
+      choices.forEach((c) => c.setAttribute("aria-pressed", String(c === button)));
+      root.querySelectorAll<HTMLElement>("[data-rival-rows]").forEach((el) => { el.hidden = el.dataset.rivalRows !== rival; });
+      root.querySelectorAll<HTMLElement>("[data-rival-tile]").forEach((el) => { el.dataset.active = String(el.dataset.rivalTile === rival); });
+    }));
+
+    const tip = root.querySelector<HTMLElement>(".bench-tooltip")!;
+    const show = (target: Element) => {
+      const text = (target as HTMLElement).dataset.tip;
+      if (!text) return;
+      tip.textContent = text;
+      tip.hidden = false;
+      const box = target.getBoundingClientRect();
+      const host = root.getBoundingClientRect();
+      const left = Math.min(Math.max(box.left + box.width / 2 - host.left, 90), host.width - 90);
+      tip.style.left = `${left}px`;
+      tip.style.top = `${box.top - host.top - 8}px`;
+    };
+    const hide = () => { tip.hidden = true; };
+    root.querySelectorAll("[data-tip]").forEach((el) => {
+      el.addEventListener("pointerenter", () => show(el));
+      el.addEventListener("pointerleave", hide);
+      el.addEventListener("focus", () => show(el));
+      el.addEventListener("blur", hide);
+    });
+  });
+</script>
+
+<style>
+  /* Dark by default; a light page overrides these on .bench or an ancestor. */
+  .bench { position: relative; --faster: var(--bench-faster, #cc8a1c); --slower: var(--bench-slower, #5b8fd9); --par: var(--bench-par, #6a705c); --tile: var(--bench-tile, #171914); --tile-active: var(--bench-tile-active, #1f2119); --tip: var(--bench-tip, #2a2d24); --pressed-ink: var(--bench-pressed-ink, #17170f); --spark: var(--bench-spark, #8e9482); }
+  .bench-filter { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font: 12px var(--font-mono); color: var(--color-muted); margin-bottom: 22px; }
+  .bench-filter > span { margin-right: 8px; }
+  .bench-filter button { padding: 7px 13px; border: 1px solid var(--color-line-strong); border-radius: 4px; color: var(--color-ink-soft); cursor: pointer; }
+  .bench-filter button[aria-pressed="true"] { background: var(--color-accent); border-color: var(--color-accent); color: var(--pressed-ink); }
+  .bench-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--color-line); border: 1px solid var(--color-line); border-radius: 8px; overflow: hidden; }
+  .bench-tile { background: var(--tile); padding: 26px 28px 20px; transition: background .2s; }
+  .bench-tile[data-active="true"] { background: var(--tile-active); }
+  .bench-tile-label { font: 12px var(--font-mono); color: var(--color-muted); letter-spacing: .04em; }
+  .bench-tile-value { font-size: clamp(40px, 5vw, 60px); font-weight: 650; letter-spacing: -.05em; line-height: 1.05; margin-top: 10px; }
+  .bench-tile-value span { color: var(--color-accent); }
+  .bench-tile-note { font-size: 14px; color: var(--color-muted); margin-top: 8px; }
+  .bench-spark { display: block; width: 100%; max-width: 260px; height: auto; margin-top: 18px; overflow: visible; }
+  .spark-par { stroke: var(--par); stroke-width: 1; }
+  .spark-line { fill: none; stroke: var(--spark); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .spark-now { fill: var(--color-accent); stroke: var(--tile); stroke-width: 2; }
+  .bench-tile[data-active="true"] .spark-now { stroke: var(--tile-active); }
+  .spark-hit { fill: transparent; }
+  .spark-par-label { font: 9px var(--font-mono); fill: var(--color-faint); }
+  .bench-spark-key { display: flex; justify-content: space-between; max-width: 260px; font: 10px var(--font-mono); color: var(--color-faint); margin-top: 4px; }
+  .bench-rows { margin-top: 30px; }
+  .bench-rows[hidden] { display: none; }
+  .bench-axis, .bench-rows li { display: grid; grid-template-columns: 150px 1fr 120px; gap: 16px; align-items: center; }
+  .bench-axis { font: 10px var(--font-mono); color: var(--color-faint); letter-spacing: .05em; padding-bottom: 8px; }
+  .bench-axis span:nth-child(1) { grid-column: 2; grid-row: 1; justify-self: start; color: var(--slower); }
+  .bench-axis span:nth-child(2) { grid-column: 2; grid-row: 1; justify-self: center; }
+  .bench-axis span:nth-child(3) { grid-column: 2; grid-row: 1; justify-self: end; color: var(--faster); }
+  .bench-rows ul { list-style: none; padding: 0; margin: 0; }
+  .bench-rows li { padding: 7px 4px; border-radius: 4px; outline: none; cursor: default; }
+  .bench-rows li:hover, .bench-rows li:focus-visible { background: var(--tile-active); }
+  .bench-rows li:focus-visible { box-shadow: 0 0 0 1px var(--color-accent); }
+  .bench-name { font: 13px var(--font-mono); color: var(--color-ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bench-track { position: relative; height: 14px; }
+  .bench-track::before { content: ""; position: absolute; left: 50%; top: -7px; bottom: -7px; border-left: 1px solid var(--par); }
+  .bench-bar { position: absolute; top: 2px; height: 10px; min-width: 2px; }
+  .bench-bar.is-faster { background: var(--faster); border-radius: 0 4px 4px 0; }
+  .bench-bar.is-slower { background: var(--slower); border-radius: 4px 0 0 4px; }
+  .bench-value { font: 13px var(--font-mono); color: var(--color-ink-soft); text-align: right; font-variant-numeric: tabular-nums; }
+  .bench-source { font-size: 13px; line-height: 1.7; color: var(--color-muted); margin-top: 26px; max-width: 760px; }
+  .bench-source a { color: var(--color-accent); display: inline-block; margin-top: 6px; }
+  .bench-tooltip { position: absolute; transform: translate(-50%, -100%); background: var(--tip); border: 1px solid var(--color-line-strong); color: var(--color-ink); font: 12px var(--font-mono); padding: 7px 10px; border-radius: 4px; pointer-events: none; white-space: nowrap; z-index: 5; }
+  @media (max-width: 800px) {
+    .bench-tiles { grid-template-columns: 1fr; }
+    .bench-axis, .bench-rows li { grid-template-columns: 110px 1fr 96px; gap: 10px; }
+    .bench-name, .bench-value { font-size: 11px; }
+    .bench-axis span:nth-child(2) { display: none; }
+  }
+  @media (max-width: 480px) {
+    .bench-tooltip { white-space: normal; max-width: 240px; }
+  }
+</style>
