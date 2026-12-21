@@ -20,14 +20,14 @@
   --color-ink: #2a1c0a;       /* near-black warm brown */
   --color-ink-soft: #54380f;  /* dark brown (~ #653408) */
   --color-muted: #7a5a25;     /* muted bronze text */
-  --color-faint: #9c7a3c;
+  --color-faint: #80612a;
 
   /* lines — warm */
   --color-line: #ecdcb4;
   --color-line-strong: #dbc78c;
 
   /* brand accent — logo's amber-gold mid */
-  --color-accent: #b06a14;
+  --color-accent: #a86411;
   --color-accent-strong: #8a4f0a;
   --color-accent-soft: #f4e2b8;
   --color-accent-ink: #5a3408;
@@ -288,6 +288,20 @@
   border-radius: 8px;
 }
 .scroll-slim::-webkit-scrollbar-track { background: transparent; }
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 60;
+  padding: 0.5rem 1rem;
+  border-radius: 0 0 8px 8px;
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+.skip-link:focus { top: 0; }
+/* the header is sticky: links within a page stop below it */
+:target { scroll-margin-top: 56px; }
 
 #site-header[data-scrolled="true"] {
   background-color: color-mix(in srgb, var(--color-bg) 88%, transparent);

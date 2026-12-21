@@ -89,13 +89,13 @@ const shortDate = (d: string) =>
     <div class="bench-rows" data-rival-rows={rival} hidden={i !== 0}>
       <div class="bench-axis" aria-hidden="true"><span>slower</span><span>same speed</span><span>faster</span></div>
       <ul aria-label={`Kex against ${NAMES[rival]}, per benchmark`}>
-        {rows(rival).map((b) => {
+        {[{ ...latest, benchmark: "average" }, ...rows(rival)].map((b, n) => {
           const r = b[rival];
           const other: Rival = rival === "erlang" ? "elixir" : "erlang";
           const faster = r < 1;
           const w = barWidth(r);
           return (
-            <li tabindex="0" data-tip={`${b.benchmark}: ${times(r)} than ${NAMES[rival]}, ${times(b[other])} than ${NAMES[other]}`.replace("same speed than", "same speed as")}>
+            <li class:list={{ "bench-mean": n === 0 }} tabindex="0" data-tip={`${b.benchmark}: ${times(r)} than ${NAMES[rival]}, ${times(b[other])} than ${NAMES[other]}`.replace("same speed than", "same speed as")}>
               <span class="bench-name">{b.benchmark}</span>
               <span class="bench-track">
                 <span class={`bench-bar ${faster ? "is-faster" : "is-slower"}`}
@@ -176,13 +176,16 @@ const shortDate = (d: string) =>
   .bench-rows[hidden] { display: none; }
   .bench-axis, .bench-rows li { display: grid; grid-template-columns: 150px 1fr 120px; gap: 16px; align-items: center; }
   .bench-axis { font: 10px var(--font-mono); color: var(--color-faint); letter-spacing: .05em; padding-bottom: 8px; }
-  .bench-axis span:nth-child(1) { grid-column: 2; grid-row: 1; justify-self: start; color: var(--slower); }
+  .bench-axis span:nth-child(1) { grid-column: 2; grid-row: 1; justify-self: start; color: var(--bench-slower-text, var(--slower)); }
   .bench-axis span:nth-child(2) { grid-column: 2; grid-row: 1; justify-self: center; }
-  .bench-axis span:nth-child(3) { grid-column: 2; grid-row: 1; justify-self: end; color: var(--faster); }
+  .bench-axis span:nth-child(3) { grid-column: 2; grid-row: 1; justify-self: end; color: var(--bench-faster-text, var(--faster)); }
   .bench-rows ul { list-style: none; padding: 0; margin: 0; }
   .bench-rows li { padding: 7px 4px; border-radius: 4px; outline: none; cursor: default; }
   .bench-rows li:hover, .bench-rows li:focus-visible { background: var(--tile-active); }
   .bench-rows li:focus-visible { box-shadow: 0 0 0 1px var(--color-accent); }
+  /* the suite's geomean, set apart from the programs it averages */
+  .bench-rows li.bench-mean { border-radius: 4px 4px 0 0; border-bottom: 1px solid var(--par); padding-block: 4px 10px; margin-bottom: 8px; }
+  .bench-mean > span:not(.bench-track) { font-weight: 700 !important; }
   .bench-name { font: 13px var(--font-mono); color: var(--color-ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .bench-track { position: relative; height: 14px; }
   .bench-track::before { content: ""; position: absolute; left: 50%; top: -7px; bottom: -7px; border-left: 1px solid var(--par); }

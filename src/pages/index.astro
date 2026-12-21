@@ -9,6 +9,11 @@ import LatestRelease from "~/components/LatestRelease.astro";
 import { OOPS, latestRelease, repoBlob, guidePage, docsGuide } from "~/data/site";
 const overview = await guidePage("overview");
 const guideHome = await docsGuide();
+const guide = {
+  testing: await guidePage("testing"),
+  networking: await guidePage("networking"),
+  elixir: await guidePage("kex-vs-elixir"),
+};
 import { benchData, speedPhrase } from "~/data/bench";
 import { SERVER_KEX, SERVER_ELIXIR, SERVER_ERLANG } from "~/data/landing";
 
@@ -216,10 +221,7 @@ const examples = [
           </div>
           <div class="release">
             Latest release{" "}
-            <a href={release.url} data-release-url data-release-tag>
-              {release.tag}
-            </a>
-            {before04 && (
+            <a href={release.url} data-release-url data-release-tag>{release.tag}</a>{before04 && (
               <>. The examples on this page are for Kex 0.4, coming soon.</>
             )}
           </div>
@@ -278,10 +280,7 @@ const examples = [
                         <a
                           class="link"
                           href="https://github.com/kexhq/rodolfo#installing-as-a-tey-package"
-                        >
-                          Rodolfo
-                        </a>
-                        . A request to <code>/hello/Ada</code> returns{" "}
+                        >Rodolfo</a>. A request to <code>/hello/Ada</code> returns{" "}
                         <code>Hello, Ada!</code>
                       </>
                     ) : ex.source ? (
@@ -328,7 +327,11 @@ const examples = [
           <h3 class="sub-h3">What comes with it</h3>
           <dl class="tools mt-3">
             <div>
-              <dt>Language server</dt>
+              <dt>
+                <a class="link" href="#editor">
+                  Language server
+                </a>
+              </dt>
               <dd>
                 Completion, types on hover, renaming and a test explorer in VS
                 Code.
@@ -343,20 +346,32 @@ const examples = [
               <dd>Shows the type of every result.</dd>
             </div>
             <div>
-              <dt>Test runner</dt>
+              <dt>
+                <a class="link" href={guide.testing}>
+                  Test runner
+                </a>
+              </dt>
               <dd>
                 Specs, with mocks for the filesystem, environment, clock and
                 network.
               </dd>
             </div>
             <div>
-              <dt>Standard library</dt>
+              <dt>
+                <a class="link" href={guide.networking}>
+                  Standard library
+                </a>
+              </dt>
               <dd>
                 HTTP client and server, WebSockets, TCP, UDP, TLS and DNS.
               </dd>
             </div>
             <div>
-              <dt>Erlang and Elixir</dt>
+              <dt>
+                <a class="link" href={guide.elixir}>
+                  Erlang and Elixir
+                </a>
+              </dt>
               <dd>
                 Call any module as <code>BEAM.lists</code> or{" "}
                 <code>BEAM.Elixir.Enum</code>. Kex nodes cluster like any BEAM
@@ -364,7 +379,11 @@ const examples = [
               </dd>
             </div>
             <div>
-              <dt>Coding agents</dt>
+              <dt>
+                <a class="link" href="#agents">
+                  Coding agents
+                </a>
+              </dt>
               <dd>
                 <code>kex --skill</code> prints a guide written for them, and{" "}
                 <code>kex --check --json</code> gives them diagnostics they can
@@ -376,11 +395,96 @@ const examples = [
       </div>
     </section>
 
+    <!-- ===================== EFFECTS ===================== -->
+    <section>
+      <div class="container-page py-12 sm:py-16">
+        <div class="split">
+          <h2 class="sec-h2">Pure and foul</h2>
+          <p class="sec-lead">
+            A function that reads a file, the clock or the network has to say
+            so: it's <code>foul</code>. Here's what that means when a small
+            change sneaks one in.
+          </p>
+        </div>
+        <div class="story mt-8">
+          <div class="split">
+          <p class="caption">
+            A checkout adds up prices. Same prices in, same total out:
+          </p>
+          <Code
+            code={CHECKOUT_BEFORE}
+            file="checkout.kex"
+            openInPlayground={null}
+          />
+          </div>
+
+          <div class="split">
+          <p class="caption">
+            Then the café wants a happy hour, and someone reads the clock inside{" "}
+            <code>total</code>:
+          </p>
+          <div class="min-w-0">
+          <Code
+            code={CHECKOUT_AFTER}
+            file="checkout.kex"
+            openInPlayground={null}
+          />
+          <Code
+            code={run("kex checkout.kex", checkoutOut)}
+            file="terminal"
+            terminal
+            openInPlayground={null}
+          />
+          </div>
+          </div>
+
+          <div class="split">
+          <div>
+          <p class="caption">
+            Change <code>let</code> to <code>foul</code> and it compiles. Now
+            the signature says <code>total</code> reads the outside world, and
+            anything that calls it has to be <code>foul</code> too, all the way
+            up.
+          </p>
+          <p class="caption">
+            Testing it needs no mocking library. <code>with</code> swaps in a
+            stopped clock for one block, and the code under test is the code you
+            ship:
+          </p>
+          </div>
+          <Code
+            code={CHECKOUT_SPEC}
+            file="checkout.spec.kex"
+            output={
+              "total\n  ✓ takes 20% off at happy hour\n\n1 passed, 0 failed"
+            }
+            openInPlayground={null}
+          />
+          </div>
+
+          <div class="split">
+          <p class="caption after">
+            The compiler checks more than effects: exhaustive matches, units of
+            measure and{" "}
+            <a class="link" href={oops("KEXEC-0054")}>regular expression literals</a>, among
+            others. Every diagnostic has a page on{" "}
+            <a class="link" href={OOPS}>oops.kex.run</a>.
+          </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ===================== THE SAME SERVER ===================== -->
-    <section id="genserver" class="container-page py-12 sm:py-16" data-compare>
-      <div class="max-w-2xl">
+    <section
+      id="genserver"
+      class="border-t border-[var(--color-line)]"
+      data-compare
+    >
+      <div class="container-page py-12 sm:py-16">
+      <div class="split">
         <h2 class="sec-h2">A shopping list in three languages</h2>
-        <p class="sec-lead mt-4">
+        <p class="sec-lead">
           A <code>serving</code> block turns a Kex record into an OTP server,
           and each <code>slot</code> is a message it accepts. The list only
           takes strings: change <code>"coffee"</code> to <code>42</code> and the
@@ -399,11 +503,7 @@ const examples = [
             openInPlayground={{ code: SERVER_KEX, name: "shopping_list.kex" }}
           />
           <p class="caption mt-6">
-            With <code>42</code> instead of <code>"coffee"</code> (
-            <a class="link" href={oops("KEXET-0491")}>
-              KEXET-0491
-            </a>
-            ):
+            With <code>42</code> instead of <code>"coffee"</code> (<a class="link" href={oops("KEXET-0491")}>KEXET-0491</a>):
           </p>
           <div class="wrap-out">
             <Code
@@ -458,85 +558,13 @@ const examples = [
           </div>
         </div>
       </div>
-    </section>
-
-    <!-- ===================== EFFECTS ===================== -->
-    <section class="border-t border-[var(--color-line)]">
-      <div class="container-page py-12 sm:py-16">
-        <div class="max-w-2xl">
-          <h2 class="sec-h2">Pure and foul</h2>
-          <p class="sec-lead mt-4">
-            A function that reads a file, the clock or the network has to say
-            so: it's <code>foul</code>. Here's what that means when a small
-            change sneaks one in.
-          </p>
-        </div>
-        <div class="story mt-8">
-          <p class="caption">
-            A checkout adds up prices. Same prices in, same total out:
-          </p>
-          <Code
-            code={CHECKOUT_BEFORE}
-            file="checkout.kex"
-            openInPlayground={null}
-          />
-
-          <p class="caption">
-            Then the café wants a happy hour, and someone reads the clock inside{" "}
-            <code>total</code>:
-          </p>
-          <Code
-            code={CHECKOUT_AFTER}
-            file="checkout.kex"
-            openInPlayground={null}
-          />
-          <Code
-            code={run("kex checkout.kex", checkoutOut)}
-            file="terminal"
-            terminal
-            openInPlayground={null}
-          />
-
-          <p class="sec-lead">
-            Change <code>let</code> to <code>foul</code> and it compiles. Now
-            the signature says <code>total</code> reads the outside world, and
-            anything that calls it has to be <code>foul</code> too, all the way
-            up.
-          </p>
-          <p class="sec-lead">
-            Testing it needs no mocking library. <code>with</code> swaps in a
-            stopped clock for one block, and the code under test is the code you
-            ship:
-          </p>
-          <Code
-            code={CHECKOUT_SPEC}
-            file="checkout.spec.kex"
-            output={
-              "total\n  ✓ takes 20% off at happy hour\n\n1 passed, 0 failed"
-            }
-            openInPlayground={null}
-          />
-
-          <p class="caption">
-            The compiler checks more than effects: exhaustive matches, units of
-            measure and{" "}
-            <a class="link" href={oops("KEXEC-0054")}>
-              regular expression literals
-            </a>
-            , among others. Every diagnostic has a page on{" "}
-            <a class="link" href={OOPS}>
-              oops.kex.run
-            </a>
-            .
-          </p>
-        </div>
       </div>
     </section>
 
     <!-- ===================== EDITOR ===================== -->
-    <section class="border-t border-[var(--color-line)]">
-      <div class="container-page py-12 sm:py-16">
-        <div class="max-w-2xl">
+    <section id="editor" class="border-t border-[var(--color-line)]">
+      <div class="container-page py-12 sm:py-16 split">
+        <div>
           <h2 class="sec-h2">In your editor</h2>
           <p class="sec-lead mt-4">
             Install{" "}
@@ -546,17 +574,17 @@ const examples = [
             Other editors can run it with <code>kex --lsp</code>.
           </p>
         </div>
-        <div class="mt-8">
+        <div class="min-w-0">
           <LspDemo />
         </div>
       </div>
     </section>
 
     <!-- ===================== AGENTS ===================== -->
-    <section class="border-t border-[var(--color-line)]">
-      <div class="container-page py-12 sm:py-16">
+    <section id="agents" class="border-t border-[var(--color-line)]">
+      <div class="container-page py-12 sm:py-16 split">
         <div class="agent-head">
-          <div class="max-w-2xl">
+          <div>
           <h2 class="sec-h2">With Claude Code</h2>
           <p class="sec-lead mt-4">
             The{" "}
@@ -572,7 +600,7 @@ const examples = [
             note="Run these in Claude Code to install the plugin."
           />
         </div>
-        <div class="mt-8">
+        <div class="min-w-0">
           <AgentDemo />
         </div>
       </div>
@@ -580,8 +608,8 @@ const examples = [
 
     <!-- ===================== BENCHMARKS ===================== -->
     <section class="bg-honey border-y border-[var(--color-line)] bench-light">
-      <div class="container-page py-12 sm:py-16">
-        <div class="max-w-2xl">
+      <div class="container-page py-12 sm:py-16 split">
+        <div>
           <h2 class="sec-h2">
             {vsErlang.word === "faster" && vsElixir.word === "faster"
               ? "Faster than Erlang and Elixir, on average"
@@ -595,7 +623,7 @@ const examples = [
             </p>
           )}
         </div>
-        <div class="mt-8 max-w-4xl">
+        <div class="min-w-0">
           <BenchChart tiles={false} />
         </div>
       </div>
@@ -688,6 +716,14 @@ const examples = [
           panel.hidden =
             panel.dataset.showcasePanel !== tab.dataset.showcaseTab;
         });
+      // on narrow screens the names are one scrolling row
+      const row = tab.parentElement!;
+      if (row.scrollWidth > row.clientWidth) {
+        row.scrollTo({
+          left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2,
+          behavior: "smooth",
+        });
+      }
     };
     tabs.forEach((tab, i) => {
       tab.addEventListener("click", () => select(tab));
@@ -875,22 +911,11 @@ const examples = [
     line-height: 1.7;
     color: var(--color-ink-soft);
   }
-  .home #genserver > div:first-child {
-    max-width: none;
-  }
   @media (min-width: 960px) {
     .opening {
       grid-template-columns: minmax(0, 4.4fr) minmax(0, 5.6fr);
       gap: 5%;
       padding-block: 64px 72px;
-    }
-    .home #genserver > div:first-child {
-      display: grid;
-      grid-template-columns: 2fr 3fr;
-      gap: 8%;
-    }
-    .home #genserver .sec-lead {
-      margin-top: 0;
     }
   }
   @media (max-width: 959px) {
@@ -909,6 +934,18 @@ const examples = [
     .opening .release {
       order: 2;
     }
+    /* one row to swipe through, so the code starts higher up */
+    .opening .picks {
+      position: relative;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      margin-inline: -1.5rem;
+      padding-inline: 1.5rem;
+      scrollbar-width: none;
+    }
+    .opening .picks button {
+      flex: none;
+    }
   }
   @media (max-width: 600px) {
     .opening {
@@ -920,14 +957,30 @@ const examples = [
     }
     .biscuit {
       width: 95px;
-      margin-bottom: 18px;
+      margin-bottom: 0;
+    }
+    /* the column's gap does the spacing here */
+    .opening .pitch > p {
+      margin-block: -8px 0;
+    }
+    .opening .pitch .start {
+      margin-top: 0;
+    }
+    .opening [data-showcase] {
+      margin-top: 0;
     }
     .opening .picks button {
-      padding: 6px;
+      padding: 8px 10px;
     }
-    .home figure pre {
-      font-size: 0.875rem;
-      padding-inline: 10px;
+    .home figure pre,
+    .home .story figure pre {
+      font-size: 0.78125rem;
+      padding-inline: 12px;
+    }
+    /* the whole command shows without scrolling */
+    .home .quick-install code {
+      font-size: clamp(0.625rem, 2.75vw, 0.8125rem);
+      padding-inline: 0.7rem;
     }
   }
   .home p code,
@@ -1008,6 +1061,9 @@ const examples = [
       grid-template-columns: minmax(0, 0.9fr) auto minmax(0, 1.1fr);
       gap: 20px;
     }
+    .home .compare figure pre {
+      font-size: 0.84375rem;
+    }
   }
   /* Kex on one side, the others on the other: same heading style */
   .compare .col-head {
@@ -1032,6 +1088,7 @@ const examples = [
   }
   .compare .others .picks button,
   .compare .others .picks button[aria-pressed] {
+    height: 44px;
     padding: 0;
     border: 0;
     border-radius: 0;
@@ -1039,14 +1096,15 @@ const examples = [
     cursor: pointer;
   }
   .compare .others .picks button[aria-pressed="false"] {
-    color: var(--color-ink);
-    opacity: 0.4;
+    color: var(--color-muted);
+    font-weight: 500;
   }
   .compare .others .picks button[aria-pressed="false"]:hover {
-    opacity: 0.7;
+    color: var(--color-ink);
   }
   .compare .others .picks button[aria-pressed="true"] {
     color: var(--color-ink);
+    box-shadow: 0 2px 0 var(--color-ink);
   }
   .compare .col-head + figure,
   .compare .col-head + div figure {
@@ -1066,34 +1124,48 @@ const examples = [
       height: 44px;
     }
   }
-  /* the effects story reads top to bottom, one column, one width */
-  .story {
-    max-width: 60rem;
+  /* Text on the left, what it is about on the right. Every section below
+     "Why Kex?" shares this line; under 1180px they stack. */
+  .split {
+    display: grid;
+    gap: 16px;
   }
-  .story > :is(p, figure) {
+  .container-page.split {
+    gap: 28px;
+  }
+  .split > * {
+    min-width: 0;
+  }
+  .split > .sec-lead {
+    max-width: 42rem;
+  }
+  .split > figure,
+  .split > div > figure {
     margin: 0;
   }
-  .story > p {
-    margin-top: 32px;
-  }
-  .story > p:first-child {
-    margin-top: 0;
-  }
-  .story > p.caption {
-    margin-bottom: 10px;
-  }
-  .story > p.sec-lead + p.sec-lead {
+  .split > div > figure ~ figure {
     margin-top: 12px;
   }
-  .story > p.sec-lead:has(+ figure) {
-    margin-bottom: 12px;
-  }
-  .story > figure + script + figure,
-  .story > figure + figure {
+  .split > div > .caption + .caption {
     margin-top: 12px;
   }
-  .story > p.caption:last-child {
-    margin-top: 28px;
+  @media (min-width: 1180px) {
+    .split,
+    .container-page.split {
+      grid-template-columns: 20rem minmax(0, 1fr);
+      gap: 2rem;
+    }
+    .split > .after {
+      grid-column: 2;
+    }
+  }
+  .story {
+    display: grid;
+    gap: 32px;
+  }
+  /* the compiler's longest line fits the column without scrolling */
+  .home .story figure pre {
+    font-size: 0.8rem;
   }
   .why {
     display: grid;
@@ -1115,21 +1187,17 @@ const examples = [
     font-size: var(--detail-size);
     color: var(--color-ink-soft);
   }
-  /* intro on the left, the install box beside it, both 60rem like the demo */
   .agent-head {
     display: grid;
+    align-content: start;
     gap: 24px;
-    max-width: 60rem;
-  }
-  @media (min-width: 960px) {
-    .agent-head {
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: end;
-      gap: 40px;
-    }
   }
   .agent-head .quick-install {
     margin-top: 0;
+  }
+  .agent-head .quick-install code {
+    font-size: 0.75rem;
+    padding-inline: 0.7rem;
   }
   .home .sec-lead code {
     white-space: nowrap;
@@ -1223,6 +1291,10 @@ const examples = [
     padding: 14px 0;
     border-bottom: 1px solid var(--color-line);
   }
+  .tools dt .link {
+    color: inherit;
+    font-weight: inherit;
+  }
   .tools dt {
     font-weight: 700;
     color: var(--color-ink);
@@ -1266,6 +1338,8 @@ const examples = [
     --bench-tile-active: #fff9ea;
     --bench-tip: #2a1c0a;
     --bench-pressed-ink: #fff;
+    --bench-faster-text: #8a4f0a;
+    --bench-slower-text: #245aa6;
     --bench-spark: #9c7a3c;
   }
   .home .bench-light .bench-filter {
@@ -1288,6 +1362,9 @@ const examples = [
   .home .bench-light .bench-source {
     font-size: var(--detail-size);
     color: var(--color-ink-soft);
+  }
+  .home .bench-light .bench-source a {
+    color: var(--color-accent-strong);
   }
   .home .bench-light .bench-tooltip {
     color: #fcf5e2;
@@ -1330,6 +1407,8 @@ const examples = [
     --bench-tile-active: #252720;
     --bench-tip: #30322b;
     --bench-pressed-ink: #17170f;
+    --bench-faster-text: #ffbb48;
+    --bench-slower-text: #8cb4f5;
     --bench-spark: #b6b9ad;
   }
 </style>

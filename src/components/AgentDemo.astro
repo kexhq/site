@@ -26,7 +26,7 @@ const lines = code.split("\n").length;
     <span class="title">claude — cafe</span>
     <button type="button" class="replay" data-replay hidden>↻ Replay</button>
   </div>
-  <div class="session scroll-slim">
+  <div class="session scroll-slim" tabindex="0" role="region" aria-label="Claude Code session">
     <div class="install">
       <p><span class="you">&gt;</span> /plugin marketplace add kexhq/kex</p>
       <p><span class="you">&gt;</span> /plugin install kex@kexhq</p>
@@ -90,6 +90,12 @@ const lines = code.split("\n").length;
     // keep the finished session's height, so the page below doesn't move
     const session = root.querySelector<HTMLElement>(".session")!;
     session.style.minHeight = `${session.offsetHeight}px`;
+    // follow the output like a terminal, until the reader scrolls back up
+    let follow = true;
+    session.addEventListener("scroll", () => {
+      follow = session.scrollHeight - session.scrollTop - session.clientHeight < 24;
+    });
+    const toEnd = () => { if (follow) session.scrollTop = session.scrollHeight; };
 
     let timers: number[] = [];
     const later = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
@@ -101,6 +107,7 @@ const lines = code.split("\n").length;
       timers = [];
       beats.forEach((b) => (b.hidden = true));
       replay.hidden = true;
+      follow = true;
       let at = 0;
       let word = 0;
       beats.forEach((beat, i) => {
@@ -109,12 +116,14 @@ const lines = code.split("\n").length;
           later(at, () => {
             verb.textContent = VERBS[word++ % VERBS.length];
             spinner.hidden = false;
+            toEnd();
           });
         }
         at += WAITS[i] ?? 1500;
         later(at, () => {
           spinner.hidden = true;
           beat.hidden = false;
+          toEnd();
           if (i === beats.length - 1) {
             window.clearInterval(tick);
             tick = undefined;
@@ -141,7 +150,6 @@ const lines = code.split("\n").length;
 
 <style>
   .agent {
-    max-width: 60rem;
     margin: 0;
     overflow: hidden;
     border: 1px solid var(--color-code-border);
@@ -171,10 +179,13 @@ const lines = code.split("\n").length;
     display: flex;
     flex-direction: column;
     gap: 14px;
+    box-sizing: border-box;
+    max-height: 36rem;
     padding: 18px 20px 22px;
-    overflow-x: auto;
+    overflow: auto;
     font: 13px/1.6 var(--font-mono);
   }
+  .session > * { flex: none; }
   .session p { margin: 0; }
   .you { color: #8a8478; }
   .install { color: #b9b2a5; }

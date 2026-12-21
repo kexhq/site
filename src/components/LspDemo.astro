@@ -426,6 +426,16 @@ const at = (p: { line: number; col: number }) => `--line:${p.line};--col:${p.col
   .label { color: #cccccc; }
   .detail { margin-left: auto; padding-left: 24px; color: #9d9d9d; font-size: 12px; }
 
+  @media (max-width: 640px) {
+    .gutter { width: 34px; padding-right: 10px; }
+    .diag { left: 0; }
+    .msg { width: min(32rem, calc(100vw - 7.5rem)); }
+    .suggest { left: 0; min-width: 0; width: min(25rem, calc(100vw - 6.5rem)); }
+    .detail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tip, .tip.full { max-width: calc(100vw - 7.5rem); }
+    .statusbar span:nth-child(3), .statusbar span:nth-child(4) { display: none; }
+  }
+
   .statusbar {
     display: flex;
     gap: 14px;

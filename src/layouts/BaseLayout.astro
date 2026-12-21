@@ -129,9 +129,10 @@ const structured = {
     <meta name="generator" content={Astro.generator} />
   </head>
   <body class="min-h-screen bg-[var(--color-bg)]">
+    {!bare && <a class="skip-link" href="#main">Skip to content</a>}
     {!bare && <Nav />}
 
-    <main>
+    <main id="main" tabindex="-1" class="outline-none">
       <slot />
     </main>
 
