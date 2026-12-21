@@ -106,8 +106,8 @@ end`,
 
   <!-- ===================== WHAT IT IS ===================== -->
   <section class="bg-honey border-y border-[var(--color-line)]">
-    <div class="container-page grid gap-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-20">
-      <div class="max-w-2xl">
+    <div class="container-page py-12 sm:py-16">
+      <div class="mx-auto max-w-3xl">
         <h2 class="sec-h2">Why Kex?</h2>
         <div class="prose-block mt-6">
           <p>
@@ -124,12 +124,6 @@ end`,
           </p>
         </div>
       </div>
-      <dl class="facts">
-        <div><dt>Stable release</dt><dd><a class="link" href={release.url} data-release-tag data-release-url>{release.tag}</a></dd></div>
-        <div><dt>Licence</dt><dd>MIT</dd></div>
-        <div><dt>Source</dt><dd><a class="link" href="https://github.com/kexhq/kex">kexhq/kex</a></dd></div>
-        <div><dt>Development build</dt><dd>The OTP examples and compiler output use Kex 0.4.0-rc.7. Some features require a newer compiler than the stable release.</dd></div>
-      </dl>
     </div>
   </section>
 
@@ -143,7 +137,7 @@ end`,
     </div>
     <div class="mt-8 grid gap-x-6 gap-y-8 lg:grid-cols-2">
       <div class="min-w-0">
-        <p class="col-head">Kex</p>
+        <p class="col-head">Kex 0.4.0-rc.7 (development build)</p>
         <Code code={SERVER_KEX} file="shopping_list.kex" openInPlayground={{ code: SERVER_KEX, name: "shopping_list.kex" }} />
       </div>
       <div class="min-w-0" data-compare>
@@ -348,11 +342,6 @@ end`,
 
   .caption { font-size: 14.5px; line-height: 1.65; color: var(--color-ink-soft); }
   [data-compare-panel][hidden] { display: none; }
-
-  .facts { align-self: start; border-top: 2px solid var(--color-ink); }
-  .facts > div { padding: 12px 0; border-bottom: 1px solid var(--color-line-strong); }
-  .facts dt { font-size: 13px; color: var(--color-muted); }
-  .facts dd { margin-top: 2px; font-size: 15.5px; line-height: 1.55; color: var(--color-ink); }
 
   .tools { display: grid; gap: 0 48px; }
   @media (min-width: 1024px) { .tools { grid-template-columns: 1fr 1fr; } }
