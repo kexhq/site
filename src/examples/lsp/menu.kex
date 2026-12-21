@@ -1,0 +1,11 @@
+record Item do
+  name  : String
+  cents : Integer
+end
+
+main do
+  let menu = [Item { name: "latte", cents: 450 },
+              Item { name: "tea", cents: 280 }]
+  let cheap = menu.filter { |i| i.cents < 400 }
+  IO.printLine(cheap.first.name)
+end

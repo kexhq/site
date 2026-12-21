@@ -1,5 +1,6 @@
 ---
 import InstallCommand from "~/components/InstallCommand.astro";
+import LspDemo from "~/components/LspDemo.astro";
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import Code from "~/components/Code.astro";
 import BenchChart from "~/components/BenchChart.astro";
@@ -59,6 +60,8 @@ const slowerThanErlang = bench.latest.benchmarks.filter(
 const run = (command: string, output: string) =>
   `$ ${command}\n${output.replace(/\n+$/, "")}`;
 const oops = (code: string) => `${OOPS}/${code}/`;
+const VSCODE =
+  "https://marketplace.visualstudio.com/items?itemName=Kex.kex-language";
 
 const fileOf = (ex: { source: string; slug: string; file?: string }) =>
   ex.file ??
@@ -380,31 +383,11 @@ const examples = [
           and put a number in the list.
         </p>
       </div>
-      <div
-        class="compare-bar mt-8"
-        role="group"
-        aria-label="Show the server in"
-      >
-        <span>Compare with</span>
-        <div class="picks">
-          <button
-            type="button"
-            data-compare-choice="elixir"
-            aria-pressed="true"
-          >
-            Elixir
-          </button>
-          <button
-            type="button"
-            data-compare-choice="erlang"
-            aria-pressed="false"
-          >
-            Erlang
-          </button>
-        </div>
-      </div>
-      <div class="compare mt-4">
+      <div class="compare mt-8">
         <div class="min-w-0">
+          <div class="col-head">
+            <h3 class="col-name">Kex</h3>
+          </div>
           <Code
             code={SERVER_KEX}
             file="shopping_list.kex"
@@ -432,7 +415,26 @@ const examples = [
             that too.
           </p>
         </div>
-        <div class="min-w-0">
+        <span class="vs">vs</span>
+        <div class="min-w-0 others">
+          <div class="col-head" role="group" aria-label="Show the server in">
+            <div class="picks">
+              <button
+                type="button"
+                data-compare-choice="elixir"
+                aria-pressed="true"
+              >
+                Elixir
+              </button>
+              <button
+                type="button"
+                data-compare-choice="erlang"
+                aria-pressed="false"
+              >
+                Erlang
+              </button>
+            </div>
+          </div>
           <div data-compare-panel="elixir">
             <Code
               code={SERVER_ELIXIR}
@@ -522,6 +524,24 @@ const examples = [
             </a>
             .
           </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== EDITOR ===================== -->
+    <section class="border-t border-[var(--color-line)]">
+      <div class="container-page py-12 sm:py-16">
+        <div class="max-w-2xl">
+          <h2 class="sec-h2">In your editor</h2>
+          <p class="sec-lead mt-4">
+            Install{" "}
+            <a class="link" href={VSCODE}>Kex for VS Code</a> and the language
+            server gives you errors, types on hover and completion as you type.
+            Other editors can run it with <code>kex --lsp</code>.
+          </p>
+        </div>
+        <div class="mt-8">
+          <LspDemo />
         </div>
       </div>
     </section>
@@ -953,7 +973,65 @@ const examples = [
   @media (min-width: 1200px) {
     .compare {
       max-width: none;
-      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      grid-template-columns: minmax(0, 0.9fr) auto minmax(0, 1.1fr);
+      gap: 20px;
+    }
+  }
+  /* Kex on one side, the others on the other: same heading style */
+  .compare .col-head {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    box-sizing: border-box;
+    height: 44px;
+    border-bottom: 1px solid var(--color-accent);
+  }
+  .compare .others .col-head {
+    border-bottom-color: var(--color-line-strong, var(--color-line));
+  }
+  .compare .col-name,
+  .compare .others .picks button {
+    font: 650 1.25rem/1 var(--font-display);
+    color: var(--color-accent-strong);
+  }
+  .compare .others .picks {
+    display: flex;
+    gap: 20px;
+  }
+  .compare .others .picks button,
+  .compare .others .picks button[aria-pressed] {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .compare .others .picks button[aria-pressed="false"] {
+    color: var(--color-ink);
+    opacity: 0.4;
+  }
+  .compare .others .picks button[aria-pressed="false"]:hover {
+    opacity: 0.7;
+  }
+  .compare .others .picks button[aria-pressed="true"] {
+    color: var(--color-ink);
+  }
+  .compare .col-head + figure,
+  .compare .col-head + div figure {
+    margin-top: 16px;
+  }
+  .compare > :first-child > figure:first-of-type {
+    border-color: var(--color-accent);
+  }
+  .compare .vs {
+    font: italic 500 1.125rem/1 var(--font-display);
+    color: var(--color-faint);
+  }
+  @media (min-width: 1200px) {
+    .compare .vs {
+      display: flex;
+      align-items: center;
+      height: 44px;
     }
   }
   /* the effects story reads top to bottom, one column, one width */
