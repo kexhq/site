@@ -1,0 +1,323 @@
+---
+/**
+ * The café from src/examples/cafe.kex, drawn and run in the browser.
+ *
+ * The tree is drawn as an outline, the same nesting as the
+ * `Supervisor.start` block in the code, so it reads at phone width. `main`
+ * sends the servers the calls the program makes (add, next, make, ring);
+ * clicking a server crashes it, and its supervisor restarts what the real
+ * strategy would. The log prints the program's own lines (kex 0.4.0-rc.7).
+ */
+const H = 40;
+type Box = { id: string; x: number; y: number; w: number; kind: "sup" | "server" | "main"; name: string; note: string };
+const boxes: Box[] = [
+  { id: "cafe", kind: "sup", x: 12, y: 28, w: 204, name: "the café", note: "restart: :only_crashed" },
+  { id: "Till", kind: "server", x: 42, y: 84, w: 132, name: "Till", note: "" },
+  { id: "counter", kind: "sup", x: 42, y: 140, w: 236, name: "the counter", note: "restart: :crashed_and_newer" },
+  { id: "Orders", kind: "server", x: 72, y: 196, w: 132, name: "Orders", note: "" },
+  { id: "Barista", kind: "server", x: 72, y: 252, w: 132, name: "Barista", note: "" },
+  { id: "main", kind: "main", x: 356, y: 140, w: 104, name: "main", note: "not supervised" },
+];
+// Outline connectors, from each supervisor down to its children.
+const tree = [
+  "M26 48 V140 M26 84 H42 M26 140 H42",
+  "M56 160 V252 M56 196 H72 M56 252 H72",
+];
+// Every call starts at main, the only process that talks to the servers.
+// Each leaves main from its own side, so the labels don't start on top of
+// each other, and stops short of the server's "crash" link.
+const routes = {
+  Till: "M408 120 C 408 84, 300 84, 186 84",
+  Orders: "M380 160 C 380 196, 300 196, 216 196",
+  Barista: "M436 160 C 436 252, 320 252, 216 252",
+};
+---
+
+<div class="sup-demo" data-sup>
+  <div class="sup-canvas">
+    <svg viewBox="0 0 472 290" role="group" aria-labelledby="sup-title sup-desc">
+      <title id="sup-title">The café's supervision tree</title>
+      <desc id="sup-desc">The café supervisor runs the Till server and the counter supervisor, which runs the Orders and Barista servers. main, which is not supervised, calls them: add and next on Orders, make on Barista, ring on Till. Each server is a button that crashes it.</desc>
+      <g class="sup-tree">{tree.map((d) => <path d={d} />)}</g>
+      <g class="sup-routes">{Object.entries(routes).map(([name, d]) => <path d={d} data-route={name} />)}</g>
+      {boxes.map((b) => (
+        <g
+          class:list={["sup-node", `is-${b.kind}`]}
+          data-proc={b.kind === "server" ? b.id : undefined}
+          data-sup-node={b.kind === "sup" ? b.id : undefined}
+          data-state={b.kind === "server" ? "off" : undefined}
+          role={b.kind === "server" ? "button" : undefined}
+          tabindex={b.kind === "server" ? "0" : undefined}
+          aria-label={b.kind === "server" ? `Crash ${b.id}` : undefined}
+        >
+          <rect x={b.x} y={b.y - H / 2} width={b.w} height={H} rx="7" />
+          {b.kind === "server"
+            ? <>
+                <text class="sup-name" x={b.x + 12} y={b.y + 5}>{b.name}</text>
+                <text class="sup-state" data-note x={b.x + b.w - 10} y={b.y + 4} text-anchor="end"></text>
+              </>
+            : <>
+                <text class="sup-name" x={b.kind === "main" ? b.x + b.w / 2 : b.x + 12} y={b.y - 3} text-anchor={b.kind === "main" ? "middle" : "start"}>{b.name}</text>
+                <text class="sup-note" x={b.kind === "main" ? b.x + b.w / 2 : b.x + 12} y={b.y + 12} text-anchor={b.kind === "main" ? "middle" : "start"}>{b.note}</text>
+              </>}
+        </g>
+      ))}
+      <g data-messages></g>
+    </svg>
+  </div>
+  <div class="sup-controls">
+    <p>A server that restarts starts over from its defaults, so the till forgets its sales. Data that has to outlive a crash belongs in a database.</p>
+    <div class="picks"><button type="button" data-sup-pause aria-pressed="false">Pause</button></div>
+  </div>
+  <figure class="sup-log">
+    <div class="sup-log-bar">cafe.kex output, simulated in your browser</div>
+    <pre role="log" aria-live="polite" data-sup-log></pre>
+  </figure>
+</div>
+
+<script>
+  type Name = "Till" | "Orders" | "Barista";
+  type State = "off" | "up" | "crashed" | "down" | "starting";
+  const SERVERS: Name[] = ["Till", "Orders", "Barista"];
+  // Which servers go down with a crashed one, by its supervisor's strategy.
+  const GOES_DOWN: Record<Name, Name[]> = {
+    Till: ["Till"],                 // the café: :only_crashed
+    Orders: ["Orders", "Barista"],  // the counter: :crashed_and_newer
+    Barista: ["Barista"],
+  };
+  const SUPERVISOR: Record<Name, string> = { Till: "cafe", Orders: "counter", Barista: "counter" };
+  const HEADLINE: Record<Name, string> = { Till: "the till crashes", Orders: "the queue crashes", Barista: "the barista crashes" };
+  const NOTE: Record<State, string> = { off: "", up: "crash", crashed: "crashed", down: "stopped", starting: "restarting" };
+  const DRINKS = ["latte", "mocha", "tea", "flat white", "cocoa", "cortado"];
+  // What main does on each tick: take an order or serve the next drink.
+  const PLAN = ["add", "add", "serve", "add", "serve", "serve"] as const;
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const LOG_LINES = 6;
+
+  document.querySelectorAll<HTMLElement>("[data-sup]").forEach((root) => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const layer = root.querySelector<SVGGElement>("[data-messages]")!;
+    const logEl = root.querySelector<HTMLElement>("[data-sup-log]")!;
+    const pauseButton = root.querySelector<HTMLButtonElement>("[data-sup-pause]")!;
+
+    const status = Object.fromEntries(SERVERS.map((n) => [n, "off"])) as Record<Name, State>;
+    let sales = 0, made = 0, queue: string[] = [];
+    let lines: string[] = [];
+    let tick = 0, drink = 0, started = false, visible = false, busy = false;
+    let playing = !reduced;
+
+    const statusLine = () => `  waiting ${queue.length}, made ${made}, sales ${sales}`;
+    const log = (line: string) => {
+      // A crash during a serve would print the same status twice in a row.
+      if (lines[lines.length - 1] === line) return;
+      lines = [...lines, line].slice(-LOG_LINES);
+      render();
+    };
+    function render() {
+      logEl.textContent = lines.join("\n");
+      for (const name of SERVERS) {
+        const g = root.querySelector<SVGGElement>(`[data-proc="${name}"]`)!;
+        g.dataset.state = status[name];
+        g.querySelector("[data-note]")!.textContent = NOTE[status[name]];
+        const state = status[name] === "up" ? "running" : NOTE[status[name]] || "not started";
+        g.setAttribute("aria-label", `${name}, ${state}. Crash it.`);
+        g.setAttribute("aria-disabled", String(status[name] !== "up" || busy));
+      }
+      pauseButton.textContent = playing ? "Pause" : "Play";
+      pauseButton.setAttribute("aria-pressed", String(!playing));
+    }
+
+    // ----- messages -------------------------------------------------------
+    // main is one process: it makes one call at a time and waits for the
+    // reply before doing anything else, like the real program.
+    let cancelFlight: (() => void) | null = null;
+    let flightTo: Name | null = null;
+    const pause = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+    // A message is a small label riding along the route: the call on the way
+    // out, the reply on the way back.
+    function label(text: string, reply: boolean) {
+      const g = document.createElementNS(SVGNS, "g");
+      g.setAttribute("class", reply ? "sup-msg is-reply" : "sup-msg");
+      const rect = document.createElementNS(SVGNS, "rect");
+      const t = document.createElementNS(SVGNS, "text");
+      t.textContent = text;
+      t.setAttribute("text-anchor", "middle");
+      t.setAttribute("y", "4");
+      g.append(rect, t);
+      layer.append(g);
+      const w = t.getComputedTextLength() + 14;
+      rect.setAttribute("x", String(-w / 2));
+      rect.setAttribute("y", "-9");
+      rect.setAttribute("width", String(w));
+      rect.setAttribute("height", "18");
+      rect.setAttribute("rx", "9");
+      return g;
+    }
+    // Moves a label along the route; resolves false if the server crashed
+    // while the message was on its way.
+    function travel(to: Name, text: string, reply: boolean) {
+      const path = root.querySelector<SVGPathElement>(`[data-route="${to}"]`)!;
+      const length = path.getTotalLength();
+      const g = label(text, reply);
+      const place = (p: number) => {
+        const point = path.getPointAtLength(length * (reply ? 1 - p : p));
+        g.setAttribute("transform", `translate(${point.x} ${point.y})`);
+        // Fade in and out at the ends, so labels don't sit on the boxes.
+        g.style.opacity = String(Math.min(1, p / 0.12, (1 - p) / 0.12));
+      };
+      return new Promise<boolean>((resolve) => {
+        let done = false;
+        const finish = (ok: boolean) => { if (done) return; done = true; g.remove(); cancelFlight = null; resolve(ok); };
+        cancelFlight = () => finish(false);
+        if (reduced) {
+          // No movement: show the message halfway for a moment.
+          place(0.5); g.style.opacity = "1";
+          setTimeout(() => finish(true), 700);
+          return;
+        }
+        const start = performance.now();
+        const step = (now: number) => {
+          if (done) return;
+          const p = Math.min(1, (now - start) / 700);
+          place(p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2);
+          if (p < 1) requestAnimationFrame(step); else finish(true);
+        };
+        requestAnimationFrame(step);
+      });
+    }
+    // `Server.of(to).request`: Ok(reply), or null for an Error, which is
+    // what main gets when the server isn't running or dies mid-call.
+    async function call(to: Name, request: string, handle: () => string): Promise<string | null> {
+      if (status[to] !== "up") return null;
+      flightTo = to;
+      const arrived = await travel(to, request, false);
+      if (!arrived || status[to] !== "up") { flightTo = null; return null; }
+      const reply = handle();
+      render();
+      await travel(to, reply, true);
+      flightTo = null;
+      return reply;
+    }
+
+    // `Server.of(Orders).add(drink)`
+    async function takeOrder() {
+      const next = DRINKS[drink % DRINKS.length];
+      if (await call("Orders", `add("${next}")`, () => { queue = [...queue, next]; return String(queue.length); }) !== null) drink++;
+    }
+    // `serveNext()` from the example, then `status()`.
+    async function serveNext() {
+      let taken: string | undefined;
+      const got = await call("Orders", "next", () => {
+        taken = queue[0];
+        queue = queue.slice(1);
+        return taken ? `Just("${taken}")` : "None";
+      });
+      if (got === null || !taken) { log("  nothing to make"); return; }
+      if (await call("Barista", `make("${taken}")`, () => String(++made)) === null) {
+        log(`  lost the ${taken}`);
+      } else {
+        await call("Till", "ring", () => String(++sales));
+        log(`  made a ${taken}`);
+      }
+      log(statusLine());
+    }
+
+    // ----- supervision ----------------------------------------------------
+    function fresh(name: Name) {
+      if (name === "Till") sales = 0;
+      if (name === "Orders") queue = [];
+      if (name === "Barista") made = 0;
+    }
+    function start(names: Name[], done: () => void) {
+      const [name, ...rest] = names;
+      if (!name) { done(); render(); return; }
+      fresh(name);
+      status[name] = "starting";
+      render();
+      setTimeout(() => { status[name] = "up"; render(); start(rest, done); }, reduced ? 0 : 420);
+    }
+    function crash(name: Name) {
+      if (!started || busy || status[name] !== "up") return;
+      busy = true;
+      const down = GOES_DOWN[name];
+      log(`-- ${HEADLINE[name]}`);
+      for (const n of down) status[n] = n === name ? "crashed" : "down";
+      if (flightTo && down.includes(flightTo)) cancelFlight?.();
+      const sup = root.querySelector<SVGGElement>(`[data-sup-node="${SUPERVISOR[name]}"]`)!;
+      sup.classList.add("is-restarting");
+      render();
+      setTimeout(() => start(down, () => {
+        busy = false;
+        sup.classList.remove("is-restarting");
+        log(statusLine());
+      }), reduced ? 0 : 900);
+    }
+
+    root.querySelectorAll<SVGGElement>("[data-proc]").forEach((g) => {
+      const name = g.dataset.proc as Name;
+      g.addEventListener("click", () => crash(name));
+      g.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); crash(name); }
+      });
+    });
+    pauseButton.addEventListener("click", () => { playing = !playing; render(); });
+
+    // Start the tree when it first scrolls into view; then main works away.
+    new IntersectionObserver((entries) => {
+      visible = entries.some((e) => e.isIntersecting);
+      if (visible && !started && !busy) {
+        busy = true;
+        start(SERVERS, () => { started = true; busy = false; log(statusLine()); });
+      }
+    }, { threshold: 0.35 }).observe(root);
+    // main's loop: one step at a time, with a breath between steps.
+    (async () => {
+      for (;;) {
+        await pause(700);
+        if (!playing || !started || !visible || busy || document.hidden) continue;
+        await (PLAN[tick++ % PLAN.length] === "add" ? takeOrder() : serveNext());
+      }
+    })();
+    render();
+  });
+</script>
+
+<style>
+  .sup-demo { min-width: 0; max-width: 42rem; }
+  .sup-canvas { border: 1px solid var(--color-line); border-radius: 12px; background: var(--color-bg-subtle); padding: 8px; }
+  .sup-canvas svg { display: block; width: 100%; max-width: 600px; height: auto; margin-inline: auto; overflow: visible; }
+  .sup-tree path { fill: none; stroke: var(--color-line-strong); stroke-width: 1.5; }
+  .sup-routes path { fill: none; stroke: var(--color-accent); stroke-opacity: .35; stroke-width: 1.2; stroke-dasharray: 3 4; }
+  .sup-node rect { fill: var(--color-bg); stroke: var(--color-line-strong); stroke-width: 1.2; transition: fill .2s, stroke .2s, opacity .2s; }
+  .sup-name { font: 600 14px var(--font-mono); fill: var(--color-ink); }
+  .is-sup .sup-name, .is-main .sup-name { font: 600 13px var(--font-sans); }
+  .sup-note { font: 12.5px var(--font-mono); fill: var(--color-muted); }
+  .is-main .sup-note { font-family: var(--font-sans); }
+  .sup-state { font: 600 12.5px var(--font-sans); fill: var(--color-muted); }
+  .is-sup rect { fill: var(--color-bg-muted); }
+  .is-sup.is-restarting rect { stroke: var(--color-accent); stroke-width: 2; }
+  .is-main rect { fill: none; stroke-dasharray: 4 3; }
+  .is-server { cursor: pointer; outline: none; }
+  .is-server[data-state="up"] .sup-state { fill: #b3401a; text-decoration: underline; }
+  .is-server:hover rect, .is-server:focus-visible rect { stroke: var(--color-accent); stroke-width: 2; }
+  .is-server[data-state="off"] { opacity: .4; }
+  .is-server[data-state="crashed"] rect { fill: #f8ddd2; stroke: #b3401a; stroke-width: 2; }
+  .is-server[data-state="crashed"] .sup-state { fill: #b3401a; }
+  .is-server[data-state="down"] { opacity: .45; }
+  .is-server[data-state="down"] rect { stroke-dasharray: 4 3; }
+  .is-server[data-state="starting"] rect { fill: var(--color-accent-soft); stroke: var(--color-accent); }
+  :global(.sup-msg rect) { fill: var(--color-accent-strong); }
+  :global(.sup-msg text) { font: 600 11px var(--font-mono); fill: #fff8ea; }
+  :global(.sup-msg.is-reply rect) { fill: var(--color-bg); stroke: var(--color-accent); }
+  :global(.sup-msg.is-reply text) { fill: var(--color-accent-strong); }
+  .sup-controls { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px 16px; margin: 14px 0; }
+  .sup-controls p { font-size: var(--detail-size, .9375rem); color: var(--color-ink-soft); max-width: 34rem; }
+  .sup-controls .picks { flex: none; }
+  .sup-log { margin: 0; border: 1px solid var(--color-code-border); border-radius: 12px; background: var(--color-code-bg); overflow: hidden; }
+  .sup-log-bar { padding: 10px 16px; border-bottom: 1px solid var(--color-code-border); background: var(--color-code-bg-soft); font: .8125rem var(--font-sans); color: #a89a78; }
+  .sup-log pre { height: calc(6 * 1.6em + 28px); margin: 0; padding: 14px 16px; overflow: hidden; font: .875rem/1.6 var(--font-mono); color: #e9e0cf; white-space: pre; }
+  [data-theme="dark"] .is-server[data-state="crashed"] rect { fill: #3a1d14; stroke: #f08a64; }
+  [data-theme="dark"] .is-server[data-state="up"] .sup-state,
+  [data-theme="dark"] .is-server[data-state="crashed"] .sup-state { fill: #f08a64; }
+  :global([data-theme="dark"] .sup-msg text) { fill: #17170f; }
+</style>

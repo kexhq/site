@@ -1,0 +1,136 @@
+# A café, to show what supervisors do. Three small servers:
+#
+#   café            restart: :only_crashed
+#   ├── Till        counts the money
+#   └── counter     restart: :crashed_and_newer
+#       ├── Orders  drinks waiting to be made
+#       └── Barista makes them, one at a time
+#
+# When a server crashes, its supervisor starts it again from its defaults.
+# The till stands alone, so it restarts on its own. The barista works from
+# the queue and was started after it, so a crashed queue takes the barista
+# with it, but a crashed barista leaves the queue alone.
+#
+# kex: run-beam
+
+record Till do
+  sales : Integer = 0
+end
+
+serving Till do
+  slot ring -> Integer do
+    new.sales = @sales + 1
+    new.sales
+  end
+
+  slot sales -> Integer = @sales
+
+  # A bug, on purpose, so the demo can crash it.
+  slot crash -> Integer = 1 / (@sales - @sales)
+end
+
+record Orders do
+  drinks : [String] = []
+end
+
+serving Orders do
+  slot add(drink: String) -> Integer do
+    new.drinks = @drinks + [drink]
+    new.drinks.length
+  end
+
+  slot next -> Optional<String> do
+    match @drinks do
+      [] => None
+      [drink | rest] => do
+        new.drinks = rest
+        Just(drink)
+      end
+    end
+  end
+
+  slot waiting -> Integer = @drinks.length
+  slot crash -> Integer = 1 / (@drinks.length - @drinks.length)
+end
+
+record Barista do
+  made : Integer = 0
+end
+
+serving Barista do
+  slot make(drink: String) -> Integer do
+    new.made = @made + 1
+    new.made
+  end
+
+  slot made -> Integer = @made
+  slot crash -> Integer = 1 / (@made - @made)
+end
+
+# The barista makes whatever is next in the queue, and the till rings it up.
+# Each call waits for its reply, and fails if the server isn't running.
+foul serveNext do
+  match Server.of(Orders).next do
+    Ok(Just(drink)) => serve(drink)
+    _ => IO.printLine("  nothing to make")
+  end
+end
+
+foul serve(drink: String) do
+  match Server.of(Barista).make(drink) do
+    Ok(_) => do
+      Server.of(Till).ring
+      IO.printLine("  made a ${drink}")
+    end
+    Error(_) => IO.printLine("  lost the ${drink}")
+  end
+end
+
+foul status do
+  let waiting = Server.of(Orders).waiting.or(-1)
+  let made = Server.of(Barista).made.or(-1)
+  let sales = Server.of(Till).sales.or(-1)
+  IO.printLine("  waiting ${waiting}, made ${made}, sales ${sales}")
+end
+
+main do
+  # OTP reports every crash at length; the lines below say what happened.
+  BEAM.logger.set_primary_config(:level, :critical)
+
+  # the café
+  Supervisor.start(restart: :only_crashed) do
+    Supervisor.register(Till)
+    # the counter
+    Supervisor.supervisor(restart: :crashed_and_newer) do
+      Supervisor.register(Orders)
+      Supervisor.register(Barista)
+    end
+  end
+
+  Server.of(Orders).add("latte")
+  Server.of(Orders).add("mocha")
+  Server.of(Orders).add("tea")
+  serveNext()
+  status()
+
+  # Only the till restarts. The sale it counted is gone; the queue isn't.
+  IO.printLine("-- the till crashes")
+  Server.of(Till).within(100).crash
+  Task.sleep(50.millisecond)
+  status()
+
+  # Only the barista restarts. The drinks waiting for it are still there.
+  IO.printLine("-- the barista crashes")
+  Server.of(Barista).within(100).crash
+  Task.sleep(50.millisecond)
+  status()
+  serveNext()
+  status()
+
+  # The queue restarts empty, and the barista restarts with it.
+  IO.printLine("-- the queue crashes")
+  Server.of(Orders).within(100).crash
+  Task.sleep(50.millisecond)
+  status()
+  serveNext()
+end

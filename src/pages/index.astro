@@ -3,6 +3,7 @@ import InstallCommand from "~/components/InstallCommand.astro";
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import Code from "~/components/Code.astro";
 import BenchChart from "~/components/BenchChart.astro";
+import SupervisionDemo from "~/components/SupervisionDemo.astro";
 import LatestRelease from "~/components/LatestRelease.astro";
 import { OOPS, latestRelease, repoBlob, guidePage } from "~/data/site";
 const overview = await guidePage("overview");
@@ -22,6 +23,43 @@ const bench = await benchData();
 const vsErlang = speedPhrase(bench.latest.erlang);
 const vsElixir = speedPhrase(bench.latest.elixir);
 const slowerThanErlang = bench.latest.benchmarks.filter((b) => b.erlang >= 1.03).length;
+// An excerpt of src/examples/cafe.kex: the calls the demo below animates.
+const CAFE_EXCERPT = `# Till, Orders and Barista are servers like the
+# shopping list above. A call waits for the reply,
+# and returns an Error if the server isn't running.
+
+foul serveNext do
+  match Server.of(Orders).next do
+    Ok(Just(drink)) => serve(drink)
+    _ => IO.printLine("  nothing to make")
+  end
+end
+
+foul serve(drink: String) do
+  match Server.of(Barista).make(drink) do
+    Ok(_) => do
+      Server.of(Till).ring
+      IO.printLine("  made a \${drink}")
+    end
+    Error(_) => IO.printLine("  lost the \${drink}")
+  end
+end
+
+main do
+  # the café
+  Supervisor.start(restart: :only_crashed) do
+    Supervisor.register(Till)
+    # the counter
+    Supervisor.supervisor(restart: :crashed_and_newer) do
+      Supervisor.register(Orders)
+      Supervisor.register(Barista)
+    end
+  end
+
+  Server.of(Orders).add("latte")
+  serveNext()
+end`;
+const CAFE_SOURCE = "https://github.com/kexhq/site/blob/main/src/examples/cafe.kex";
 const run = (command: string, output: string) => `$ ${command}\n${output.replace(/\n+$/, "")}`;
 const oops = (code: string) => `${OOPS}/${code}/`;
 
@@ -183,6 +221,25 @@ end`,
       <div class="terminal-block mt-8">
         <div class="min-w-0"><Code code={EFFECTS_CODE} file="config.kex" openInPlayground={null} /></div>
         <div class="min-w-0 mt-4"><Code code={EFFECTS_SPEC} file="config.spec.kex" output={"loadConfig\n  ✓ reads the project file\n\n1 passed, 0 failed"} openInPlayground={null} /></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PROCESSES ===================== -->
+  <section class="border-t border-[var(--color-line)]">
+    <div class="container-page py-12 sm:py-16">
+      <div class="max-w-2xl">
+        <h2 class="sec-h2">Processes and supervisors</h2>
+        <p class="sec-lead mt-4">
+          Kex runs code in small processes that share no memory and talk by sending each other messages. Supervisors start them and restart them when they crash, and a supervisor's restart strategy decides whether a crash takes its neighbors down too. Below is a café: <code>main</code> calls three servers, and you can crash any of them.
+        </p>
+      </div>
+      <div class="processes mt-8">
+        <div class="min-w-0 processes-demo"><SupervisionDemo /></div>
+        <div class="min-w-0">
+          <Code code={CAFE_EXCERPT} file="cafe.kex" openInPlayground={null} />
+          <p class="caption"><a class="link" href={CAFE_SOURCE}>The whole program</a>, which also crashes each server in turn.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -357,6 +414,8 @@ end`,
   @media (min-width: 1200px) { .compare { max-width: none; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); } }
   .terminal-block { max-width: 60rem; }
   .compare-full { grid-column: 1 / -1; }
+  .processes { display: grid; gap: 8px 24px; align-items: start; }
+  @media (min-width: 1100px) { .processes { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
   /* no caret lines in this output, so wrapping can't misalign anything */
   .wrap-out pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .sub-h3 { font: 650 1.25rem/1.3 var(--font-display); color: var(--color-ink); }
