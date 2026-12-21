@@ -28,11 +28,12 @@ test("the homepage and install page copy the README install command", async ({ p
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   const command = "curl -fsSL https://kex.run/install.sh | sh";
   const brew = "brew tap kexhq/tey\nbrew install kexhq/tey/tey";
+  const plugin = "/plugin marketplace add kexhq/kex\n/plugin install kex@kexhq";
   for (const path of ["/", "/install"]) {
     await page.goto(path);
     for (const block of await page.locator(".quick-install").all()) {
       const shown = (await block.locator("code").textContent())!;
-      expect([command, brew]).toContain(shown);
+      expect([command, brew, plugin]).toContain(shown);
       if (shown === command) {
         await expect(block.getByRole("link")).toHaveAttribute("href", "https://kex.run/install.sh");
       }

@@ -1,0 +1,228 @@
+---
+// A real Claude Code session (claude -p, 2026-12-21) with the kex plugin
+// installed. The prompt, tool calls, file, output and reply are as it ran.
+// One step is left out: the recording sandbox refused a heredoc command, and
+// Claude wrote the same file with its Write tool instead. The reply's last
+// two sentences, about the drinks left out, are cut.
+import { highlight } from "~/lib/shiki";
+import cafe from "~/examples/agent/cafe.kex?raw";
+
+const prompt =
+  "Write cafe.kex: a menu of drinks with their prices in cents. Print the drinks under 4 euros, and the name of the cheapest one. Check it with kex and run it.";
+const code = cafe.replace(/\n$/, "");
+const output = `No errors found.
+Under 4 euros:
+  Espresso: 250 cents
+  Cappuccino: 380 cents
+  Tea: 290 cents
+Cheapest: Espresso`;
+const html = await highlight(code, "kex");
+const lines = code.split("\n").length;
+---
+
+<figure class="agent" data-agent>
+  <div class="titlebar">
+    <span class="dots" aria-hidden="true"><span></span><span></span><span></span></span>
+    <span class="title">claude — cafe</span>
+    <button type="button" class="replay" data-replay hidden>↻ Replay</button>
+  </div>
+  <div class="session scroll-slim">
+    <div class="install">
+      <p><span class="you">&gt;</span> /plugin marketplace add kexhq/kex</p>
+      <p><span class="you">&gt;</span> /plugin install kex@kexhq</p>
+    </div>
+
+    <div class="prompt" data-beat><span class="you">&gt;</span> {prompt}</div>
+
+    <div class="step" data-beat>
+      <p class="call"><span class="dot ok">●</span> <b>Skill</b>(kex:kex)</p>
+      <p class="result"><span class="elbow">⎿</span> Launching skill: kex:kex</p>
+    </div>
+
+    <div class="step" data-beat>
+      <p class="call"><span class="dot ok">●</span> <b>Write</b>(cafe.kex)</p>
+      <p class="result"><span class="elbow">⎿</span> Wrote {lines} lines to cafe.kex</p>
+      <pre class="file"><code set:html={html} /></pre>
+    </div>
+
+    <div class="step" data-beat>
+      <p class="call"><span class="dot ok">●</span> <b>Bash</b>(kex -C cafe.kex &amp;&amp; kex cafe.kex)</p>
+      <div class="result out"><span class="elbow">⎿</span><pre>{output}</pre></div>
+    </div>
+
+    <div class="step reply" data-beat>
+      <span class="dot">●</span>
+      <div>
+        <p>
+          I wrote <code>cafe.kex</code>. It passes <code>kex -C</code> with no errors, and running it
+          prints:
+        </p>
+        <pre class="reply-out">{output.replace("No errors found.\n", "")}</pre>
+        <p>
+          The menu is a list of <code>Drink</code> records, each with a name and a price in cents.
+          I made up the five drinks and their prices, so swap in your own.
+        </p>
+      </div>
+    </div>
+
+    <p class="spinner" data-spinner hidden aria-hidden="true">
+      <span class="glyph">✻</span> <span class="verb">Thinking</span>… <span class="esc">(esc to interrupt)</span>
+    </p>
+  </div>
+</figure>
+
+<script>
+  // Play the session back step by step, with Claude Code's spinner between
+  // steps. Without JavaScript, or with reduced motion, it is shown whole.
+  const GLYPHS = ["·", "✢", "✳", "✶", "✻", "✽", "✻", "✶", "✳", "✢"];
+  const VERBS = ["Thinking", "Clauding", "Brewing", "Percolating"];
+  // How long the spinner runs before each beat appears, in ms.
+  const WAITS = [300, 1400, 2200, 1800, 1600];
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  document.querySelectorAll<HTMLElement>("[data-agent]").forEach((root) => {
+    const beats = [...root.querySelectorAll<HTMLElement>("[data-beat]")];
+    const spinner = root.querySelector<HTMLElement>("[data-spinner]")!;
+    const glyph = spinner.querySelector<HTMLElement>(".glyph")!;
+    const verb = spinner.querySelector<HTMLElement>(".verb")!;
+    const replay = root.querySelector<HTMLButtonElement>("[data-replay]")!;
+    if (still) return;
+    // keep the finished session's height, so the page below doesn't move
+    const session = root.querySelector<HTMLElement>(".session")!;
+    session.style.minHeight = `${session.offsetHeight}px`;
+
+    let timers: number[] = [];
+    const later = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
+    let spin = 0;
+    let tick: number | undefined;
+
+    function play() {
+      timers.forEach(clearTimeout);
+      timers = [];
+      beats.forEach((b) => (b.hidden = true));
+      replay.hidden = true;
+      let at = 0;
+      let word = 0;
+      beats.forEach((beat, i) => {
+        // the prompt is typed by you: no spinner before it
+        if (i > 0) {
+          later(at, () => {
+            verb.textContent = VERBS[word++ % VERBS.length];
+            spinner.hidden = false;
+          });
+        }
+        at += WAITS[i] ?? 1500;
+        later(at, () => {
+          spinner.hidden = true;
+          beat.hidden = false;
+          if (i === beats.length - 1) {
+            window.clearInterval(tick);
+            tick = undefined;
+            replay.hidden = false;
+          }
+        });
+      });
+      if (tick === undefined) {
+        tick = window.setInterval(() => (glyph.textContent = GLYPHS[spin++ % GLYPHS.length]), 120);
+      }
+    }
+
+    replay.addEventListener("click", play);
+    const seen = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        seen.disconnect();
+        play();
+      }
+    }, { threshold: 0.35 });
+    beats.forEach((b) => (b.hidden = true));
+    seen.observe(root);
+  });
+</script>
+
+<style>
+  .agent {
+    max-width: 60rem;
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--color-code-border);
+    border-radius: 10px;
+    background: #191714;
+    box-shadow: 0 18px 40px -24px rgba(13, 12, 40, 0.55);
+    color: #e6e1d8;
+  }
+  .titlebar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 34px;
+    padding: 0 14px;
+    background: #22201c;
+    border-bottom: 1px solid #2f2c26;
+    font: 12px var(--font-sans);
+    color: #9a9488;
+  }
+  .dots { display: flex; gap: 7px; }
+  .dots span { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; }
+  .dots span:nth-child(2) { background: #febc2e; }
+  .dots span:nth-child(3) { background: #28c840; }
+  .title { position: absolute; left: 50%; transform: translateX(-50%); }
+
+  .session {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px 20px 22px;
+    overflow-x: auto;
+    font: 13px/1.6 var(--font-mono);
+  }
+  .session p { margin: 0; }
+  .you { color: #8a8478; }
+  .install { color: #b9b2a5; }
+  .prompt {
+    padding: 8px 12px;
+    border: 1px solid #3a362f;
+    border-radius: 6px;
+    color: #f2ede4;
+    white-space: normal;
+  }
+  .dot { color: #e6e1d8; }
+  .dot.ok { color: #7fd18b; }
+  .agent .call b { font: inherit; font-weight: 600; color: #f2ede4; }
+  .result { padding-left: 20px; color: #a39d91; }
+  .elbow { margin-right: 8px; color: #6f6a60; }
+  .out { display: flex; }
+  .out pre { margin: 0; font: inherit; color: #c9c3b7; }
+  .file {
+    margin: 6px 0 0 20px;
+    padding: 10px 14px;
+    border-left: 2px solid #3a362f;
+    background: #1f1d19;
+    font: inherit;
+    white-space: pre;
+  }
+  .file code { font: inherit; background: none; padding: 0; }
+  .reply { display: flex; gap: 10px; }
+  .reply[hidden] { display: none; }
+  .spinner { color: #d97757; }
+  .spinner .glyph { display: inline-block; width: 1ch; text-align: center; }
+  .spinner .esc { color: #6f6a60; }
+  .replay {
+    margin-left: auto;
+    padding: 2px 8px;
+    border-radius: 5px;
+    font: 12px var(--font-sans);
+    color: #9a9488;
+    cursor: pointer;
+  }
+  .replay:hover { background: #ffffff0d; }
+  .replay:hover { color: #f2ede4; }
+  .reply-out { margin: 0; padding: 6px 12px; border-radius: 4px; background: #1f1d19; font: 13px/1.6 var(--font-mono); color: #c9c3b7; }
+  .reply > div { display: flex; flex-direction: column; gap: 8px; }
+  .agent .reply code {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: #e6a960;
+  }
+</style>

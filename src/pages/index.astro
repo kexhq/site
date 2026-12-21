@@ -1,6 +1,7 @@
 ---
 import InstallCommand from "~/components/InstallCommand.astro";
 import LspDemo from "~/components/LspDemo.astro";
+import AgentDemo from "~/components/AgentDemo.astro";
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import Code from "~/components/Code.astro";
 import BenchChart from "~/components/BenchChart.astro";
@@ -62,6 +63,7 @@ const run = (command: string, output: string) =>
 const oops = (code: string) => `${OOPS}/${code}/`;
 const VSCODE =
   "https://marketplace.visualstudio.com/items?itemName=Kex.kex-language";
+const CLAUDE_PLUGIN = "https://github.com/kexhq/kex/tree/main/plugins/kex";
 const NEOVIM =
   "https://github.com/kexhq/kex/blob/main/editors/vim/README.md";
 
@@ -545,6 +547,32 @@ const examples = [
         </div>
         <div class="mt-8">
           <LspDemo />
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== AGENTS ===================== -->
+    <section class="border-t border-[var(--color-line)]">
+      <div class="container-page py-12 sm:py-16">
+        <div class="agent-head">
+          <div class="max-w-2xl">
+          <h2 class="sec-h2">With Claude Code</h2>
+          <p class="sec-lead mt-4">
+            The{" "}
+            <a class="link" href={CLAUDE_PLUGIN}>kex plugin</a> gives Claude
+            Code the guide to writing Kex that the
+            compiler carries, as a skill, and the language server for
+            <code>.kex</code> files. Other agents can read the same guide with{" "}
+            <code>kex --skill</code>.
+          </p>
+          </div>
+          <InstallCommand
+            command={"/plugin marketplace add kexhq/kex\n/plugin install kex@kexhq"}
+            note="Run these in Claude Code to install the plugin."
+          />
+        </div>
+        <div class="mt-8">
+          <AgentDemo />
         </div>
       </div>
     </section>
@@ -1085,6 +1113,25 @@ const examples = [
     gap: 12px;
     font-size: var(--detail-size);
     color: var(--color-ink-soft);
+  }
+  /* intro on the left, the install box beside it, both 60rem like the demo */
+  .agent-head {
+    display: grid;
+    gap: 24px;
+    max-width: 60rem;
+  }
+  @media (min-width: 960px) {
+    .agent-head {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 40px;
+    }
+  }
+  .agent-head .quick-install {
+    margin-top: 0;
+  }
+  .home .sec-lead code {
+    white-space: nowrap;
   }
   .closing {
     display: grid;
