@@ -28,8 +28,7 @@
 
   /* brand accent — logo's amber-gold mid */
   --color-accent: #b06a14;
-  --color-accent-strong: #813e11; /* red-brown: links and buttons */
-  --color-heading: #c77137;       /* section headings */
+  --color-accent-strong: #8a4f0a;
   --color-accent-soft: #f4e2b8;
   --color-accent-ink: #5a3408;
   --color-accent-display: #c98a1e; /* honey-gold for big extralight titles */
@@ -317,7 +316,6 @@
   --color-line-strong: #515646;
   --color-accent: #ffbb48;
   --color-accent-strong: #ffca70;
-  --color-heading: #ffca70;
   --color-accent-soft: #44351c;
   --color-accent-ink: #ffe2aa;
   --color-accent-display: #ffbb48;
