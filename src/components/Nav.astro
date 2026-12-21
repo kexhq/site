@@ -24,7 +24,7 @@ const links = [
   <div class="container-page flex h-16 items-center justify-between gap-4">
     <a
       href="/"
-      class="font-display text-[20px] font-semibold tracking-[-0.02em] text-[var(--color-ink)]"
+      class="kex-wordmark text-[var(--color-ink)]"
       aria-label="kex home"
     >
       kex
@@ -125,6 +125,15 @@ const links = [
     </nav>
   </div>
 </header>
+
+<style>
+  #site-header .kex-wordmark {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 700;
+    font-size: 1.5rem;
+    letter-spacing: -.04em;
+  }
+</style>
 
 <script is:inline>
   (function () {
