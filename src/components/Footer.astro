@@ -1,6 +1,7 @@
 ---
 import Logo from "./Logo.astro";
-import { REPO, OOPS, REPORT_BUG, repoBlob } from "~/data/site";
+import { REPO, OOPS, REPORT_BUG, DOCS, guidePage, repoBlob } from "~/data/site";
+const guide = { syntax: await guidePage("syntax"), types: await guidePage("types") };
 const year = new Date().getFullYear();
 ---
 
@@ -38,7 +39,7 @@ const year = new Date().getFullYear();
           <li>
             <a
               class="text-[var(--color-ink-soft)] transition-colors hover:text-[var(--color-accent-strong)]"
-              href="/docs">Docs</a
+              href={`${DOCS}/`}>Docs</a
             >
           </li>
           <!-- <li>
@@ -100,19 +101,19 @@ const year = new Date().getFullYear();
           <li>
             <a
               class="text-[var(--color-ink-soft)] transition-colors hover:text-[var(--color-accent-strong)]"
-              href="/docs/syntax">Syntax</a
+              href={guide.syntax}>Syntax</a
             >
           </li>
           <li>
             <a
               class="text-[var(--color-ink-soft)] transition-colors hover:text-[var(--color-accent-strong)]"
-              href="/docs/types">Types</a
+              href={guide.types}>Types</a
             >
           </li>
           <li>
             <a
               class="text-[var(--color-ink-soft)] transition-colors hover:text-[var(--color-accent-strong)]"
-              href="/docs/prelude">Prelude</a
+              href={`${DOCS}/prelude/`}>Prelude</a
             >
           </li>
           <li>

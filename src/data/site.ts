@@ -13,6 +13,37 @@ export const OOPS = "https://oops.kex.run";
 /** A new issue on the compiler's tracker. */
 export const REPORT_BUG = `${REPO}/issues/new`;
 
+export const DOCS = "https://docs.kex.run";
+
+let guideBase: Promise<string> | undefined;
+/**
+ * The current guide on docs.kex.run, e.g. "https://docs.kex.run/guide/0.4.0-rc.6/".
+ *
+ * The guide's URLs carry the release they document and there is no
+ * unversioned alias, so a hardcoded link would go stale at every release.
+ * Instead this reads the "Guide" link off the docs homepage when the site
+ * builds; the daily rebuild keeps it current. If the docs can't be reached
+ * the links fall back to the docs homepage, which is never wrong, only less
+ * direct.
+ */
+export function docsGuide(): Promise<string> {
+  return (guideBase ??= (async () => {
+    try {
+      const html = await (await fetch(`${DOCS}/`)).text();
+      const path = html.match(/href="(\/guide\/[^"/]+\/)"/)?.[1];
+      if (path) return `${DOCS}${path}`;
+    } catch {}
+    console.warn("[docs] couldn't read the guide version from docs.kex.run; linking the docs homepage");
+    return `${DOCS}/`;
+  })());
+}
+
+/** A page of the current guide, or the docs homepage when the version is unknown. */
+export async function guidePage(page: string): Promise<string> {
+  const base = await docsGuide();
+  return base === `${DOCS}/` ? base : `${base}${page}/`;
+}
+
 const strip = (p: string) => p.replace(/^\/+/, "");
 
 /** Link to a directory in the repo, e.g. repoTree("examples"). */
