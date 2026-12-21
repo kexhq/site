@@ -199,7 +199,11 @@ end`,
   <section class="bg-honey border-y border-[var(--color-line)] bench-light">
     <div class="container-page py-12 sm:py-16">
       <div class="max-w-2xl">
-        <h2 class="sec-h2">Benchmarks</h2>
+        <h2 class="sec-h2">
+          {vsErlang.word === "faster" && vsElixir.word === "faster"
+            ? "Faster than Erlang and Elixir"
+            : "Benchmarks"}
+        </h2>
         <p class="sec-lead mt-4">
           We benchmark Kex against Erlang and Elixir every night. On {benchDate}, Kex {bench.latest.kexVersion} ran {vsErlang.amount} {vsErlang.word} than Erlang and {vsElixir.amount} {vsElixir.word} than Elixir across {bench.latest.benchmarks.length} programs.
           {slowerThanErlang.length > 0 && ` Erlang led by at least 3% on ${list(slowerThanErlang)}.`}
