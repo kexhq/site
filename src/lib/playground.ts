@@ -73,6 +73,36 @@ function stripAnsi(s: string): string {
   return s.replace(ANSI_RE, "");
 }
 
+/**
+ * The interpreter only knows what a `using` brings in from the next eval on,
+ * so the ones at the top of a program are evaluated first. They are blanked
+ * rather than removed, which keeps line numbers in errors right.
+ */
+function splitUsing(src: string): [imports: string, program: string] {
+  const lines = src.split("\n");
+  const imports: string[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (/^using\s/.test(lines[i])) {
+      imports.push(lines[i]);
+      lines[i] = "";
+    } else if (!/^\s*(#.*)?$/.test(lines[i])) break;
+  }
+  return [imports.join("\n"), lines.join("\n")];
+}
+
+/**
+ * Everything printed, then whatever else eval() reported: an error, or, for a
+ * program that printed nothing, the `=> value` of its last expression.
+ */
+function joinOutput(printed: { text: string; err: boolean }[], result: string): string {
+  const all = printed.map((p) => p.text).join("\n");
+  const stdout = printed.filter((p) => !p.err).map((p) => `${p.text}\n`).join("");
+  if (!result.startsWith(stdout)) return result;
+  const rest = result.slice(stdout.length);
+  if (!all) return rest;
+  return stripAnsi(rest).startsWith("=> ") ? all : `${all}\n${rest}`;
+}
+
 // Monaco is a heavy import; load it once per page (a Playground is a singleton
 // by design) and reuse the promise for any speculative re-mounts.
 let monacoPromise: Promise<typeof Monaco> | null = null;
@@ -107,7 +137,13 @@ export async function mountPlayground(
     nativeImport("/kex-repl/index.mjs").then((m: any) => m),
   ]);
 
-  const session = await Kex.create();
+  // What the program prints, in order. eval() returns stdout only, and
+  // IO.inspect writes to stderr.
+  let printed: { text: string; err: boolean }[] = [];
+  const session = await Kex.create({
+    print: (text: string) => printed.push({ text, err: false }),
+    printErr: (text: string) => printed.push({ text, err: true }),
+  });
 
   const editor = monaco.editor.create(opts.editorContainer, {
     value: opts.initialCode,
@@ -167,7 +203,10 @@ export async function mountPlayground(
     }
     opts.statusEl.textContent = "running…";
     try {
-      const out = await session.eval(src);
+      printed = [];
+      const [imports, program] = splitUsing(src);
+      if (imports) await session.eval(imports);
+      const out = joinOutput(printed, await session.eval(program));
       // The interpreter routes compile-time / parse errors through the same
       // result channel, so we can't reliably tell success from failure by
       // return value alone. Treat anything that looks like a kex error

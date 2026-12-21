@@ -269,14 +269,14 @@ export async function mountRepl(
   // chunk (looks like 1024 bytes) per call, looping its `stdin` callback
   // until either that many bytes are collected or the callback returns
   // null. Since the default handler (and a naive override) never returns
-  // null except on cancel, IO.getLine ends up re-prompting via
+  // null except on cancel, IO.readLine ends up re-prompting via
   // window.prompt() dozens of times per line just to pad out the chunk —
   // e.g. ~85 dialogs to deliver an 11-character line.
   //
   // Fix: after handing back a full buffered line, return null exactly once
   // to end that read early with a short read (the line's actual length) —
   // POSIX read() semantics allow this and the caller only needed the one
-  // line. The call after that prompts fresh, so each real IO.getLine only
+  // line. The call after that prompts fresh, so each real IO.readLine only
   // shows one dialog.
   let stdinBuffer: number[] = [];
   let stdinNeedsPrompt = true;

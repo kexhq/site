@@ -14,9 +14,9 @@ import Code from "~/components/Code.astro";
 
 <Code
   code={`match 2 do
-  1 -> "one"
-  2 -> "two"
-  _ -> "many"
+  1 => "one"
+  2 => "two"
+  _ => "many"
 end`}
   repl
 />
@@ -34,7 +34,7 @@ end`}
 
 <Code
   code={`match (3, 4) do
-  (a, b) -> a + b
+  (a, b) => a + b
 end`}
   repl
 />
@@ -46,16 +46,16 @@ end`}
 
 <Code
   code={`match Just(5) do
-  Just(x) -> x
-  None -> 0
+  Just(x) => x
+  None => 0
 end`}
   repl
 />
 
 <Code
   code={`match None do
-  Just(x) -> x
-  None -> 0
+  Just(x) => x
+  None => 0
 end`}
   repl
 />
@@ -83,9 +83,9 @@ factorial(5)`}
 
 <Code
   code={`match 7 do
-  x when x < 0 -> "negative"
-  0 -> "zero"
-  _ -> "positive"
+  x when x < 0 => "negative"
+  0 => "zero"
+  _ => "positive"
 end`}
   repl
 />

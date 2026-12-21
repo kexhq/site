@@ -28,8 +28,8 @@ let p = Point { x: 1.0, y: 2.0 }`}
   code={`type Shape = Circle(Float) | Square(Float)
 
 let area(s) = match s do
-  Circle(r) -> Math.PI * r * r
-  Square(s) -> s * s
+  Circle(r) => Math.PI * r * r
+  Square(s) => s * s
 end
 
 let c = Circle(2.0)
@@ -50,7 +50,7 @@ area(s)
 </p>
 
 <Code
-  code={`let safeDiv(a, b) -> Int or! String do
+  code={`let safeDiv(a, b) -> Integer or! String do
   return Error("div by zero") if b == 0
   return Ok(a / b)
 end
@@ -68,8 +68,8 @@ safeDiv(10, 2)`}
 
 <Code
   code={`match safeDiv(10, 0) do
-  Ok(x) -> x
-  Error(msg) -> IO.printError("Oops: " + msg)
+  Ok(x) => x
+  Error(msg) => IO.printError("Oops: " + msg)
 end`}
   repl
 />

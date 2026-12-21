@@ -80,10 +80,6 @@ end`,
   head :> X?
   let head(@[]) = None
   let head(@[x | _]) = Just(x)
-
-  rest :> This
-  let rest(@[]) = []
-  let rest(@[_ | xs]) = xs
 end
 
 main do
@@ -94,10 +90,9 @@ main do
   IO.printLine(list.rest)
 end
 `,
-    output: `Just(1)
-None
-[2, 3]
-    `,
+    output: `1
+
+[2, 3]`,
   },
   {
     slug: "vectors",
@@ -146,11 +141,11 @@ end`,
     category: "Control",
     source: "examples/fizzbuzz_pattern_matching.kex",
     code: `let fizzBuzz(n: Integer) -> String do
-  match (n.modulo(3), n.modulo(5)) do
-    (0, 0) -> "FizzBuzz"
-    (0, _) -> "Fizz"
-    (_, 0) -> "Buzz"
-    (_, _) -> n.to(String).or("")
+  match (n.dividesBy?(3), n.dividesBy?(5)) do
+    (true, true) => "FizzBuzz"
+    (true, _) => "Fizz"
+    (_, true) => "Buzz"
+    (_, _) => n.to(String).or("")
   end
 end
 
@@ -177,23 +172,23 @@ Fizz
     source: "examples/error_handling.kex",
     code: `type ParseError = InvalidFormat(String) | Overflow | EmptyInput
 
-let parsePort(s: String) -> Result<Int, ParseError> do
+let parsePort(s: String) -> Result<Integer, ParseError> do
   return Error(EmptyInput) if s.empty?
 
   match Integer.parse(s) do
-    Ok(n)    -> do
+    Ok(n)    => do
       return Error(Overflow) if n > 65535
 
       return Ok(n)
     end
-    Error(_) -> Error(InvalidFormat(s))
+    Error(_) => Error(InvalidFormat(s))
   end
 end
 
 main do
   match parsePort("8080") do
-    Ok(port)    -> IO.printLine("listening on \${port}")
-    Error(why)  -> IO.printLine("bad port: \${why}")
+    Ok(port)    => IO.printLine("listening on \${port}")
+    Error(why)  => IO.printLine("bad port: \${why}")
   end
 end`,
     // The repo's error_handling.kex has more (aspirational, not-yet-stdlib)
