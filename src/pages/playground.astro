@@ -1053,7 +1053,7 @@ const grouped = categories
     if (!slug) return;
     const ex = EXAMPLES.find((e) => e.slug === slug);
     if (!ex) return;
-    const code = ex.fullCode ?? ex.code;
+    const code = ex.code;
     examplesSelect.value = "";
 
     snapshotActive();

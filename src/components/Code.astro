@@ -1,5 +1,6 @@
 ---
-import { highlightKex } from "~/lib/highlight";
+import { highlight, type Lang } from "~/lib/shiki";
+import { ansiToHtml } from "~/lib/ansi";
 import { repoBlob } from "~/data/site";
 import { playgroundHref } from "~/lib/share";
 import PlaygroundButton from "~/components/PlaygroundButton.astro";
@@ -34,6 +35,10 @@ interface Props {
    * becomes `functions.kex`). Pass `null` to explicitly disable.
    */
   openInPlayground?: string | { code: string; name?: string } | null;
+  /** Language of `code`: Kex unless said otherwise. */
+  lang?: Lang;
+  /** Show `code` as terminal output: ANSI colours become spans, no highlighting. */
+  terminal?: boolean;
 }
 
 const {
@@ -47,9 +52,11 @@ const {
   output,
   repl,
   openInPlayground,
+  lang = "kex",
+  terminal = false,
 } = Astro.props;
 
-const highlighted = highlightKex(code.replace(/\n$/, ""));
+const highlighted = terminal ? ansiToHtml(code) : await highlight(code.replace(/\n$/, ""), lang);
 const hasOutput = typeof output === "string" && output.trim().length > 0;
 const hasTop = bare || !repl;
 const label = file ?? title;

@@ -1,0 +1,25 @@
+using JSON
+using Rodolfo
+
+main do
+  let site = Rodolfo.router do
+    get "/" do
+      Response.Redirect { location: "/hello/world" }
+    end
+
+    get "/hello/:name" do |env|
+      let name = env.param("name").or("world")
+      "Hello, ${name}!"
+    end
+
+    get "/health" do
+      Response.JSON { body: JSON.stringify({ "status": "ok" }) }
+    end
+
+    post "/echo" do |env|
+      env.request.body.to(String).try
+    end
+  end
+
+  site.start(3000).try
+end

@@ -55,6 +55,40 @@ const structured = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fcf5e2" />
+    <script is:inline>
+      (() => {
+        const system = matchMedia("(prefers-color-scheme: dark)");
+        const key = "kex-theme";
+        let choice;
+        try { choice = localStorage.getItem(key); } catch {}
+        function apply() {
+          const dark = choice === "dark" || (choice !== "light" && system.matches);
+          document.documentElement.dataset.theme = dark ? "dark" : "light";
+          document.querySelector('meta[name="theme-color"]').content = dark ? "#111210" : "#fcf5e2";
+          document.getElementById("theme-toggle")?.setAttribute("aria-pressed", String(dark));
+        }
+        apply();
+        system.addEventListener("change", apply);
+        window.addEventListener("storage", event => {
+          if (event.key === key || event.key === null) {
+            choice = event.newValue;
+            apply();
+          }
+        });
+        document.addEventListener("DOMContentLoaded", () => {
+          const button = document.getElementById("theme-toggle");
+          if (!button) return;
+          apply();
+          button.hidden = false;
+          button.addEventListener("click", () => {
+            choice = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+            apply();
+            try { localStorage.setItem(key, choice); } catch {}
+          });
+        });
+      })();
+    </script>
     <link rel="icon" type="image/png" href="/icon.png" />
     <link rel="apple-touch-icon" href="/icon.png" />
 
@@ -89,7 +123,6 @@ const structured = {
       href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=JetBrains+Mono:wght@400;500;600&display=swap"
     />
 
-    <meta name="theme-color" content="#fcf5e2" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <script type="application/ld+json" set:html={JSON.stringify(structured)} />
 

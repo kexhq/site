@@ -1,0 +1,8 @@
+main do
+  let start = Date.of(2028, 1, 31).try
+  let february = start.addMonths(1)
+
+  IO.printLine(february.iso)
+  IO.printLine(february.weekday.name)
+  IO.printLine(february.addDays(1).iso)
+end

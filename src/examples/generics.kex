@@ -1,0 +1,14 @@
+let swap(pair: (A, B)) -> (B, A) do
+  let (left, right) = pair
+  (right, left)
+end
+
+main do
+  let order: (Integer, String) = swap(("coffee", 2))
+  let status: (String, Bool) = swap((true, "ready"))
+
+  let (count, item) = order
+  let (label, active) = status
+  IO.printLine("${count} × ${item}")
+  IO.printLine("${label}: ${active}")
+end

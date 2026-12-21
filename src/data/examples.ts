@@ -1,8 +1,6 @@
-// Most gallery snippets below are already complete runnable programs, so they
-// ship as-is to the playground. The one exception is `purity`, whose gallery
-// snippet is illustrative-but-not-runnable; for that one, `fullCode` overrides
-// `code` with the real `purity.kex` source (loaded via Vite's `?raw` suffix,
-// which yields the file's contents as a string at build time).
+import generics from "~/examples/generics.kex?raw";
+import dates from "~/examples/dates.kex?raw";
+import router from "~/examples/router.kex?raw";
 import purityFull from "~/examples/purity.kex?raw";
 
 export interface Example {
@@ -12,19 +10,7 @@ export interface Example {
   category: "Basics" | "Types" | "Control" | "Effects" | "DSL";
   /** Repo-relative path this example is drawn from (e.g. "examples/hello.kex"). */
   source: string;
-  /**
-   * Snippet shown on the gallery / landing page and used as the playground
-   * load by default. Kept tight for readability but is itself a complete
-   * program in every case below.
-   */
   code: string;
-  /**
-   * Optional override for the playground load and "Open in Playground" share
-   * links. Set only when the gallery snippet is illustrative-but-not-runnable
-   * and a real source file exists to load instead. Falls back to `code` when
-   * absent (the common case).
-   */
-  fullCode?: string;
   output?: string;
 }
 
@@ -39,11 +25,6 @@ export function exampleFilename(ex: Pick<Example, "slug" | "source">): string {
   return `${ex.slug}.kex`;
 }
 
-/**
- * Curated, hand-verified snippets drawn from the Kex examples in the language
- * repo. Most are the whole program; a few are trimmed for gallery readability
- * (with `fullCode` pointing at the runnable source where needed).
- */
 export const EXAMPLES: Example[] = [
   {
     slug: "hello",
@@ -55,6 +36,24 @@ export const EXAMPLES: Example[] = [
   IO.printLine("Hello, world!")
 end`,
     output: "Hello, world!",
+  },
+  {
+    slug: "dates",
+    title: "Dates",
+    tagline: "Add a month to January 31 in a leap year. Kex uses the last day of February.",
+    category: "Basics",
+    source: "examples/dates.kex",
+    code: dates,
+    output: "2028-02-29\nTuesday\n2028-03-01",
+  },
+  {
+    slug: "generics",
+    title: "Generics",
+    tagline: "The type variables A and B let swap reverse any pair. The return type keeps track of which value goes where.",
+    category: "Types",
+    source: "examples/generics.kex",
+    code: generics,
+    output: "2 × coffee\nready: true",
   },
   {
     slug: "fact",
@@ -136,7 +135,7 @@ end`,
   // The trimmed snippet above shows just the operator-overload core; the
   // real file has static constructors, polar coordinates, lerp, rotate,
   // dot product, etc. — a separate showcase, not the unabridged version, so
-  // we don't load it as `fullCode`.
+  // the gallery and playground both use the shorter version.
   output: "next position: (5.0, 3.0)",
   },
   {
@@ -206,39 +205,11 @@ end`,
     slug: "purity",
     title: "Pure vs foul",
     tagline:
-      "Pure code can’t call foul code. The compiler rejects it before the program ever runs.",
+      "compute is pure. Calling IO.printLine makes report a foul function.",
     category: "Effects",
     source: "examples/purity.kex",
-    code:
-      `# Pure function, no side effects, can be called from anywhere
-let wordCountFrom(lines: String[]) -> Integer do
-  let words = lines.map do |line|
-    line.split(" ").count { |w| !w.empty? }  # words per line
-  end
-
-  words.sum
-end
-      
-# A foul, impure function with side-effect.
-# Must be called from other foul functions.
-foul wordCount(path: String) -> [Integer] do
-  return if !File.exists?(path)
-
-  let file_lines = File.lines(path).or([])
-
-  let words = wordCountFrom(lines: file_lines)
-  let lines = file_lines.count
-  let bytes = File.size(path).or(0)
-
-  [lines, words, bytes]
-end
-
-# ...
-`,
-    // The gallery snippet above is hand-written to illustrate the concept;
-    // the runnable program in the repo is the simpler compute/readConfig
-    // pair from examples/purity.kex — that's what the playground loads.
-    fullCode: purityFull,
+    code: purityFull,
+    output: "41",
   },
   {
     slug: "currying",
@@ -315,29 +286,11 @@ end`,
   },
   {
     slug: "router",
-    title: "DSL-friendly language",
-    tagline:
-      "Block args make library code read like language keywords — routing included.",
+    title: "Routing with a block",
+    tagline: "The get function passes the path to a block and returns its result.",
     category: "DSL",
-    source: "README.md",
-    code: `let app = Http.routes do
-  get "/" do |req|
-    Response.ok("Welcome")
-  end
-
-  get "/users/:id" do |req|
-    match UserService.find(req.params.id) do
-      Just(user) -> Response.json(user)
-      None -> Response.notFound("user not found")
-    end
-  end
-
-    post "/users" do |req|
-    let user = UserService.create(req.body)
-    return Response.created(user) if user.ok?
-
-    return Response.error("error while creating user")
-  end
-end`,
+    source: "router.kex",
+    code: router,
+    output: "GET /users",
   },
 ];

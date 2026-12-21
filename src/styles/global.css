@@ -288,3 +288,40 @@
   border-radius: 8px;
 }
 .scroll-slim::-webkit-scrollbar-track { background: transparent; }
+
+#site-header[data-scrolled="true"] {
+  background-color: color-mix(in srgb, var(--color-bg) 88%, transparent);
+}
+#theme-toggle {
+  padding: 9px;
+  color: var(--color-accent-strong);
+  border-radius: 50%;
+  cursor: pointer;
+}
+#theme-toggle:hover { background: var(--color-bg-muted); }
+#theme-toggle[aria-pressed="false"] .sun-icon,
+#theme-toggle[aria-pressed="true"] .moon-icon { display: none; }
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #111210;
+  --color-bg-subtle: #191a17;
+  --color-bg-muted: #252720;
+  --color-bg-sunken: #30322b;
+  --color-ink: #f2f1e9;
+  --color-ink-soft: #d5d6cb;
+  --color-muted: #b6b9ad;
+  --color-faint: #9da192;
+  --color-line: #30322b;
+  --color-line-strong: #515646;
+  --color-accent: #ffbb48;
+  --color-accent-strong: #ffca70;
+  --color-accent-soft: #44351c;
+  --color-accent-ink: #ffe2aa;
+  --color-accent-display: #ffbb48;
+  --color-code-bg: #181a16;
+  --color-code-bg-soft: #1d201a;
+  --color-code-border: #393c33;
+}
+[data-theme="dark"] body,
+[data-theme="dark"] .bg-honey { background-image: none; }

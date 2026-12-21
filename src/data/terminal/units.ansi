@@ -1,0 +1,7 @@
+[90munits.kex:3:32:[0m [1m[31m[KEXET-0001]: Error[0m, type mismatch: expected [36mMeasure[0m<[36mQuantity[0m.[36mTime[0m>, got [36mMeasure[0m<[36mQuantity[0m.[36mLength[0m>
+[90m  |[0m
+[90m3 |[0m [35mlet[0m elapsed: [36mDuration[0m = [33m3[0m.meter
+[90m  |[0m              [36m--------[0m   [31m^^^^^^^[0m [31mthis has type Measure<Quantity.Length>[0m
+[90m  |[0m              [36m|[0m
+[90m  |[0m              [36mexpected because of this annotation[0m
+[1m[35mAborted:[0m 1 type error. Fix them before running, or skip the check with --no-check.

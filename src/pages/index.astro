@@ -1,319 +1,404 @@
 ---
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import Code from "~/components/Code.astro";
+import BenchChart from "~/components/BenchChart.astro";
 import LatestRelease from "~/components/LatestRelease.astro";
-import { EXAMPLES, exampleFilename } from "~/data/examples";
-import { REPO } from "~/data/site";
-import { latestRelease } from "~/data/site";
+import { OOPS, latestRelease, repoBlob } from "~/data/site";
+import { benchData, speedPhrase, BENCH_SITE } from "~/data/bench";
+import { SERVER_KEX, SERVER_ELIXIR, SERVER_ERLANG, EFFECTS_CODE, EFFECTS_SPEC, codeLines } from "~/data/landing";
+import rodolfo from "~/examples/rodolfo.kex?raw";
+import { EXAMPLES } from "~/data/examples";
+import { SHOWCASE } from "~/data/showcase";
+// Real `kex --colors` output, kex 0.4.0-rc.7. Refresh by re-running the
+// compiler on the two programs shown in the comments of each file's section.
+import unitsOut from "~/data/terminal/units.ansi?raw";
+import shapesOut from "~/data/terminal/shapes.ansi?raw";
+import serverOut from "~/data/terminal/server.ansi?raw";
 
 const release = await latestRelease();
+const bench = await benchData();
+const vsErlang = speedPhrase(bench.latest.erlang);
+const vsElixir = speedPhrase(bench.latest.elixir);
+const benchDate = new Date(`${bench.latest.date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+const slowerThanErlang = bench.latest.benchmarks
+  .filter((b) => b.erlang >= 1.03) // within 3% is noise, not "slower"
+  .sort((a, b) => b.erlang - a.erlang)
+  .map((b) => b.benchmark);
+const list = (xs: string[]) => xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
 
-const heroExample = EXAMPLES.find((e) => e.slug === "vectors")!;
-const purityExample = EXAMPLES.find((e) => e.slug === "purity")!;
-const fizzbuzzExample = EXAMPLES.find((e) => e.slug === "fizzbuzz")!;
-const traitExample = EXAMPLES.find((e) => e.slug === "traits")!;
+const lines = { kex: codeLines(SERVER_KEX), elixir: codeLines(SERVER_ELIXIR), erlang: codeLines(SERVER_ERLANG) };
+const run = (command: string, output: string) => `$ ${command}\n${output.replace(/\n+$/, "")}`;
+const oops = (code: string) => `${OOPS}/${code}/`;
+const serverProgram = `${SERVER_KEX}\n\nmain do\n  let groceries = Process.spawn(ShoppingList {})\n  IO.printLine(groceries.add("coffee", within: 10_000))\n  IO.printLine(groceries.add("milk", within: 10_000))\n  IO.printLine(groceries.items(within: 10_000))\nend\n`;
 
-// "Why kex" feature blocks — echoing the Ruby site's big extralight titles.
-const WHY = [
+const hello = EXAMPLES.find(example => example.slug === "hello");
+if (!hello?.output) throw new Error("Missing Hello, world example or output");
+const dates = EXAMPLES.find(example => example.slug === "dates");
+if (!dates) throw new Error("Missing dates example");
+const generics = EXAMPLES.find(example => example.slug === "generics");
+if (!generics) throw new Error("Missing generics example");
+const fileOf = (ex: { source: string; slug: string }) => ex.slug === "sprint" ? "sprint.kex" : ex.source ? ex.source.replace("examples/", "") : "shopping_list.kex";
+const examples = [
+  { ...hello, output: hello.output, blurb: "Execution starts in main. IO.printLine writes a line to the console." },
+  { ...dates, blurb: dates.tagline },
   {
-    title: "Universal Dots",
-    line: "Compose plain functions into fluent chains.",
-    body: "v.f(arg) is always f(v, arg). Plain functions chain like methods, no monkey-patching required.",
+    slug: "sprint", title: "100 m sprint", source: "examples/units_si.kex",
+    code: `using Units.SI
+
+main do
+  let distance = 100.meter
+  let elapsed = 9.58.second
+  let speed = distance / elapsed
+
+  IO.printLine(speed.to(String))
+end`,
+    output: "10.438413361169102 m/s",
+    blurb: "Divide metres by seconds and Kex infers the unit of the result, m/s.",
   },
-  {
-    title: "Purity",
-    line: "Side effects stay visible in the type everywhere.",
-    body: "Functions are pure unless marked foul, and pure code cannot call foul code.",
-  },
-  {
-    title: "Types",
-    line: "Express intent through the types, let them rule",
-    body: "Model data directly with product records and type unions. Get the expressiveness of Haskell typing without the hassle. Make the compiler work for you, not against you.",
-  },
-  {
-    title: "Traits",
-    line: "Contracts with defaults, behavior without classes.",
-    body: "Declare required methods and ship default implementations. make X implement: Trait pulls them in and you override individual methods where you need.",
-  },
+  { slug: "typed-server", blurb: "", title: "Typed server", code: serverProgram, output: `1\n2\n["milk", "coffee"]`, source: "" },
+  ...SHOWCASE.filter(ex => ex.slug !== "units" && ex.slug !== "chaining")
+    .flatMap(ex => ex.slug === "sum-types" ? [ex, { ...generics, blurb: generics.tagline }] : [ex]),
+  { slug: "rodolfo", title: "Rodolfo", source: "rodolfo.kex", code: rodolfo, output: "", blurb: "" },
 ];
 ---
 
-<BaseLayout>
+<BaseLayout title="Kex — Pragmatically functional." description="Kex is a statically typed functional language for the BEAM. Explore pattern matching, units of measure and typed OTP servers in your browser.">
+<div class="home">
   <!-- ===================== HERO ===================== -->
-  <section class="relative overflow-hidden">
-    <div class="container-page pt-14 pb-4 text-center sm:pt-20">
-      <div class="flex justify-center">
-        <picture>
+  <section>
+    <div class="container-page opening">
+      <div class="pitch">
+        <picture class="biscuit">
           <source srcset="/logo.webp" type="image/webp" />
-          <img
-            src="/logo.png"
-            alt="kex"
-            width="406"
-            height="271"
-            loading="eager"
-            class="h-28 w-auto sm:h-36"
-          />
+          <img src="/logo.png" alt="kex" width="406" height="271" loading="eager" class="w-full h-auto" />
         </picture>
+        <h1>Pragmatically<br />functional.</h1>
+        <p>Kex is a statically typed functional language for the BEAM, the virtual machine behind Erlang and Elixir. If you’ve written Ruby, the syntax should look familiar.</p>
+        <div class="start">
+          <a href="/install" class="install-link">Install Kex</a>
+          <a href="/playground" class="link">Try it in the browser</a>
+        </div>
+        <a class="release" href={release.url} data-release-url>Release notes for <span data-release-tag>{release.tag}</span></a>
       </div>
 
-      <p
-        class="mt-7 font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-[var(--color-accent-strong)]"
-      >
-        Programming Language
-      </p>
-
-      <h1
-        class="mx-auto mt-4 max-w-3xl text-[40px] font-extrabold leading-[1.05] tracking-[-0.025em] text-[var(--color-ink)] sm:text-[56px]"
-      >
-        Pragmatically Functional Language for BEAM & More!
-      </h1>
-
-      <p
-        class="mx-auto mt-5 max-w-2xl text-[17px] leading-relaxed text-[var(--color-muted)]"
-      >
-        Type like Haskell, code like Ruby, scale like Erlang.
-      </p>
-      <p
-        class="mx-auto max-w-2xl mt-1 text-[17px] leading-relaxed text-[var(--color-muted)]"
-      >
-        <code>Just</code> without the <code>null</code>s and <code>nil</code>s.
-      </p>
-
-      <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-        <a
-          href="/install"
-          class="inline-flex items-center gap-2 rounded-full bg-[var(--color-accent)] px-6 py-3 text-[14.5px] font-bold uppercase tracking-wide text-white shadow-[0_10px_24px_-12px_rgba(138,79,10,0.7)] transition-transform hover:-translate-y-0.5"
-        >
-          Get started
-        </a>
-        <a
-          href="/examples"
-          class="inline-flex items-center gap-2 rounded-full border border-[var(--color-line-strong)] bg-[var(--color-bg)] px-6 py-3 text-[14.5px] font-semibold text-[var(--color-ink)] transition-colors hover:bg-[var(--color-bg-subtle)]"
-        >
-          Browse examples
-        </a>
-      </div>
-
-      <p class="mt-6 font-mono text-[12.5px] text-[var(--color-faint)]">
-        <a
-          href={release.url}
-          data-release-tag
-          data-release-url
-          class="underline decoration-[var(--color-line-strong)] underline-offset-4 hover:decoration-current"
-          >{release.tag}</a
-        >
-        · MIT licensed · BEAM
-      </p>
-    </div>
-
-    <div class="container-page mt-12 max-w-3xl pb-16">
-      <Code
-        code={heroExample.code}
-        output={heroExample.output}
-        file="examples/vectors_advanced.kex"
-        openInPlayground={{ code: heroExample.fullCode ?? heroExample.code, name: exampleFilename(heroExample) }}
-      />
-    </div>
-  </section>
-
-  <!-- ===================== WHY KEX ===================== -->
-  <section class="bg-honey border-y border-[var(--color-line)]">
-    <div class="container-page py-20 sm:py-24">
-      <div class="mx-auto mb-12 max-w-2xl text-center sm:mb-16">
-        <h2
-          class="text-[36px] font-extrabold tracking-[-0.025em] text-[var(--color-ink)] sm:text-[44px]"
-        >
-          Why Kex?
-        </h2>
-        <p class="mt-3 text-[16px] text-[var(--color-muted)]">
-          Haskell-style typing, Ruby-like syntax, OOP-style tidiness, the best
-          of each, baked together.
-        </p>
-      </div>
-
-      <div class="grid gap-x-12 gap-y-16 lg:grid-cols-2 lg:gap-x-20">
-        {
-          WHY.map((w) => (
-            <div class="relative">
-              <div class="relative mb-7 inline-block">
-                <h3 class="text-[44px] font-medium leading-none tracking-tight text-[var(--color-accent-display)] sm:text-[56px]">
-                  {w.title}
-                </h3>
-                <svg
-                  class="absolute -bottom-3 left-0 h-3 w-[78%] text-[var(--color-accent)]"
-                  viewBox="0 0 300 12"
-                  fill="none"
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M2 8 Q 38 1, 76 8 T 152 8 T 228 8 T 298 8"
-                    stroke="currentColor"
-                    stroke-width="3"
-                    stroke-linecap="round"
-                  />
-                </svg>
-              </div>
-              <p class="text-[18px] font-bold leading-snug text-[var(--color-ink)] sm:text-[20px]">
-                {w.line}
-              </p>
-              <p class="mt-3 max-w-md text-[15px] leading-relaxed text-[var(--color-muted)]">
-                {w.body}
+      <div data-showcase>
+        <div class="picks" role="tablist" aria-label="Examples">
+          {examples.map((ex, i) => (
+            <button type="button" role="tab" id={`tab-${ex.slug}`} aria-controls={`panel-${ex.slug}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? "0" : "-1"} data-showcase-tab={ex.slug}>{ex.title}</button>
+          ))}
+        </div>
+        {examples.map((ex, i) => (
+          <div role="tabpanel" id={`panel-${ex.slug}`} aria-labelledby={`tab-${ex.slug}`} data-showcase-panel={ex.slug} hidden={i !== 0} class="showcase-panel">
+            <div class="min-w-0"><Code code={ex.code} output={ex.output} file={fileOf(ex)} openInPlayground={ex.slug === "rodolfo" ? null : { code: ex.code, name: fileOf(ex) }} /></div>
+            <div class="min-w-0">
+              <p class="caption">
+                {ex.slug === "rodolfo"
+                  ? <>With <a class="link" href="https://github.com/kexhq/rodolfo#installing-as-a-tey-package">Rodolfo installed</a>, run the server locally on port 3000. Open <code>/</code> to follow the redirect, visit <code>/hello/Ada</code> for a greeting, or check <code>/health</code> for JSON. Send a POST to <code>/echo</code> to get the request body back.</>
+                  : ex.source
+                  ? <>{ex.blurb} <a class="link" href={repoBlob(ex.source)}>{ex.slug === "sprint" ? "Full example" : ex.source}</a></>
+                  : <>An OTP server whose calls are type-checked. <a class="link" href="#genserver">Compare the Elixir and Erlang versions.</a></>}
               </p>
             </div>
-          ))
-        }
+          </div>
+        ))}
       </div>
     </div>
   </section>
 
-  <!-- ===================== TOUR ===================== -->
-  <section
-    class="container-page grid gap-12 py-20 lg:grid-cols-2 lg:items-center"
-  >
-    <div>
-      <h2
-        class="text-[24px] font-bold tracking-[-0.01em] text-[var(--color-ink)]"
-      >
-        Pattern matching
-      </h2>
-      <p
-        class="mt-3 max-w-md text-[15.5px] leading-relaxed text-[var(--color-muted)]"
-      >
-        Multi-clause functions, <code
-          class="font-mono text-[14px] text-[var(--color-ink-soft)]">match</code
-        >
-        expressions, destructuring, and guards. Branching reads top to bottom, and
-        the compiler checks for exhaustiveness.
-      </p>
+  <!-- ===================== WHAT IT IS ===================== -->
+  <!-- A first-person note from the author belongs here when there is one. -->
+  <section class="bg-honey border-y border-[var(--color-line)]">
+    <div class="container-page grid gap-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-20">
+      <div class="max-w-2xl">
+        <h2 class="sec-h2">Why Kex?</h2>
+        <div class="prose-block mt-6">
+          <p>
+            In Erlang, you can give a process a job, send it messages and let a supervisor restart it if it crashes. Kex adds a way to check those messages at compile time.
+          </p>
+          <p>
+            Suppose you change the type of an argument in a server. The next time you compile, Kex points out the callers that still use the old type. The server itself is a regular OTP process, so it can run alongside your Erlang and Elixir code.
+          </p>
+        </div>
+      </div>
+      <dl class="facts">
+        <div><dt>Latest release</dt><dd><a class="link" href={release.url} data-release-tag data-release-url>{release.tag}</a></dd></div>
+        <div><dt>Licence</dt><dd>MIT</dd></div>
+        <div><dt>Source</dt><dd><a class="link" href="https://github.com/kexhq/kex">kexhq/kex</a></dd></div>
+        <div><dt>Status</dt><dd>Kex is still pre-1.0. Pin your compiler version if you need reproducible builds.</dd></div>
+      </dl>
     </div>
-    <Code
-      code={fizzbuzzExample.code}
-      output={fizzbuzzExample.output}
-      file="fizzbuzz.kex"
-      openInPlayground={{ code: fizzbuzzExample.fullCode ?? fizzbuzzExample.code, name: exampleFilename(fizzbuzzExample) }}
-    />
   </section>
 
-  <section class="bg-honey border-y border-[var(--color-line)]">
-    <div
-      class="container-page grid gap-12 py-20 lg:grid-cols-2 lg:items-center"
-    >
-      <div class="lg:order-2">
-        <h2
-          class="text-[24px] font-bold tracking-[-0.01em] text-[var(--color-ink)]"
-        >
-          Purity, and effects you can see
-        </h2>
-        <p
-          class="mt-3 max-w-md text-[15.5px] leading-relaxed text-[var(--color-muted)]"
-        >
-          Functions are pure unless marked <code
-            class="font-mono text-[14px] text-[var(--color-ink-soft)]"
-            >foul</code
-          >, and pure code can’t call foul code. <code
-            class="font-mono text-[14px] text-[var(--color-ink-soft)]"
-            >main</code
-          >
-          is the effect boundary; <code
-            class="font-mono text-[14px] text-[var(--color-ink-soft)]">?</code
-          >
-          propagates failures without try/catch.
+  <!-- ===================== THE SAME SERVER ===================== -->
+  <section id="genserver" class="container-page py-12 sm:py-16">
+    <div class="max-w-2xl">
+      <h2 class="sec-h2">A shopping list in three languages</h2>
+      <p class="sec-lead mt-4">
+        Here’s the same OTP server in Kex, Elixir and Erlang. It keeps a shopping list in memory. In Kex, the record holds the list and the <code>serving</code> block defines what callers can do with it.
+      </p>
+    </div>
+    <div class="mt-8 grid gap-x-6 gap-y-8 lg:grid-cols-2">
+      <div class="min-w-0">
+        <p class="col-head">Kex, {lines.kex} lines before main</p>
+        <Code code={serverProgram} file="shopping_list.kex" openInPlayground={{ code: serverProgram, name: "shopping_list.kex" }} />
+      </div>
+      <div class="min-w-0" data-compare>
+        <div class="col-head picks" role="group" aria-label="Show the server in">
+          <button type="button" data-compare-choice="elixir" aria-pressed="true">Elixir, {lines.elixir} lines</button>
+          <button type="button" data-compare-choice="erlang" aria-pressed="false">Erlang, {lines.erlang} lines</button>
+        </div>
+        <div data-compare-panel="elixir"><Code code={SERVER_ELIXIR} lang="elixir" file="shopping_list.ex" openInPlayground={null} /></div>
+        <div data-compare-panel="erlang" hidden><Code code={SERVER_ERLANG} lang="erlang" file="shopping_list.erl" openInPlayground={null} /></div>
+      </div>
+    </div>
+    <p class="sec-lead mt-10 max-w-2xl">
+      The <code>add</code> slot expects a string. Pass it <code>42</code> and you’ll get <a class="link" href={oops("KEXET-0491")}>KEXET-0491</a> when you compile the caller.
+    </p>
+    <div class="max-w-4xl"><Code code={run("kex groceries.kex", serverOut)} file="terminal" terminal openInPlayground={null} /></div>
+  </section>
+
+  <!-- ===================== COMPILER ===================== -->
+  <section class="border-t border-[var(--color-line)]">
+    <div class="container-page grid gap-10 py-12 sm:py-16 lg:grid-cols-12 lg:gap-12">
+      <div class="lg:col-span-4">
+        <h2 class="sec-h2">What the compiler catches</h2>
+        <p class="sec-lead mt-4">
+          When a type changes, it’s easy to miss a place that depends on it. For instance, adding a triangle to <code>Shape</code> can leave a perfectly good <code>match</code> a case short.
+        </p>
+        <p class="sec-lead mt-4">
+          Kex also checks <a class="link" href={oops("KEXEC-0054")}>regular expressions</a> and <a class="link" href={oops("KEXEF-0001")}>side effects</a>. You can look up an error by its code at <a class="link" href={OOPS}>oops.kex.run</a>.
         </p>
       </div>
-      <div class="lg:order-1">
-        <Code
-          code={purityExample.code}
-          output={purityExample.output}
-          file="purity.kex"
-          openInPlayground={{ code: purityExample.fullCode ?? purityExample.code, name: exampleFilename(purityExample) }}
-        />
+      <div class="min-w-0 lg:col-span-8">
+        <p class="sec-lead">Here, <code>elapsed</code> expects a duration, but we gave it three metres.</p>
+        <Code code={run("kex units.kex", unitsOut)} file="terminal" terminal openInPlayground={null} />
+        <p class="sec-lead mt-8">This <code>match</code> handles circles and squares. The compiler names the missing case, <code>Tri</code>.</p>
+        <Code code={run("kex shapes.kex", shapesOut)} file="terminal" terminal openInPlayground={null} />
       </div>
     </div>
   </section>
 
-  <section
-    class="container-page grid gap-12 py-20 lg:grid-cols-2 lg:items-center"
-  >
-    <div>
-      <h2
-        class="text-[24px] font-bold tracking-[-0.01em] text-[var(--color-ink)]"
-      >
-        Traits and make blocks
-      </h2>
-      <p
-        class="mt-3 max-w-md text-[15.5px] leading-relaxed text-[var(--color-muted)]"
-      >
-        Collect logically similar functions into one place. Use them just like
-        an object, but better! Define common behaviour with traits, implement
-        them under
-        <code class="font-mono text-[14px] text-[var(--color-ink-soft)]"
-          >make</code
-        > blocks. Mimic inheritance just like in OOP without the mess.
-      </p>
+  <!-- ===================== EFFECTS ===================== -->
+  <section class="border-t border-[var(--color-line)]">
+    <div class="container-page py-12 sm:py-16">
+      <div class="max-w-2xl">
+        <h2 class="sec-h2">Testing code that reads files</h2>
+        <p class="sec-lead mt-4">
+          Kex functions are pure by default. We mark <code>loadConfig</code> as <code>foul</code> because it reads a file. In the test, <code>with</code> replaces the filesystem just for that block. We can test the same function without touching the real <code>kex.toml</code>.
+        </p>
+      </div>
+      <div class="mt-8 grid gap-x-6 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
+        <div class="min-w-0"><Code code={EFFECTS_CODE} file="config.kex" openInPlayground={null} /></div>
+        <div class="min-w-0"><Code code={EFFECTS_SPEC} file="config.spec.kex" output={"loadConfig\n  ✓ reads the project file\n\n1 passed, 0 failed"} openInPlayground={null} /></div>
+      </div>
     </div>
-    <Code
-      code={traitExample.code}
-      output={traitExample.output}
-      file="traits.kex"
-      openInPlayground={{ code: traitExample.fullCode ?? traitExample.code, name: exampleFilename(traitExample) }}
-    />
+  </section>
+
+  <!-- ===================== BENCHMARKS ===================== -->
+  <section class="bg-honey border-y border-[var(--color-line)] bench-light">
+    <div class="container-page py-12 sm:py-16">
+      <div class="max-w-2xl">
+        <h2 class="sec-h2">Benchmarks</h2>
+        <p class="sec-lead mt-4">
+          We run the same programs every night on one machine, shuffling the order each time. On {benchDate}, Kex ran {vsErlang.amount} {vsErlang.word} than Erlang and {vsElixir.amount} {vsElixir.word} than Elixir across {bench.latest.benchmarks.length} programs (geometric mean).
+          {slowerThanErlang.length > 0 && ` Erlang was faster on ${list(slowerThanErlang)}.`}
+        </p>
+      </div>
+      <div class="mt-8 max-w-4xl"><BenchChart tiles={false} /></div>
+    </div>
+  </section>
+
+  <!-- ===================== TOOLS ===================== -->
+  <section class="container-page py-12 sm:py-16">
+    <h2 class="sec-h2">Tools and libraries</h2>
+    <dl class="tools mt-8">
+      <div><dt><a class="link" href="/install">Tey</a></dt><dd>Installs and switches Kex versions and manages packages. Written in Kex.</dd></div>
+      <div><dt><a class="link" href="https://github.com/kexhq/metro">Metro</a></dt><dd>A web framework, also written in Kex.</dd></div>
+      <div><dt>Language server</dt><dd>Completion, types on hover, renaming and a test explorer in VS Code.</dd></div>
+      <div><dt><a class="link" href="/repl">REPL</a></dt><dd>Shows the type of every result.</dd></div>
+      <div><dt>Test runner</dt><dd>Specs, with mocks for the filesystem, environment, clock and network.</dd></div>
+      <div><dt>Standard library</dt><dd>HTTP client and server, WebSockets, TCP, UDP, TLS and DNS.</dd></div>
+      <div><dt>Erlang and Elixir</dt><dd>Call any module as <code>BEAM.lists</code> or <code>BEAM.Elixir.Enum</code>. Kex nodes cluster like any BEAM node.</dd></div>
+    </dl>
+
+    <div class="mt-14 grid gap-x-12 gap-y-2 border-t border-[var(--color-line)] pt-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+      <div>
+        <h3 class="text-[22px] font-bold text-[var(--color-ink)]">Writing Kex with an AI agent</h3>
+        <p class="sec-lead mt-3">
+          <code>kex --skill</code> prints a language guide for coding agents. The compiler can also report errors as JSON, including the file and line number.
+        </p>
+      </div>
+      <div class="min-w-0"><Code code={"$ kex --skill\n$ kex --check --json app.kex\n\n\u001b[90m# in Claude Code\u001b[0m\n/plugin install kex --marketplace kexhq/kex"} file="terminal" terminal openInPlayground={null} /></div>
+    </div>
   </section>
 
   <!-- ===================== INSTALL ===================== -->
   <section class="bg-honey border-t border-[var(--color-line)]">
-    <div class="container-page grid gap-10 py-20 lg:grid-cols-12 lg:gap-16">
+    <div class="container-page grid gap-x-16 gap-y-4 py-12 sm:py-16 lg:grid-cols-12 lg:items-center">
       <div class="lg:col-span-5">
-        <h2
-          class="text-[24px] font-bold tracking-[-0.01em] text-[var(--color-ink)]"
-        >
-          Get it with Homebrew
-        </h2>
-        <p
-          class="mt-3 max-w-sm text-[15px] leading-relaxed text-[var(--color-muted)]"
-        >
-          Two brew commands on macOS or Linux and you're on the current
-          release, <span data-release-tag>{release.tag}</span>. Prefer building
-          from source or Docker? The
-          install guide has you covered.
+        <h2 class="sec-h2">Install Kex with Homebrew</h2>
+        <p class="sec-lead mt-4 max-w-sm">
+          On macOS or Linux, these commands install Kex <span data-release-tag>{release.tag}</span>. For Docker images and instructions on building from source, see the <a class="link" href="/install">installation guide</a>.
         </p>
-        <a
-          href="/install"
-          class="mt-4 inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--color-accent-strong)] underline decoration-[var(--color-line-strong)] underline-offset-4 hover:decoration-current"
-        >
-          Full install guide
-          <svg
-            width="13"
-            height="13"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg
-          >
-        </a>
       </div>
-      <div class="lg:col-span-7">
-        <div
-          class="surface-code overflow-hidden rounded-2xl border border-[var(--color-code-border)]"
-        >
-          <div
-            class="flex items-center gap-2 border-b border-[var(--color-code-border)] px-4 py-2.5"
-          >
-            <span class="h-2.5 w-2.5 rounded-full bg-[#ff5f57]"></span>
-            <span class="h-2.5 w-2.5 rounded-full bg-[#febc2e]"></span>
-            <span class="h-2.5 w-2.5 rounded-full bg-[#28c840]"></span>
-            <span class="ml-2 font-mono text-[12px] text-[#a89a78]">bash</span>
-          </div>
-          <pre
-            class="scroll-slim overflow-x-auto px-4 py-4 text-[13px] leading-[1.7] text-[#e9e0cf]"><code><span class="tok-fn">brew</span> tap kexhq/tey
-<span class="tok-fn">brew</span> install kexhq/tey/tey
-<span class="tok-fn">tey</span> kex install            <span class="tok-comment"># <span data-release-tag>{release.tag}</span></span></code></pre>
-        </div>
+      <div class="min-w-0 lg:col-span-7">
+        <Code code={`brew tap kexhq/tey\nbrew install kexhq/tey/tey\ntey kex install    # ${release.tag}`} lang="shellscript" file="terminal" openInPlayground={null} />
       </div>
     </div>
   </section>
   <LatestRelease />
+</div>
 </BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-showcase]").forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>("[data-showcase-tab]")];
+    const select = (tab: HTMLButtonElement) => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+      });
+      root.querySelectorAll<HTMLElement>("[data-showcase-panel]").forEach((panel) => {
+        panel.hidden = panel.dataset.showcasePanel !== tab.dataset.showcaseTab;
+      });
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => select(tab));
+      tab.addEventListener("keydown", (e) => {
+        const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!step) return;
+        e.preventDefault();
+        const next = tabs[(i + step + tabs.length) % tabs.length];
+        next.focus();
+        select(next);
+      });
+    });
+  });
+  document.querySelectorAll<HTMLElement>("[data-compare]").forEach((root) => {
+    const choices = root.querySelectorAll<HTMLButtonElement>("[data-compare-choice]");
+    choices.forEach((button) => button.addEventListener("click", () => {
+      choices.forEach((c) => c.setAttribute("aria-pressed", String(c === button)));
+      root.querySelectorAll<HTMLElement>("[data-compare-panel]").forEach((panel) => {
+        panel.hidden = panel.dataset.comparePanel !== button.dataset.compareChoice;
+      });
+    }));
+  });
+</script>
+
+<style is:global>
+  .opening { display:grid; gap:36px; padding-block:48px; }
+  .pitch, .opening [data-showcase] { min-width:0; }
+  .biscuit { display:block; width:clamp(112px,13vw,162px); transform:rotate(-7deg); position:relative; margin:0 0 30px 2px; }
+  .biscuit::after { content:""; position:absolute; width:7px; height:6px; border-radius:60% 35%; background:#d6882e; right:-10px; bottom:4px; box-shadow:12px 9px 0 -1px #e6a246, 30px 6px 0 -2px #a95f1f, 19px -5px 0 -2px #b96927; }
+  .pitch h1 { font:650 clamp(38px,4.7vw,60px)/1.04 var(--font-display); letter-spacing:-.045em; }
+  .pitch p { max-width:42ch; margin:22px 0 26px; font-size:18px; line-height:1.6; color:var(--color-ink-soft); }
+  .start { display:flex; flex-wrap:wrap; align-items:center; gap:14px 22px; font-size:15px; font-weight:650; }
+  .install-link { background:#813e11; color:#fff6dd; padding:12px 21px; border-radius:9px; }
+  .install-link:hover { background:#572607; }
+  .release { display:inline-block; margin-top:18px; color:var(--color-muted); font-size:14px; text-decoration:underline; text-underline-offset:4px; }
+  .opening .picks { gap:3px 6px; }
+  .opening .picks button { border:0; background:none; padding:7px 10px; font-size:14px; }
+  .opening .picks button[aria-selected="true"] { background:#f3d695; color:#502800; }
+  .opening .picks button:hover { background:#f7e5bf; }
+  .opening figure { margin:14px 0; box-shadow:0 5px 0 #e4c487; }
+  .opening figure > .relative pre { overflow-x:auto; line-height:1.48; }
+  .opening figure > .border-t > div { color:#c6b59d; }
+  .opening figure > div:first-child > span:first-child { display:none; }
+  .opening .caption { margin-top:6px; overflow-wrap:anywhere; }
+  .home .sec-h2 { font-weight:600; font-size:clamp(29px,3vw,38px); text-wrap:balance; }
+  .home #genserver > div:first-child { max-width:none; }
+  @media(min-width:960px) {
+    .opening { grid-template-columns:minmax(0, 4fr) minmax(0, 5.5fr); gap:6%; padding-block:64px 72px; }
+    .home #genserver > div:first-child { display:grid; grid-template-columns: 2fr 3fr; gap:8%; }
+    .home #genserver .sec-lead { margin-top:0; }
+  }
+  @media(max-width:600px) {
+    .opening { padding-block:32px; gap:26px; }
+    .pitch h1 { font-size:clamp(30px,10vw,46px); }
+    .pitch p { font-size:16px; }
+    .biscuit { width:95px; margin-bottom:18px; }
+    .opening .picks button { font-size:13px; padding:6px; }
+    .opening figure pre { font-size:12px; padding-inline:10px; }
+  }
+  .sec-h2 { font-size: clamp(32px, 4vw, 44px); line-height: 1.1; font-weight: 800; letter-spacing: -0.025em; color: var(--color-ink); }
+  .sec-lead { font-size: 17.5px; line-height: 1.7; color: var(--color-ink-soft); }
+  .home p code, .home dd code { font-family: var(--font-mono); font-size: 0.86em; color: var(--color-ink); background: var(--color-accent-soft); padding: 1px 5px; border-radius: 4px; }
+  .link { color: var(--color-accent-strong); font-weight: 600; text-decoration: underline; text-decoration-color: var(--color-line-strong); text-underline-offset: 4px; }
+  .link:hover { text-decoration-color: currentColor; }
+  .prose-block p { font-size: 19px; line-height: 1.75; color: var(--color-ink-soft); }
+  .prose-block p + p { margin-top: 1em; }
+
+  /* one button style for every switch on the page */
+  .picks { display: flex; flex-wrap: wrap; gap: 8px; }
+  .picks button, .home .bench-light .bench-filter button { font: 600 14px var(--font-sans); color: var(--color-ink-soft); background: var(--color-bg); padding: 7px 14px; border: 1px solid var(--color-line-strong); border-radius: 8px; cursor: pointer; transition: background .15s, border-color .15s; }
+  .picks button:hover, .home .bench-light .bench-filter button:hover { border-color: var(--color-accent); color: var(--color-ink); }
+  .picks button[aria-selected="true"], .picks button[aria-pressed="true"], .home .bench-light .bench-filter button[aria-pressed="true"] { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
+  .picks button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  .col-head { min-height: 38px; display: flex; align-items: center; font-weight: 600; font-size: 15px; color: var(--color-ink); }
+
+  .showcase-panel { display: grid; gap: 0 24px; }
+  .showcase-panel[hidden] { display: none; }
+
+  .caption { font-size: 14.5px; line-height: 1.65; color: var(--color-ink-soft); }
+  [data-compare-panel][hidden] { display: none; }
+
+  .facts { align-self: start; border-top: 2px solid var(--color-ink); }
+  .facts > div { padding: 12px 0; border-bottom: 1px solid var(--color-line-strong); }
+  .facts dt { font-size: 13px; color: var(--color-muted); }
+  .facts dd { margin-top: 2px; font-size: 15.5px; line-height: 1.55; color: var(--color-ink); }
+
+  .tools { display: grid; gap: 0 48px; }
+  @media (min-width: 1024px) { .tools { grid-template-columns: 1fr 1fr; } }
+  .tools > div { display: grid; grid-template-columns: 170px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--color-line); }
+  .tools dt { font-weight: 700; color: var(--color-ink); font-size: 16px; }
+  .tools dd { font-size: 16px; line-height: 1.6; color: var(--color-ink-soft); }
+  @media (max-width: 520px) { .tools > div { grid-template-columns: 1fr; gap: 2px; } }
+
+  .home figure span[class~="h-2.5"] { display: none; }
+  .ansi-bold { font-weight: 700; }
+  .ansi-red { color: #ff8a70; }
+  .ansi-yellow { color: #f2c464; }
+  .ansi-magenta { color: #d9a2e6; }
+  .ansi-cyan { color: #7fd3d8; }
+  .ansi-gray { color: #a2927a; }
+
+  /* the wordmark is redundant next to the big logo; it comes back once you scroll */
+  body:has(.home) #site-header a[aria-label="kex home"] { transition: opacity .2s; }
+  body:has(.home) #site-header[data-scrolled="false"] a[aria-label="kex home"] { opacity: 0; pointer-events: none; }
+
+  /* the benchmark chart in the site's own type and colours */
+  .home .bench-light .bench { --bench-faster: #b06a14; --bench-slower: #2f6fc4; --bench-par: #c9b582; --bench-tile: #fcf5e2; --bench-tile-active: #fff9ea; --bench-tip: #2a1c0a; --bench-pressed-ink: #fff; --bench-spark: #9c7a3c; }
+  .home .bench-light .bench-filter { font: 15px var(--font-sans); color: var(--color-ink-soft); }
+  .home .bench-light .bench-axis { font: 600 13px var(--font-sans); color: var(--color-muted); letter-spacing: 0; }
+  .home .bench-light .bench-name { font: 13.5px var(--font-mono); color: var(--color-ink); }
+  .home .bench-light .bench-value { font: 600 14px var(--font-sans); color: var(--color-ink); }
+  .home .bench-light .bench-source { font-size: 15px; color: var(--color-ink-soft); }
+  .home .bench-light .bench-tooltip { color: #fcf5e2; font-family: var(--font-sans); }
+</style>
+
+<style is:global>
+  [data-theme="dark"] .biscuit { filter: brightness(0.9); }
+  [data-theme="dark"] .opening .install-link,
+  [data-theme="dark"] .home .picks button:is([aria-selected="true"], [aria-pressed="true"]),
+  [data-theme="dark"] .home .bench-light .bench-filter button[aria-pressed="true"] {
+    background: var(--color-accent);
+    color: #17170f;
+  }
+  [data-theme="dark"] .opening .install-link:hover { background: #ffd184; }
+  [data-theme="dark"] .opening .picks button:not([aria-selected="true"]):hover {
+    color: var(--color-ink);
+    background: var(--color-bg-muted);
+  }
+  [data-theme="dark"] .opening figure { box-shadow: 0 5px 0 #30291c; }
+  [data-theme="dark"] .home .bench-light .bench {
+    --bench-faster: #ffbb48;
+    --bench-slower: #8cb4f5;
+    --bench-par: #666b5c;
+    --bench-tile: #191a17;
+    --bench-tile-active: #252720;
+    --bench-tip: #30322b;
+    --bench-pressed-ink: #17170f;
+    --bench-spark: #b6b9ad;
+  }
+</style>

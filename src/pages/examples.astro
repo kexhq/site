@@ -83,7 +83,7 @@ const grouped = categories
                       <p class="mt-2 text-[15px] leading-relaxed text-[var(--color-muted)]">
                         {ex.tagline}
                       </p>
-                      <a
+                      {ex.slug !== "router" && <a
                         href={repoBlob(ex.source)}
                         class="mt-3 inline-flex items-center gap-1.5 font-mono text-[12.5px] text-[var(--color-accent-strong)] hover:underline"
                       >
@@ -101,7 +101,7 @@ const grouped = categories
                         >
                           <path d="M7 17L17 7M9 7h8v8" />
                         </svg>
-                      </a>
+                      </a>}
                     </div>
                     <div class="lg:col-span-8">
                       <Code
@@ -109,7 +109,7 @@ const grouped = categories
                         output={ex.output}
                         file={ex.source}
                         openInPlayground={{
-                          code: ex.fullCode ?? ex.code,
+                          code: ex.code,
                           name: exampleFilename(ex),
                         }}
                       />
@@ -136,7 +136,7 @@ const grouped = categories
         const active = p.dataset.filter === filter;
         p.setAttribute("aria-pressed", String(active));
         p.classList.toggle("bg-[var(--color-ink)]", active);
-        p.classList.toggle("text-white", active);
+        p.classList.toggle("text-[var(--color-bg)]", active);
         p.classList.toggle("border-[var(--color-ink)]", active);
       });
 

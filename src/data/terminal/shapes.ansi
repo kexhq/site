@@ -1,0 +1,8 @@
+[90mshapes.kex:4:3:[0m [1m[31m[KEXET-0107]: Error[0m, non-exhaustive match on [36mShape[0m: missing case(s) [36mTri[0m
+[90m  |[0m
+[90m1 |[0m [35mtype[0m [36mShape[0m = [36mCircle[0m([36mFloat[0m) | [36mSquare[0m([36mFloat[0m) | [36mTri[0m([36mFloat[0m)
+[90m  |[0m [36m-------------------------------------------------------[0m [36m`Shape` is declared here[0m
+[90m ...[0m
+[90m4 |[0m   [35mmatch[0m s [35mdo[0m
+[90m  |[0m   [31m^^^^^^^^^^[0m
+[1m[35mAborted:[0m 1 type error. Fix them before running, or skip the check with --no-check.
