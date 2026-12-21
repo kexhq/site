@@ -17,7 +17,7 @@ export const SHOWCASE: Showcase[] = [
     "slug": "pattern-matching",
     "title": "Pattern matching",
     "source": "examples/fizzbuzz_pattern_matching.kex",
-    "blurb": "Match on a tuple, with the cases read top to bottom.",
+    "blurb": "The first matching case wins. An underscore matches any value.",
     "code": "let fizzBuzz(n: Integer) -> String do\n  match (n.dividesBy?(3), n.dividesBy?(5)) do\n    (true, true) => \"FizzBuzz\"\n    (true, _) => \"Fizz\"\n    (_, true) => \"Buzz\"\n    (_, _) => n.to(String).or(\"\")\n  end\nend\n\nmain do\n  (1..100).map(&.fizzBuzz).each { |s| IO.printLine(s) }\nend",
     "output": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\n…"
   },
@@ -25,7 +25,7 @@ export const SHOWCASE: Showcase[] = [
     "slug": "sum-types",
     "title": "Sum types",
     "source": "examples/union.kex",
-    "blurb": "A type with three cases. Leave one out of the match and it doesn't compile.",
+    "blurb": "The compiler checks that the match covers all three cases.",
     "code": "type ParseError = InvalidFormat(String) | Overflow | EmptyInput\n\nlet describe(e: ParseError) -> String do\n  match e do\n    InvalidFormat(s) => \"bad input: ${s}\"\n    Overflow         => \"out of range\"\n    EmptyInput       => \"got nothing\"\n  end\nend\n\nmain do\n  IO.printLine(describe(InvalidFormat(\"abc\")))\n  IO.printLine(describe(Overflow))\n  IO.printLine(describe(EmptyInput))\nend",
     "output": "bad input: abc\nout of range\ngot nothing"
   },
@@ -41,7 +41,7 @@ export const SHOWCASE: Showcase[] = [
     "slug": "traits",
     "title": "Traits",
     "source": "examples/traits.kex",
-    "blurb": "A trait with a default method, implemented for a record.",
+    "blurb": "Traits let unrelated types share behaviour.",
     "code": "trait Shape do\n  area :> Float\n  perimeter :> Float\n\n  let describe = \"area=${this.area}\" # default implementation\nend\n\nrecord Circle do\n  radius: Float\nend\n\nmake Circle, implement: Shape do\n  let area = Math.PI * @radius * @radius\n  let perimeter = 2.0 * Math.PI * @radius\nend\n\nmain do\n  let c = Circle { radius: 5.0 }\n  IO.printLine(c.describe)\nend",
     "output": "area=78.53981633974483"
   },
@@ -65,7 +65,7 @@ export const SHOWCASE: Showcase[] = [
     "slug": "processes",
     "title": "Processes",
     "source": "examples/proc_ping.kex",
-    "blurb": "Spawn a process, send it a message, wait for the reply.",
+    "blurb": "Lightweight processes communicate by passing messages.",
     "code": "foul pingServer do\n  spawn do\n    loop do\n      receive do |sender|\n        :ping => sender.send(:pong)\n      end\n    end\n  end\nend\n\nmain do\n  let server = pingServer()\n  server.sendFrom(:ping)\n  receive do\n    :pong => IO.printLine(\"pong\")\n  end\nend",
     "output": "pong"
   }

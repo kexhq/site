@@ -20,10 +20,14 @@ serving ShoppingList do
   async slot clear do
     new.items = []
   end
-end`;
+end
 
-export const SERVER_KEX_USE = `let groceries = Process.spawn(ShoppingList {})
-groceries.add("coffee", within: 10_000)   # => Ok(1)`;
+main do
+  let groceries = Process.spawn(ShoppingList {})
+  IO.printLine(groceries.add("coffee", within: 10_000))
+  IO.printLine(groceries.add("milk", within: 10_000))
+  IO.printLine(groceries.items(within: 10_000))
+end`;
 
 export const SERVER_ELIXIR = `defmodule ShoppingList do
   use GenServer
@@ -32,7 +36,7 @@ export const SERVER_ELIXIR = `defmodule ShoppingList do
     GenServer.start_link(__MODULE__, [], opts)
   end
 
-  def items(pid), do: GenServer.call(pid, :items)
+  def items(pid), do: GenServer.call(pid, :items, 10_000)
   def add(pid, item), do: GenServer.call(pid, {:add, item}, 10_000)
   def clear(pid), do: GenServer.cast(pid, :clear)
 
@@ -49,19 +53,24 @@ export const SERVER_ELIXIR = `defmodule ShoppingList do
 
   @impl true
   def handle_cast(:clear, _items), do: {:noreply, []}
-end`;
+end
+
+{:ok, groceries} = ShoppingList.start_link()
+IO.inspect(ShoppingList.add(groceries, "coffee"))
+IO.inspect(ShoppingList.add(groceries, "milk"))
+IO.inspect(ShoppingList.items(groceries))`;
 
 export const SERVER_ERLANG = `-module(shopping_list).
 -behaviour(gen_server).
 
--export([start_link/0, items/1, add/2, clear/1]).
+-export([main/0, start_link/0, items/1, add/2, clear/1]).
 -export([init/1, handle_call/3, handle_cast/2]).
 
 start_link() ->
     gen_server:start_link(?MODULE, [], []).
 
 items(Pid) ->
-    gen_server:call(Pid, items).
+    gen_server:call(Pid, items, 10000).
 
 add(Pid, Item) ->
     gen_server:call(Pid, {add, Item}, 10000).
@@ -79,17 +88,19 @@ handle_call({add, Item}, _From, Items) ->
     {reply, length(New), New}.
 
 handle_cast(clear, _Items) ->
-    {noreply, []}.`;
+    {noreply, []}.
+
+main() ->
+    {ok, Groceries} = start_link(),
+    io:format("~p~n", [add(Groceries, "coffee")]),
+    io:format("~p~n", [add(Groceries, "milk")]),
+    io:format("~p~n", [items(Groceries)]).`;
 
 export const SERVER_ERROR = {
   code: "KEXET-0491",
   call: `groceries.add(42, within: 10_000)`,
   message: "`add` expects argument 2 to be String, but got Integer",
 };
-
-/** Lines that carry code: what a reader would count. */
-export const codeLines = (src: string) =>
-  src.split("\n").filter((l) => l.trim() !== "").length;
 
 export interface CompilerCatch {
   title: string;

@@ -478,12 +478,27 @@ test.describe("Open in Playground links", () => {
   }) => {
     await page.goto("/");
     await expect(page.locator("#panel-hello")).toBeVisible();
-    await expect(page.locator("[data-showcase-tab]").last()).toHaveText("Rodolfo");
+    await expect(page.locator("[data-showcase-tab]").last()).toHaveText("Web server");
     for (const panel of await page.locator("[data-showcase-panel]").all()) {
       const local = (await panel.getAttribute("data-showcase-panel")) === "rodolfo";
       await expect(panel.locator('a[aria-label="Open in Playground"]')).toHaveCount(local ? 0 : 1);
     }
     await expect(page.locator('#genserver a[aria-label="Open in Playground"]')).toHaveCount(1);
+  });
+
+  test("all three shopping list examples show the same client operations", async ({ page }) => {
+    await page.goto("/");
+    const section = page.locator("#genserver");
+    for (const language of ["kex", "elixir", "erlang"]) {
+      if (language !== "kex") {
+        await section.locator(`[data-compare-choice="${language}"]`).click();
+      }
+      const code = language === "kex"
+        ? section.locator("pre code").first()
+        : section.locator(`[data-compare-panel="${language}"] pre code`);
+      await expect(code).toBeVisible();
+      await expect(code).toContainText(/coffee[\s\S]*milk[\s\S]*items/);
+    }
   });
 
   test("theme follows the system until a visitor chooses a mode", async ({ page }) => {

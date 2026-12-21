@@ -4,8 +4,8 @@ import Code from "~/components/Code.astro";
 import BenchChart from "~/components/BenchChart.astro";
 import LatestRelease from "~/components/LatestRelease.astro";
 import { OOPS, latestRelease, repoBlob } from "~/data/site";
-import { benchData, speedPhrase, BENCH_SITE } from "~/data/bench";
-import { SERVER_KEX, SERVER_ELIXIR, SERVER_ERLANG, EFFECTS_CODE, EFFECTS_SPEC, codeLines } from "~/data/landing";
+import { benchData, speedPhrase } from "~/data/bench";
+import { SERVER_KEX, SERVER_ELIXIR, SERVER_ERLANG, EFFECTS_CODE, EFFECTS_SPEC } from "~/data/landing";
 import rodolfo from "~/examples/rodolfo.kex?raw";
 import { EXAMPLES } from "~/data/examples";
 import { SHOWCASE } from "~/data/showcase";
@@ -26,10 +26,8 @@ const slowerThanErlang = bench.latest.benchmarks
   .map((b) => b.benchmark);
 const list = (xs: string[]) => xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
 
-const lines = { kex: codeLines(SERVER_KEX), elixir: codeLines(SERVER_ELIXIR), erlang: codeLines(SERVER_ERLANG) };
 const run = (command: string, output: string) => `$ ${command}\n${output.replace(/\n+$/, "")}`;
 const oops = (code: string) => `${OOPS}/${code}/`;
-const serverProgram = `${SERVER_KEX}\n\nmain do\n  let groceries = Process.spawn(ShoppingList {})\n  IO.printLine(groceries.add("coffee", within: 10_000))\n  IO.printLine(groceries.add("milk", within: 10_000))\n  IO.printLine(groceries.items(within: 10_000))\nend\n`;
 
 const hello = EXAMPLES.find(example => example.slug === "hello");
 if (!hello?.output) throw new Error("Missing Hello, world example or output");
@@ -39,10 +37,10 @@ const generics = EXAMPLES.find(example => example.slug === "generics");
 if (!generics) throw new Error("Missing generics example");
 const fileOf = (ex: { source: string; slug: string }) => ex.slug === "sprint" ? "sprint.kex" : ex.source ? ex.source.replace("examples/", "") : "shopping_list.kex";
 const examples = [
-  { ...hello, output: hello.output, blurb: "Execution starts in main. IO.printLine writes a line to the console." },
+  { ...hello, output: hello.output, blurb: "" },
   { ...dates, blurb: dates.tagline },
   {
-    slug: "sprint", title: "100 m sprint", source: "examples/units_si.kex",
+    slug: "sprint", title: "Units of measure", source: "examples/units_si.kex",
     code: `using Units.SI
 
 main do
@@ -53,12 +51,12 @@ main do
   IO.printLine(speed.to(String))
 end`,
     output: "10.438413361169102 m/s",
-    blurb: "Divide metres by seconds and Kex infers the unit of the result, m/s.",
+    blurb: "Units are part of the type. Kex infers metres per second from the division.",
   },
-  { slug: "typed-server", blurb: "", title: "Typed server", code: serverProgram, output: `1\n2\n["milk", "coffee"]`, source: "" },
+  { slug: "typed-server", blurb: "", title: "OTP servers", code: SERVER_KEX, output: `1\n2\n["milk", "coffee"]`, source: "" },
   ...SHOWCASE.filter(ex => ex.slug !== "units" && ex.slug !== "chaining")
     .flatMap(ex => ex.slug === "sum-types" ? [ex, { ...generics, blurb: generics.tagline }] : [ex]),
-  { slug: "rodolfo", title: "Rodolfo", source: "rodolfo.kex", code: rodolfo, output: "", blurb: "" },
+  { slug: "rodolfo", title: "Web server", source: "rodolfo.kex", code: rodolfo, output: "", blurb: "" },
 ];
 ---
 
@@ -73,12 +71,13 @@ end`,
           <img src="/logo.png" alt="kex" width="406" height="271" loading="eager" class="w-full h-auto" />
         </picture>
         <h1>Pragmatically<br />functional.</h1>
-        <p>Kex is a statically typed functional language for the BEAM, the virtual machine behind Erlang and Elixir. If you’ve written Ruby, the syntax should look familiar.</p>
+        <p><strong>Type like Haskell, code like Ruby, scale like Erlang.</strong></p>
+        <p>Kex is a statically typed functional language for the BEAM. The compiler checks side effects and even the messages you send to an OTP server.</p>
         <div class="start">
           <a href="/install" class="install-link">Install Kex</a>
           <a href="/playground" class="link">Try it in the browser</a>
         </div>
-        <a class="release" href={release.url} data-release-url>Release notes for <span data-release-tag>{release.tag}</span></a>
+        <a class="release" href={release.url} data-release-url>Stable release <span data-release-tag>{release.tag}</span></a>
       </div>
 
       <div data-showcase>
@@ -91,13 +90,13 @@ end`,
           <div role="tabpanel" id={`panel-${ex.slug}`} aria-labelledby={`tab-${ex.slug}`} data-showcase-panel={ex.slug} hidden={i !== 0} class="showcase-panel">
             <div class="min-w-0"><Code code={ex.code} output={ex.output} file={fileOf(ex)} openInPlayground={ex.slug === "rodolfo" ? null : { code: ex.code, name: fileOf(ex) }} /></div>
             <div class="min-w-0">
-              <p class="caption">
+              {ex.slug !== "hello" && <p class="caption">
                 {ex.slug === "rodolfo"
-                  ? <>With <a class="link" href="https://github.com/kexhq/rodolfo#installing-as-a-tey-package">Rodolfo installed</a>, run the server locally on port 3000. Open <code>/</code> to follow the redirect, visit <code>/hello/Ada</code> for a greeting, or check <code>/health</code> for JSON. Send a POST to <code>/echo</code> to get the request body back.</>
+                  ? <>Run this locally with <a class="link" href="https://github.com/kexhq/rodolfo#installing-as-a-tey-package">Rodolfo</a>. A request to <code>/hello/Ada</code> returns <code>Hello, Ada!</code></>
                   : ex.source
                   ? <>{ex.blurb} <a class="link" href={repoBlob(ex.source)}>{ex.slug === "sprint" ? "Full example" : ex.source}</a></>
                   : <>An OTP server whose calls are type-checked. <a class="link" href="#genserver">Compare the Elixir and Erlang versions.</a></>}
-              </p>
+              </p>}
             </div>
           </div>
         ))}
@@ -106,25 +105,27 @@ end`,
   </section>
 
   <!-- ===================== WHAT IT IS ===================== -->
-  <!-- A first-person note from the author belongs here when there is one. -->
   <section class="bg-honey border-y border-[var(--color-line)]">
     <div class="container-page grid gap-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-20">
       <div class="max-w-2xl">
         <h2 class="sec-h2">Why Kex?</h2>
         <div class="prose-block mt-6">
           <p>
-            In Erlang, you can give a process a job, send it messages and let a supervisor restart it if it crashes. Kex adds a way to check those messages at compile time.
+            We like the way Ruby lets you chain calls, the way Haskell makes side effects explicit, and the way Erlang lets a failed process restart without taking the whole application down.
           </p>
           <p>
-            Suppose you change the type of an argument in a server. The next time you compile, Kex points out the callers that still use the old type. The server itself is a regular OTP process, so it can run alongside your Erlang and Elixir code.
+            Kex brings those ideas together. You can write <code>value.f(arg)</code> or <code>f(value, arg)</code> for the same function call. You can also give a process a typed interface. Change an argument type and the compiler points out which callers need updating.
+          </p>
+          <p>
+            Kex runs on the same virtual machine as Erlang and Elixir, so you can use their libraries directly.
           </p>
         </div>
       </div>
       <dl class="facts">
-        <div><dt>Latest release</dt><dd><a class="link" href={release.url} data-release-tag data-release-url>{release.tag}</a></dd></div>
+        <div><dt>Stable release</dt><dd><a class="link" href={release.url} data-release-tag data-release-url>{release.tag}</a></dd></div>
         <div><dt>Licence</dt><dd>MIT</dd></div>
         <div><dt>Source</dt><dd><a class="link" href="https://github.com/kexhq/kex">kexhq/kex</a></dd></div>
-        <div><dt>Status</dt><dd>Kex is still pre-1.0. Pin your compiler version if you need reproducible builds.</dd></div>
+        <div><dt>Development build</dt><dd>The OTP examples and compiler output use Kex 0.4.0-rc.7. Some features require a newer compiler than the stable release.</dd></div>
       </dl>
     </div>
   </section>
@@ -134,25 +135,25 @@ end`,
     <div class="max-w-2xl">
       <h2 class="sec-h2">A shopping list in three languages</h2>
       <p class="sec-lead mt-4">
-        Here’s the same OTP server in Kex, Elixir and Erlang. It keeps a shopping list in memory. In Kex, the record holds the list and the <code>serving</code> block defines what callers can do with it.
+        A <code>serving</code> block turns a Kex record into an OTP server. Each <code>slot</code> declares a message the server accepts. All three programs add coffee and milk, then print the list.
       </p>
     </div>
     <div class="mt-8 grid gap-x-6 gap-y-8 lg:grid-cols-2">
       <div class="min-w-0">
-        <p class="col-head">Kex, {lines.kex} lines before main</p>
-        <Code code={serverProgram} file="shopping_list.kex" openInPlayground={{ code: serverProgram, name: "shopping_list.kex" }} />
+        <p class="col-head">Kex</p>
+        <Code code={SERVER_KEX} file="shopping_list.kex" openInPlayground={{ code: SERVER_KEX, name: "shopping_list.kex" }} />
       </div>
       <div class="min-w-0" data-compare>
         <div class="col-head picks" role="group" aria-label="Show the server in">
-          <button type="button" data-compare-choice="elixir" aria-pressed="true">Elixir, {lines.elixir} lines</button>
-          <button type="button" data-compare-choice="erlang" aria-pressed="false">Erlang, {lines.erlang} lines</button>
+          <button type="button" data-compare-choice="elixir" aria-pressed="true">Elixir</button>
+          <button type="button" data-compare-choice="erlang" aria-pressed="false">Erlang</button>
         </div>
-        <div data-compare-panel="elixir"><Code code={SERVER_ELIXIR} lang="elixir" file="shopping_list.ex" openInPlayground={null} /></div>
+        <div data-compare-panel="elixir"><Code code={SERVER_ELIXIR} lang="elixir" file="shopping_list.exs" openInPlayground={null} /></div>
         <div data-compare-panel="erlang" hidden><Code code={SERVER_ERLANG} lang="erlang" file="shopping_list.erl" openInPlayground={null} /></div>
       </div>
     </div>
     <p class="sec-lead mt-10 max-w-2xl">
-      The <code>add</code> slot expects a string. Pass it <code>42</code> and you’ll get <a class="link" href={oops("KEXET-0491")}>KEXET-0491</a> when you compile the caller.
+      Replace <code>"coffee"</code> with <code>42</code> in the Kex example. The caller fails to compile because <code>add</code> expects a string. <a class="link" href={oops("KEXET-0491")}>Read about KEXET-0491</a>.
     </p>
     <div class="max-w-4xl"><Code code={run("kex groceries.kex", serverOut)} file="terminal" terminal openInPlayground={null} /></div>
   </section>
@@ -163,16 +164,16 @@ end`,
       <div class="lg:col-span-4">
         <h2 class="sec-h2">What the compiler catches</h2>
         <p class="sec-lead mt-4">
-          When a type changes, it’s easy to miss a place that depends on it. For instance, adding a triangle to <code>Shape</code> can leave a perfectly good <code>match</code> a case short.
+          Add a variant to a type and Kex finds the matches that need updating. It also checks units of measure, so a distance can’t slip into a calculation that expects a duration.
         </p>
         <p class="sec-lead mt-4">
-          Kex also checks <a class="link" href={oops("KEXEC-0054")}>regular expressions</a> and <a class="link" href={oops("KEXEF-0001")}>side effects</a>. You can look up an error by its code at <a class="link" href={OOPS}>oops.kex.run</a>.
+          The compiler checks <a class="link" href={oops("KEXEC-0054")}>regular expression literals</a> and <a class="link" href={oops("KEXEF-0001")}>side effects</a> too. Look up any diagnostic at <a class="link" href={OOPS}>oops.kex.run</a>.
         </p>
       </div>
       <div class="min-w-0 lg:col-span-8">
-        <p class="sec-lead">Here, <code>elapsed</code> expects a duration, but we gave it three metres.</p>
+        <p class="sec-lead">A length assigned to a duration</p>
         <Code code={run("kex units.kex", unitsOut)} file="terminal" terminal openInPlayground={null} />
-        <p class="sec-lead mt-8">This <code>match</code> handles circles and squares. The compiler names the missing case, <code>Tri</code>.</p>
+        <p class="sec-lead mt-8">A missing case in a <code>match</code></p>
         <Code code={run("kex shapes.kex", shapesOut)} file="terminal" terminal openInPlayground={null} />
       </div>
     </div>
@@ -182,9 +183,12 @@ end`,
   <section class="border-t border-[var(--color-line)]">
     <div class="container-page py-12 sm:py-16">
       <div class="max-w-2xl">
-        <h2 class="sec-h2">Testing code that reads files</h2>
+        <h2 class="sec-h2">Pure and foul</h2>
         <p class="sec-lead mt-4">
-          Kex functions are pure by default. We mark <code>loadConfig</code> as <code>foul</code> because it reads a file. In the test, <code>with</code> replaces the filesystem just for that block. We can test the same function without touching the real <code>kex.toml</code>.
+          Functions are pure by default. A function that reads a file, checks the time or makes an HTTP request is <code>foul</code>. The compiler prevents pure functions from calling foul ones.
+        </p>
+        <p class="sec-lead mt-4">
+          In tests, <code>with</code> lets you replace the filesystem, clock, environment or network for a single block. This test runs <code>loadConfig</code> without touching your own <code>kex.toml</code>.
         </p>
       </div>
       <div class="mt-8 grid gap-x-6 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
@@ -200,8 +204,8 @@ end`,
       <div class="max-w-2xl">
         <h2 class="sec-h2">Benchmarks</h2>
         <p class="sec-lead mt-4">
-          We run the same programs every night on one machine, shuffling the order each time. On {benchDate}, Kex ran {vsErlang.amount} {vsErlang.word} than Erlang and {vsElixir.amount} {vsElixir.word} than Elixir across {bench.latest.benchmarks.length} programs (geometric mean).
-          {slowerThanErlang.length > 0 && ` Erlang was faster on ${list(slowerThanErlang)}.`}
+          We benchmark Kex against Erlang and Elixir every night. On {benchDate}, Kex {bench.latest.kexVersion} ran {vsErlang.amount} {vsErlang.word} than Erlang and {vsElixir.amount} {vsElixir.word} than Elixir across {bench.latest.benchmarks.length} programs.
+          {slowerThanErlang.length > 0 && ` Erlang led by at least 3% on ${list(slowerThanErlang)}.`}
         </p>
       </div>
       <div class="mt-8 max-w-4xl"><BenchChart tiles={false} /></div>
@@ -210,39 +214,37 @@ end`,
 
   <!-- ===================== TOOLS ===================== -->
   <section class="container-page py-12 sm:py-16">
-    <h2 class="sec-h2">Tools and libraries</h2>
+    <h2 class="sec-h2">Built with Kex</h2>
     <dl class="tools mt-8">
-      <div><dt><a class="link" href="/install">Tey</a></dt><dd>Installs and switches Kex versions and manages packages. Written in Kex.</dd></div>
-      <div><dt><a class="link" href="https://github.com/kexhq/metro">Metro</a></dt><dd>A web framework, also written in Kex.</dd></div>
+      <div><dt><a class="link" href="/install">Tey</a></dt><dd>Install Kex, switch compiler versions and manage dependencies.</dd></div>
+      <div><dt><a class="link" href="https://github.com/kexhq/rodolfo">Rodolfo</a></dt><dd>A small web framework inspired by Sinatra.</dd></div>
+      <div><dt><a class="link" href="https://github.com/kexhq/metro">Metro</a></dt><dd>A full-stack web framework with live pages, validation and authentication.</dd></div>
+    </dl>
+    <h3 class="mt-10 text-[22px] font-bold">Tools and libraries</h3>
+    <dl class="tools mt-4">
       <div><dt>Language server</dt><dd>Completion, types on hover, renaming and a test explorer in VS Code.</dd></div>
       <div><dt><a class="link" href="/repl">REPL</a></dt><dd>Shows the type of every result.</dd></div>
       <div><dt>Test runner</dt><dd>Specs, with mocks for the filesystem, environment, clock and network.</dd></div>
       <div><dt>Standard library</dt><dd>HTTP client and server, WebSockets, TCP, UDP, TLS and DNS.</dd></div>
       <div><dt>Erlang and Elixir</dt><dd>Call any module as <code>BEAM.lists</code> or <code>BEAM.Elixir.Enum</code>. Kex nodes cluster like any BEAM node.</dd></div>
+      <div><dt>Coding agents</dt><dd><code>kex --skill</code> prints a language guide. Use <code>kex --check --json</code> for machine-readable diagnostics.</dd></div>
     </dl>
-
-    <div class="mt-14 grid gap-x-12 gap-y-2 border-t border-[var(--color-line)] pt-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-      <div>
-        <h3 class="text-[22px] font-bold text-[var(--color-ink)]">Writing Kex with an AI agent</h3>
-        <p class="sec-lead mt-3">
-          <code>kex --skill</code> prints a language guide for coding agents. The compiler can also report errors as JSON, including the file and line number.
-        </p>
-      </div>
-      <div class="min-w-0"><Code code={"$ kex --skill\n$ kex --check --json app.kex\n\n\u001b[90m# in Claude Code\u001b[0m\n/plugin install kex --marketplace kexhq/kex"} file="terminal" terminal openInPlayground={null} /></div>
-    </div>
   </section>
 
   <!-- ===================== INSTALL ===================== -->
   <section class="bg-honey border-t border-[var(--color-line)]">
     <div class="container-page grid gap-x-16 gap-y-4 py-12 sm:py-16 lg:grid-cols-12 lg:items-center">
       <div class="lg:col-span-5">
-        <h2 class="sec-h2">Install Kex with Homebrew</h2>
+        <h2 class="sec-h2">Give Kex a try.</h2>
         <p class="sec-lead mt-4 max-w-sm">
-          On macOS or Linux, these commands install Kex <span data-release-tag>{release.tag}</span>. For Docker images and instructions on building from source, see the <a class="link" href="/install">installation guide</a>.
+          <a class="link" href="/playground">Open the playground</a>, <a class="link" href="/docs/overview">read the language overview</a> or <a class="link" href="/install">install Kex locally</a>.
+        </p>
+        <p class="sec-lead mt-4 max-w-sm">
+          Homebrew installs Tey on macOS and Linux. Run <code>tey kex install</code> for stable Kex or <code>tey kex install --pre</code> for the latest prerelease.
         </p>
       </div>
       <div class="min-w-0 lg:col-span-7">
-        <Code code={`brew tap kexhq/tey\nbrew install kexhq/tey/tey\ntey kex install    # ${release.tag}`} lang="shellscript" file="terminal" openInPlayground={null} />
+        <Code code={`brew tap kexhq/tey\nbrew install kexhq/tey/tey\ntey kex install`} lang="shellscript" file="terminal" openInPlayground={null} />
       </div>
     </div>
   </section>
@@ -293,6 +295,7 @@ end`,
   .biscuit::after { content:""; position:absolute; width:7px; height:6px; border-radius:60% 35%; background:#d6882e; right:-10px; bottom:4px; box-shadow:12px 9px 0 -1px #e6a246, 30px 6px 0 -2px #a95f1f, 19px -5px 0 -2px #b96927; }
   .pitch h1 { font:650 clamp(38px,4.7vw,60px)/1.04 var(--font-display); letter-spacing:-.045em; }
   .pitch p { max-width:42ch; margin:22px 0 26px; font-size:18px; line-height:1.6; color:var(--color-ink-soft); }
+  .pitch p + p { margin-top:-12px; }
   .start { display:flex; flex-wrap:wrap; align-items:center; gap:14px 22px; font-size:15px; font-weight:650; }
   .install-link { background:#813e11; color:#fff6dd; padding:12px 21px; border-radius:9px; }
   .install-link:hover { background:#572607; }

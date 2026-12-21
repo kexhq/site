@@ -110,7 +110,7 @@ const shortDate = (d: string) =>
   ))}
 
   <p class="bench-source">
-    Kex {latest.kexVersion} on a GitHub Actions Ubuntu runner. Each round runs every implementation in shuffled order on the same machine; a benchmark's figure is the median of its per-round ratios.
+    Each round runs on one Ubuntu runner in GitHub Actions, in shuffled order. We take the median time ratio for each program and the geometric mean across programs.
     <a href={BENCH_SITE}>Full results on bench.kex.run ↗</a>
   </p>
   <div class="bench-tooltip" role="tooltip" hidden></div>
