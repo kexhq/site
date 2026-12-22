@@ -44,6 +44,15 @@ test.describe("/repl", () => {
     await expect(page.locator("#repl-terminal")).toContainText("=> 3 : Int");
   });
 
+  test("Tab completes a name", async ({ page }) => {
+    await page.goto("/repl");
+    await waitForReady(page);
+    await page.locator("#repl-terminal").click();
+    await page.keyboard.type("IO.printL");
+    await page.keyboard.press("Tab");
+    await expect(page.locator("#repl-terminal")).toContainText("kex> IO.printLine");
+  });
+
   test("waits for a multi-line do...end block, then evaluates it", async ({ page }) => {
     await page.goto("/repl");
     await waitForReady(page);
