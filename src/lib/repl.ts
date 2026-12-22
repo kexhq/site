@@ -302,7 +302,8 @@ export async function mountRepl(
     // above) so Vite doesn't rewrite this into a `?import`-suffixed request.
     const { Kex } = await nativeImport("/kex-repl/index.mjs");
     session = await Kex.create({ stdin });
-    term.write(session.banner().replace(/\n/g, "\r\n"));
+    // From 0.4.0-rc.7 every call on a session answers with a promise.
+    term.write((await session.banner()).replace(/\n/g, "\r\n"));
   } catch (err) {
     onStatus?.("error");
     term.writeln("\x1b[31mfailed to load the kex interpreter.\x1b[0m");
@@ -351,10 +352,14 @@ export async function mountRepl(
     writePrompt();
   };
 
-  const completeWord = () => {
+  const completeWord = async () => {
+    const before = line;
+    const at = cursor;
     const start = findWordStart(line, cursor);
     const word = line.slice(start, cursor);
-    const matches = session.complete(line, start, word);
+    const matches = await session.complete(line, start, word);
+    // Typed on while it was looking: the answer is for a line that's gone.
+    if (line !== before || cursor !== at) return;
 
     if (matches.length === 0) {
       term.write("\x07");
