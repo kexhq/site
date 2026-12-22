@@ -53,7 +53,7 @@ map(requests, ~normalize)`}
 let add = { |a, b| a + b }
 
 [1, 2, 3].map(~inc)         # [2, 3, 4]
-[1, 2, 3].map(&.to(String)) # method reference via &.`}
+[1, 2, 3].map(&.to(String).or("")) # method reference via &.`}
     file="lambdas.kex"
     source="examples/lambdas.kex"
   />
@@ -115,8 +115,8 @@ words.map(~Outer.Inner.Deep.shout)`}
     return Vector2D { x: @x + other.x, y: @y + other.y }
   end
 
-  let to(String) -> String do
-    return "(\${@x}, \${@y})"
+  let to(String) -> String? do
+    return Just("(\${@x}, \${@y})")
   end
 end`}
     file="make.kex"

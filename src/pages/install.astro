@@ -1,5 +1,6 @@
 ---
 import InstallCommand from "~/components/InstallCommand.astro";
+import PageHead from "~/components/PageHead.astro";
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import ShellBlock from "~/components/ShellBlock.astro";
 import InstallCard from "~/components/InstallCard.astro";
@@ -35,12 +36,6 @@ build/kex examples/vectors_advanced.kex`;
 const installBin = `sudo make install              # /usr/local/bin/kex
 make install PREFIX=$HOME/.local   # install elsewhere`;
 
-const ICONS = {
-  brew: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
-  docker:
-    '<path d="M4 6h16v12H4z"/><path d="M8 6V4h8v2"/><rect x="8" y="10" width="2" height="2"/><rect x="12" y="10" width="2" height="2"/><rect x="16" y="10" width="2" height="2"/><rect x="8" y="14" width="2" height="2"/><rect x="12" y="14" width="2" height="2"/><rect x="16" y="14" width="2" height="2"/>',
-};
-
 const CODE =
   "rounded-md border border-[var(--color-line)] bg-[var(--color-bg-muted)] px-[0.4rem] py-[0.12rem] font-mono text-[13px] text-[var(--color-ink)]";
 ---
@@ -49,76 +44,61 @@ const CODE =
   title="Installation | Kex"
   description="Install Kex and Tey with the install script or Homebrew, run Kex in Docker, or build from source."
 >
-  <section
-    class="border-b border-[var(--color-line)] bg-[var(--color-bg-subtle)]"
-  >
-    <div class="container-page py-14">
-      <h1
-        class="text-[28px] font-semibold tracking-[-0.02em] text-[var(--color-ink)] sm:text-[32px]"
+  <PageHead title="Install Kex">
+    <p>
+      On macOS or Linux, run this command to install Tey and the latest stable version of Kex.
+      You’ll need Erlang/OTP 27 or later. Linux also requires glibc 2.38 or later.
+    </p>
+    <InstallCommand otherWays={false} />
+    <p class="mt-4">
+      Follow the installer’s instructions to add Tey to your <code class={CODE}>PATH</code>, then run <code class={CODE}>kex --version</code>.
+    </p>
+    <p class="mt-3 text-[15px] text-[var(--color-muted)]">
+      Latest stable release:
+      <a
+        href={release.url}
+        data-release-tag
+        data-release-url
+        class="text-[var(--color-accent-strong)] underline underline-offset-3"
       >
-        Install Kex
-      </h1>
-      <p
-        class="mt-3 max-w-2xl text-[16px] leading-relaxed text-[var(--color-muted)]"
-      >
-        On macOS or Linux, run this command to install Tey and the latest stable version of Kex.
-        You’ll need Erlang/OTP 27 or later. Linux also requires glibc 2.38 or later.
-      </p>
-      <InstallCommand />
-      <p class="mt-4 max-w-2xl text-[16px] leading-relaxed text-[var(--color-muted)]">
-        Follow the installer’s instructions to add Tey to your <code>PATH</code>, then run <code>kex --version</code>.
-      </p>
-      <p class="mt-3 font-mono text-[12.5px] text-[var(--color-faint)]">
-        latest stable:
-        <a
-          href={release.url}
-          data-release-tag
-          data-release-url
-          class="text-[var(--color-accent-strong)] hover:underline"
-        >
-          {release.tag}
-        </a>
-      </p>
-    </div>
-  </section>
+        {release.tag}
+      </a>
+    </p>
+  </PageHead>
 
   <section class="container-page py-16">
-    <div class="max-w-4xl">
-      <div class="grid gap-6 md:grid-cols-2">
+    <div>
+      <div class="grid gap-x-10 gap-y-12 lg:grid-cols-2">
         <InstallCard
           title="Homebrew"
-          icon={ICONS.brew}
           description="Sets up Tey, which installs and manages Kex versions. macOS and Linux."
           code={brewInstall}
         />
 
         <InstallCard
           title="Docker"
-          icon={ICONS.docker}
           description="No install. Runs Kex in a container you throw away after."
           code={docker}
           codeLabel="docker"
-          tag="Container"
-          tagClass="bg-[var(--color-bg-muted)] text-[var(--color-muted)]"
         />
       </div>
 
       <div
-        class="mt-12 rounded-2xl border border-[var(--color-line)] bg-[var(--color-bg-subtle)] p-8"
+        class="mt-16 max-w-4xl"
       >
         <h2
-          class="text-[17px] font-semibold tracking-[-0.01em] text-[var(--color-ink)]"
+          class="text-[26px] font-semibold tracking-[-0.02em] text-[var(--color-ink)]"
         >
           Need a different version?
         </h2>
-        <p class="mt-2 text-[14px] text-[var(--color-muted)]">
+        <p class="mt-2 text-[16px] text-[var(--color-ink-soft)]">
           The brew install above includes <strong>Tey</strong>, which swaps Kex
           versions for you:
         </p>
         <div class="mt-5">
           <ShellBlock code={teyCommands} />
         </div>
-        <p class="mt-4 text-[14px] text-[var(--color-muted)]">
+        <p class="mt-4 text-[16px] text-[var(--color-ink-soft)]">
           <code class={CODE}>tey kex install</code> alone gets
           you the newest stable release;
           <code class={CODE}>tey kex install --pre</code> gets
@@ -137,7 +117,7 @@ const CODE =
           >
             <div>
               <h2
-                class="text-[22px] font-semibold tracking-[-0.02em] text-[var(--color-ink)]"
+                class="text-[26px] font-semibold tracking-[-0.02em] text-[var(--color-ink)]"
               >
                 Build from source
               </h2>
@@ -266,7 +246,7 @@ const CODE =
               class="rounded-2xl border border-[var(--color-line)] bg-[var(--color-bg)] p-6"
             >
               <h3
-                class="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--color-faint)]"
+                class="text-[18px] font-semibold text-[var(--color-ink)]"
               >
                 Make targets
               </h3>

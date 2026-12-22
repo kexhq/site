@@ -20,10 +20,12 @@ import Code from "~/components/Code.astro";
 
   <h2>Pure vs foul</h2>
   <Code
-    code={`let compute(x: Int) = x * 2 + 1     # pure
+    code={`using FS
+
+let compute(x: Integer) = x * 2 + 1     # pure
 
 foul readConfig(path: String) do
-  return File.read(path)
+  return FS.File.read(path)
 end
 
 # Compile error: pure code cannot call foul code.

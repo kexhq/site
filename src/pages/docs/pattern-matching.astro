@@ -13,12 +13,12 @@ import Code from "~/components/Code.astro";
   </p>
 
   <h2><code>match</code> expressions</h2>
-  <Code code={`let fizzBuzz(n: Int) -> String do
+  <Code code={`let fizzBuzz(n: Integer) -> String do
   match (n.modulo(3), n.modulo(5)) do
-    (0, 0) -> "FizzBuzz"
-    (0, _) -> "Fizz"
-    (_, 0) -> "Buzz"
-    (_, _) -> "\${n}"
+    (0, 0) => "FizzBuzz"
+    (0, _) => "Fizz"
+    (_, 0) => "Buzz"
+    (_, _) => "\${n}"
   end
 end`} file="fizzbuzz.kex" source="examples/fizzbuzz.kex" />
 
@@ -37,18 +37,18 @@ let head([])      = None`} file="clauses.kex" source="examples/clauses.kex" />
   <Code code={`let (q, r) = divmod(10, 3)
 
 match result do
-  Ok(n)    -> "got \${n}"
-  Error(e) -> "failed: \${e}"
+  Ok(n)    => "got \${n}"
+  Error(e) => "failed: \${e}"
 end
 
 match opt do
-  Just(user) -> user.email
-  None       -> "no email"
+  Just(user) => user.email
+  None       => "no email"
 end`} file="destructuring.kex" source="examples/destructuring.kex" />
 
   <h2><code>if let</code></h2>
-  <Code code={`if let Just(largest) = shapes.max { |s| s.area }
-  IO.printLine("largest area: \${largest}")
+  <Code code={`if let Just(largest) = shapes.maxBy { |s| s.area }
+  IO.printLine("largest area: \${largest.area}")
 end`} file="iflet.kex" source="examples/iflet.kex" />
 
   <h2>Guards</h2>
@@ -57,8 +57,8 @@ end`} file="iflet.kex" source="examples/iflet.kex" />
     guard holds.
   </p>
   <Code code={`match n do
-  x when x < 0   -> "negative"
-  0              -> "zero"
-  _              -> "positive"
+  x when x < 0   => "negative"
+  0              => "zero"
+  _              => "positive"
 end`} file="guards.kex" source="examples/guards.kex" />
 </DocsLayout>

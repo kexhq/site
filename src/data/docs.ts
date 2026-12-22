@@ -13,7 +13,7 @@ export const DOCS_NAV: DocSection[] = [
     heading: "Getting started",
     entries: [
       { title: "Overview", slug: "overview", blurb: "What kex is, and isn't." },
-      { title: "Install", slug: "../install", blurb: "Build from source." },
+      { title: "Install", slug: "../install", blurb: "Install script, Homebrew, Docker, source." },
     ],
   },
   {

@@ -25,7 +25,7 @@ const next = idx >= 0 && idx < DOC_ORDER.length - 1 ? DOC_ORDER[idx + 1] : null;
           {
             DOCS_NAV.map((section) => (
               <div>
-                <p class="mb-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--color-faint)]">
+                <p class="mb-1.5 px-2.5 font-[family-name:var(--font-display)] text-[16px] font-semibold text-[var(--color-ink)]">
                   {section.heading}
                 </p>
                 <ul class="space-y-0.5">
@@ -39,7 +39,7 @@ const next = idx >= 0 && idx < DOC_ORDER.length - 1 ? DOC_ORDER[idx + 1] : null;
                         <a
                           href={href}
                           class:list={[
-                            "block rounded-md px-2.5 py-1.5 text-[13.5px] transition-colors",
+                            "block rounded-md px-2.5 py-1.5 text-[15px] transition-colors",
                             active
                               ? "bg-[var(--color-accent-soft)] font-medium text-[var(--color-accent-ink)]"
                               : "text-[var(--color-muted)] hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-ink)]",
@@ -60,7 +60,7 @@ const next = idx >= 0 && idx < DOC_ORDER.length - 1 ? DOC_ORDER[idx + 1] : null;
       <!-- content -->
       <div class="min-w-0 max-w-3xl">
         <div
-          class="mb-4 flex items-center gap-2 font-mono text-[12px] text-[var(--color-faint)]"
+          class="mb-4 flex items-center gap-2 font-sans text-[14px] text-[var(--color-muted)]"
         >
           <a href="/docs" class="hover:text-[var(--color-accent-strong)]"
             >Docs</a
@@ -81,7 +81,7 @@ const next = idx >= 0 && idx < DOC_ORDER.length - 1 ? DOC_ORDER[idx + 1] : null;
                   href={`/docs/${prev.slug}`}
                   class="group rounded-xl border border-[var(--color-line)] p-4 transition-colors hover:border-[var(--color-line-strong)] hover:bg-[var(--color-bg-subtle)]"
                 >
-                  <div class="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--color-faint)]">
+                  <div class="font-sans text-[13px] text-[var(--color-muted)]">
                     ← Previous
                   </div>
                   <div class="mt-1 font-medium text-[var(--color-ink)] group-hover:text-[var(--color-accent-strong)]">
@@ -96,7 +96,7 @@ const next = idx >= 0 && idx < DOC_ORDER.length - 1 ? DOC_ORDER[idx + 1] : null;
                   href={`/docs/${next.slug}`}
                   class="group rounded-xl border border-[var(--color-line)] p-4 text-right transition-colors hover:border-[var(--color-line-strong)] hover:bg-[var(--color-bg-subtle)] sm:col-start-2"
                 >
-                  <div class="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--color-faint)]">
+                  <div class="font-sans text-[13px] text-[var(--color-muted)]">
                     Next →
                   </div>
                   <div class="mt-1 font-medium text-[var(--color-ink)] group-hover:text-[var(--color-accent-strong)]">

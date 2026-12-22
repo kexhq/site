@@ -43,7 +43,7 @@ list.push!(4)             # list := list.push(4)`}
   <Code
     code={`let count : Integer = 3
 var total : Float = 0.0
-foul config : [String] = FS.File.lines("app.conf").or([])`}
+let config : String = FS.File.read("app.conf").or("")`}
   />
 
   <h2>Functions</h2>
@@ -68,7 +68,7 @@ let add(a, b) = a + b   # types can be inferred`}
     code={`[1, 2, 3].map { |x| x * 2 }
 
 [1, 2, 3].each do |x|
-  IO.printLine(x.to(String))
+  IO.printLine(x.to(String).or(""))
 end`}
     file="blocks.kex"
     source="examples/blocks.kex"

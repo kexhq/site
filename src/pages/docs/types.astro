@@ -22,10 +22,10 @@ import Code from "~/components/Code.astro";
   <Code
     code={`record Temperature do
   celsius : Float
+end
 
-  static do
-    let Freezing = Temperature { celsius: 0.0 }
-  end
+module Temperature do
+  let Freezing = Temperature { celsius: 0.0 }
 end
 
 let boiling = Temperature { celsius: 100.0 }
@@ -41,9 +41,9 @@ let freezing = Temperature.Freezing
 
 let describe(e: ParseError) -> String do
   match e do
-    InvalidFormat(s) -> "bad input: \${s}"
-    Overflow         -> "out of range"
-    EmptyInput       -> "got nothing"
+    InvalidFormat(s) => "bad input: \${s}"
+    Overflow         => "out of range"
+    EmptyInput       => "got nothing"
   end
 end`}
     file="union.kex"
@@ -84,11 +84,11 @@ let adult = users.find { |u| u.adult? }.or(fallback)
   return Error(EmptyInput) if s.empty?
   
   match Integer.parse(s) do
-    Ok(n)    -> do
+    Ok(n)    => do
       return Error(Overflow) if n > 65535
       return Ok(n)
     end
-    Error(_) -> Error(InvalidFormat(s))
+    Error(_) => Error(InvalidFormat(s))
   end
 end`}
     file="result.kex"
@@ -104,11 +104,11 @@ end`}
   return Error(EmptyInput) if s.empty?
   
   match Integer.parse(s) do
-    Ok(n)    -> do
+    Ok(n)    => do
       return Error(Overflow) if n > 65535
       return Ok(n)
     end
-    Error(_) -> Error(InvalidFormat(s))
+    Error(_) => Error(InvalidFormat(s))
   end
 end`}
     file="result.kex"

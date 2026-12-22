@@ -36,7 +36,9 @@ test("the homepage and install page copy the README install command", async ({ p
       expect([command, brew, plugin]).toContain(shown);
       if (shown === command) {
         await expect(block.getByRole("link", { name: "view the script" })).toHaveAttribute("href", "https://kex.run/install.sh");
-        await expect(block.getByRole("link", { name: "other ways to install" })).toHaveAttribute("href", "/install");
+        const otherWays = block.getByRole("link", { name: "other ways to install" });
+        if (path === "/install") await expect(otherWays).toHaveCount(0);
+        else await expect(otherWays).toHaveAttribute("href", "/install");
       }
       await block.getByRole("button", { name: "Copy install command" }).click();
       await expect(block.getByRole("status")).toHaveText("Copied!");

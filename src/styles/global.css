@@ -346,3 +346,6 @@ body :is(strong, b, em, dt, a, button):not(pre *, code *) { font-family: var(--f
 body :is(#site-header, nav, footer) a:not(.kex-wordmark),
 body nav a .font-mono { font-family: var(--font-sans); }
 footer a .font-mono { font-family: var(--font-display); }
+/* controls in a code window are sans, on every page */
+body figure :is(a, button):not(pre *),
+body [data-os-tabs] button { font-family: var(--font-sans); font-size: 0.8125rem; }
