@@ -169,30 +169,30 @@ async function load(): Promise<BenchData> {
 }
 
 /**
- * Safety net for an offline build: the 2026-12-21 session (kex 0.4.0-rc.6,
- * control spread 0.6%). Refresh it when the live numbers move a lot.
+ * Safety net for an offline build: the 2026-12-25 session (kex 0.4.0-rc.7,
+ * control spread 0.5%). Refresh it when the live numbers move a lot.
  */
 const FALLBACK: BenchData = {
   live: false,
   latest: {
-    date: "2026-12-21",
-    kexVersion: "0.4.0-rc.6",
+    date: "2026-12-25",
+    kexVersion: "0.4.0-rc.7",
     reliable: true,
-    erlang: 0.91,
-    elixir: 0.769,
+    erlang: 0.889,
+    elixir: 0.744,
     benchmarks: [
-      { benchmark: "binary-trees", erlang: 0.49, elixir: 0.74 },
-      { benchmark: "fannkuch-redux", erlang: 0.61, elixir: 0.59 },
-      { benchmark: "json-roundtrip", erlang: 1.92, elixir: 2.31 },
-      { benchmark: "map-heavy", erlang: 0.87, elixir: 0.86 },
-      { benchmark: "nbody", erlang: 0.57, elixir: 0.42 },
-      { benchmark: "pidigits", erlang: 1.07, elixir: 1.02 },
-      { benchmark: "pipeline", erlang: 0.84, elixir: 0.18 },
-      { benchmark: "process-ring", erlang: 1.01, elixir: 0.98 },
-      { benchmark: "regex-redux", erlang: 1.06, elixir: 1.08 },
-      { benchmark: "spectral-norm", erlang: 0.84, elixir: 0.87 },
-      { benchmark: "startup", erlang: 1.22, elixir: 0.81 },
-      { benchmark: "string-build", erlang: 1.13, elixir: 0.86 },
+      { benchmark: "binary-trees", erlang: 1.05, elixir: 1 },
+      { benchmark: "fannkuch-redux", erlang: 0.79, elixir: 0.86 },
+      { benchmark: "json-roundtrip", erlang: 1, elixir: 1.08 },
+      { benchmark: "map-heavy", erlang: 0.92, elixir: 0.99 },
+      { benchmark: "nbody", erlang: 0.67, elixir: 0.4 },
+      { benchmark: "pidigits", erlang: 0.99, elixir: 0.99 },
+      { benchmark: "pipeline", erlang: 0.93, elixir: 0.29 },
+      { benchmark: "process-ring", erlang: 1.02, elixir: 1 },
+      { benchmark: "regex-redux", erlang: 1.08, elixir: 1.08 },
+      { benchmark: "spectral-norm", erlang: 0.39, elixir: 0.4 },
+      { benchmark: "startup", erlang: 1.2, elixir: 0.8 },
+      { benchmark: "string-build", erlang: 0.99, elixir: 0.77 },
     ],
   },
   trend: [
@@ -204,6 +204,10 @@ const FALLBACK: BenchData = {
     { date: "2026-12-19", erlang: 1.237, elixir: 1.082 },
     { date: "2026-12-20", erlang: 0.992, elixir: 0.839 },
     { date: "2026-12-21", erlang: 0.91, elixir: 0.769 },
+    { date: "2026-12-22", erlang: 0.825, elixir: 0.681 },
+    { date: "2026-12-23", erlang: 0.91, elixir: 0.742 },
+    { date: "2026-12-24", erlang: 0.916, elixir: 0.744 },
+    { date: "2026-12-25", erlang: 0.889, elixir: 0.744 },
   ],
 };
 

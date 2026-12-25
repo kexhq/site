@@ -26,8 +26,9 @@ for (const file of readdirSync(srcDir)) {
   copyFileSync(path.join(srcDir, file), path.join(destDir, file));
 }
 
-// 0.4.0-rc.3 to rc.6 don't start in a browser, for two reasons. Both are
-// patched in the copy; a patch whose text is gone (fixed upstream) is skipped.
+// 0.4.0-rc.3 to rc.7 don't start in a browser (rc.7 only for the
+// first reason below). Both are patched in the copy; a patch whose text is gone
+// (fixed upstream) is skipped.
 // Remove this once the package starts on its own; tests/examples-run.spec.ts
 // fails if it doesn't.
 

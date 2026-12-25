@@ -58,7 +58,7 @@ export const SHOWCASE: Showcase[] = [
     "title": "Units",
     "source": "examples/units_si.kex",
     "blurb": "Measurements carry their unit, and dividing them gives the right one.",
-    "code": "using Units.SI\n\nmain do\n  let distance = 100.meter\n  let elapsed = 9.58.second\n  let speed = distance / elapsed\n\n  IO.printLine(\"distance: ${distance.to(String)}\")\n  IO.printLine(\"distance in kilometres: ${distance.to(String, in: Kilo(Meter)).or(\"\")}\")\n  IO.printLine(\"elapsed: ${elapsed.to(String)}\")\n  IO.printLine(\"average speed: ${speed.to(String)}\")\nend",
+    "code": "using Units.SI\n\nmain do\n  let distance = 100.meter\n  let elapsed = 9.58.second\n  let speed = distance / elapsed\n\n  IO.printLine(\"distance: ${distance.to(String)}\")\n  IO.printLine(\"distance in kilometres: ${distance.to(String, in: kilo(Meter)).or(\"\")}\")\n  IO.printLine(\"elapsed: ${elapsed.to(String)}\")\n  IO.printLine(\"average speed: ${speed.to(String)}\")\nend",
     "output": "distance: 100.0 m\ndistance in kilometres: 0.1 km\nelapsed: 9.58 s\naverage speed: 10.438413361169102 m/s"
   },
   {
