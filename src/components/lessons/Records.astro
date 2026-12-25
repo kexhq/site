@@ -28,8 +28,8 @@ let p = Point { x: 1.0, y: 2.0 }`}
   code={`type Shape = Circle(Float) | Square(Float)
 
 let area(s) = match s do
-  Circle(r) -> Math.PI * r * r
-  Square(s) -> s * s
+  Circle(r) => Math.PI * r * r
+  Square(s) => s * s
 end
 
 let c = Circle(2.0)
@@ -50,7 +50,7 @@ area(s)
 </p>
 
 <Code
-  code={`let safeDiv(a, b) -> Int or! String do
+  code={`let safeDiv(a: Integer, b: Integer) -> Integer or! String do
   return Error("div by zero") if b == 0
   return Ok(a / b)
 end
@@ -62,14 +62,14 @@ safeDiv(10, 2)`}
 <Code code={`safeDiv(10, 0)`} repl />
 
 <p>
-  Failure is a value, not an exception, <code>match</code> handles both cases explicitly,
-  the same honest way you handled <code>None</code>.
+  The error is an ordinary value, not an exception, so you can handle both cases
+  with <code>match</code>, like you did with <code>None</code>.
 </p>
 
 <Code
   code={`match safeDiv(10, 0) do
-  Ok(x) -> x
-  Error(msg) -> IO.printError("Oops: " + msg)
+  Ok(x) => x
+  Error(msg) => IO.printError("Oops: " + msg)
 end`}
   repl
 />

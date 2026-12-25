@@ -426,10 +426,11 @@ test.describe("/playground", () => {
 test.describe("Open in Playground links", () => {
   test("/examples renders one link per example", async ({ page }) => {
     await page.goto("/examples");
-    // 11 hand-curated examples in src/data/examples.ts.
-    await expect(page.locator('a[aria-label="Open in Playground"]')).toHaveCount(
-      11,
-    );
+    const examples = page.locator("article.example-item");
+    await expect(examples).toContainText(["Hello, world", "Dates", "Generics"]);
+    for (const example of await examples.all()) {
+      await expect(example.getByLabel("Open in Playground")).toHaveCount(1);
+    }
   });
 
   test("example links encode the .kex filename in the URL hash", async ({
@@ -476,9 +477,36 @@ test.describe("Open in Playground links", () => {
     page,
   }) => {
     await page.goto("/");
-    // Hero, fizzbuzz, purity, traits — at least 4 Code blocks on home get a
-    // Playground link.
-    const links = page.locator('a[aria-label="Open in Playground"]');
-    await expect(links).toHaveCount(4);
+    await expect(page.locator("#panel-pattern-matching")).toBeVisible();
+    await expect(page.locator("[data-showcase-tab]").last()).toHaveText("Web server");
+    for (const panel of await page.locator("[data-showcase-panel]").all()) {
+      const local = (await panel.getAttribute("data-showcase-panel")) === "rodolfo";
+      await expect(panel.locator('a[aria-label="Open in Playground"]')).toHaveCount(local ? 0 : 1);
+    }
+    await expect(page.locator('#genserver a[aria-label="Open in Playground"]')).toHaveCount(1);
+  });
+
+  test("all three shopping list examples show the same client operations", async ({ page }) => {
+    await page.goto("/");
+    const section = page.locator("#genserver");
+    for (const language of ["kex", "elixir", "erlang"]) {
+      if (language !== "kex") {
+        await section.locator(`[data-compare-choice="${language}"]`).click();
+      }
+      const code = language === "kex"
+        ? section.locator("pre code").first()
+        : section.locator(`[data-compare-panel="${language}"] pre code`);
+      await expect(code).toBeVisible();
+      await expect(code).toContainText(/coffee[\s\S]*milk[\s\S]*items/);
+    }
+  });
+
+  test("theme follows the system until a visitor chooses a mode", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await page.getByRole("button", { name: "Dark mode" }).click();
+    await page.goto("/examples");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   });
 });

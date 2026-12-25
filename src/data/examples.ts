@@ -1,9 +1,15 @@
-// Most gallery snippets below are already complete runnable programs, so they
-// ship as-is to the playground. The one exception is `purity`, whose gallery
-// snippet is illustrative-but-not-runnable; for that one, `fullCode` overrides
-// `code` with the real `purity.kex` source (loaded via Vite's `?raw` suffix,
-// which yields the file's contents as a string at build time).
+import generics from "~/examples/generics.kex?raw";
+import dates from "~/examples/dates.kex?raw";
+import router from "~/examples/router.kex?raw";
 import purityFull from "~/examples/purity.kex?raw";
+import brew from "~/examples/hero/brew.kex?raw";
+import christmas from "~/examples/hero/christmas.kex?raw";
+import functor from "~/examples/hero/functor.kex?raw";
+import kettle from "~/examples/hero/kettle.kex?raw";
+import monad from "~/examples/hero/monad.kex?raw";
+import orders from "~/examples/hero/orders.kex?raw";
+import tab from "~/examples/hero/tab.kex?raw";
+import { SERVER_KEX } from "~/data/landing";
 
 export interface Example {
   slug: string;
@@ -12,19 +18,7 @@ export interface Example {
   category: "Basics" | "Types" | "Control" | "Effects" | "DSL";
   /** Repo-relative path this example is drawn from (e.g. "examples/hello.kex"). */
   source: string;
-  /**
-   * Snippet shown on the gallery / landing page and used as the playground
-   * load by default. Kept tight for readability but is itself a complete
-   * program in every case below.
-   */
   code: string;
-  /**
-   * Optional override for the playground load and "Open in Playground" share
-   * links. Set only when the gallery snippet is illustrative-but-not-runnable
-   * and a real source file exists to load instead. Falls back to `code` when
-   * absent (the common case).
-   */
-  fullCode?: string;
   output?: string;
 }
 
@@ -39,11 +33,6 @@ export function exampleFilename(ex: Pick<Example, "slug" | "source">): string {
   return `${ex.slug}.kex`;
 }
 
-/**
- * Curated, hand-verified snippets drawn from the Kex examples in the language
- * repo. Most are the whole program; a few are trimmed for gallery readability
- * (with `fullCode` pointing at the runnable source where needed).
- */
 export const EXAMPLES: Example[] = [
   {
     slug: "hello",
@@ -55,6 +44,24 @@ export const EXAMPLES: Example[] = [
   IO.printLine("Hello, world!")
 end`,
     output: "Hello, world!",
+  },
+  {
+    slug: "dates",
+    title: "Dates",
+    tagline: "Adding a month to January 31 lands on the last day of February.",
+    category: "Basics",
+    source: "examples/dates.kex",
+    code: dates,
+    output: "2028-02-29\nTuesday\n2028-03-01",
+  },
+  {
+    slug: "generics",
+    title: "Generics",
+    tagline: "One implementation of swap works for any pair of types.",
+    category: "Types",
+    source: "examples/generics.kex",
+    code: generics,
+    output: "2 × coffee\nready: true",
   },
   {
     slug: "fact",
@@ -81,10 +88,6 @@ end`,
   head :> X?
   let head(@[]) = None
   let head(@[x | _]) = Just(x)
-
-  rest :> This
-  let rest(@[]) = []
-  let rest(@[_ | xs]) = xs
 end
 
 main do
@@ -95,10 +98,9 @@ main do
   IO.printLine(list.rest)
 end
 `,
-    output: `Just(1)
-None
-[2, 3]
-    `,
+    output: `1
+
+[2, 3]`,
   },
   {
     slug: "vectors",
@@ -136,22 +138,22 @@ end`,
   // The trimmed snippet above shows just the operator-overload core; the
   // real file has static constructors, polar coordinates, lerp, rotate,
   // dot product, etc. — a separate showcase, not the unabridged version, so
-  // we don't load it as `fullCode`.
+  // the gallery and playground both use the shorter version.
   output: "next position: (5.0, 3.0)",
   },
   {
     slug: "fizzbuzz",
     title: "Pattern matching as control flow",
     tagline:
-      "Branch on a tuple of remainders with guards and wildcards — readable from top to bottom.",
+      "FizzBuzz by matching on both remainders at once.",
     category: "Control",
     source: "examples/fizzbuzz_pattern_matching.kex",
     code: `let fizzBuzz(n: Integer) -> String do
-  match (n.modulo(3), n.modulo(5)) do
-    (0, 0) -> "FizzBuzz"
-    (0, _) -> "Fizz"
-    (_, 0) -> "Buzz"
-    (_, _) -> n.to(String).or("")
+  match (n.dividesBy?(3), n.dividesBy?(5)) do
+    (true, true) => "FizzBuzz"
+    (true, _) => "Fizz"
+    (_, true) => "Buzz"
+    (_, _) => n.to(String).or("")
   end
 end
 
@@ -173,28 +175,28 @@ Fizz
     slug: "result",
     title: "Result, Optional, and `?`",
     tagline:
-      "Model fallible flows with `Result`, propagate failures with `?`, and pattern-match on what comes back.",
+      "Return a `Result` when something can fail, pass errors up with `?`, and match on what you get back.",
     category: "Effects",
     source: "examples/error_handling.kex",
     code: `type ParseError = InvalidFormat(String) | Overflow | EmptyInput
 
-let parsePort(s: String) -> Result<Int, ParseError> do
+let parsePort(s: String) -> Result<Integer, ParseError> do
   return Error(EmptyInput) if s.empty?
 
   match Integer.parse(s) do
-    Ok(n)    -> do
+    Ok(n)    => do
       return Error(Overflow) if n > 65535
 
       return Ok(n)
     end
-    Error(_) -> Error(InvalidFormat(s))
+    Error(_) => Error(InvalidFormat(s))
   end
 end
 
 main do
   match parsePort("8080") do
-    Ok(port)    -> IO.printLine("listening on \${port}")
-    Error(why)  -> IO.printLine("bad port: \${why}")
+    Ok(port)    => IO.printLine("listening on \${port}")
+    Error(why)  => IO.printLine("bad port: \${why}")
   end
 end`,
     // The repo's error_handling.kex has more (aspirational, not-yet-stdlib)
@@ -206,39 +208,11 @@ end`,
     slug: "purity",
     title: "Pure vs foul",
     tagline:
-      "Pure code can’t call foul code. The compiler rejects it before the program ever runs.",
+      "compute is pure. Calling IO.printLine makes report a foul function.",
     category: "Effects",
     source: "examples/purity.kex",
-    code:
-      `# Pure function, no side effects, can be called from anywhere
-let wordCountFrom(lines: String[]) -> Integer do
-  let words = lines.map do |line|
-    line.split(" ").count { |w| !w.empty? }  # words per line
-  end
-
-  words.sum
-end
-      
-# A foul, impure function with side-effect.
-# Must be called from other foul functions.
-foul wordCount(path: String) -> [Integer] do
-  return if !File.exists?(path)
-
-  let file_lines = File.lines(path).or([])
-
-  let words = wordCountFrom(lines: file_lines)
-  let lines = file_lines.count
-  let bytes = File.size(path).or(0)
-
-  [lines, words, bytes]
-end
-
-# ...
-`,
-    // The gallery snippet above is hand-written to illustrate the concept;
-    // the runnable program in the repo is the simpler compute/readConfig
-    // pair from examples/purity.kex — that's what the playground loads.
-    fullCode: purityFull,
+    code: purityFull,
+    output: "41",
   },
   {
     slug: "currying",
@@ -268,7 +242,7 @@ end`,
     slug: "traits",
     title: "Traits with defaults",
     tagline:
-      "Declare a contract, give it a default, implement it for each type, override where you want to.",
+      "A trait with a default method. Each type implements it, and can override the default.",
     category: "Types",
     source: "examples/traits.kex",
     code: `trait Shape do
@@ -315,29 +289,84 @@ end`,
   },
   {
     slug: "router",
-    title: "DSL-friendly language",
-    tagline:
-      "Block args make library code read like language keywords — routing included.",
+    title: "Routing with a block",
+    tagline: "The get function passes the path to a block and returns its result.",
     category: "DSL",
-    source: "README.md",
-    code: `let app = Http.routes do
-  get "/" do |req|
-    Response.ok("Welcome")
-  end
-
-  get "/users/:id" do |req|
-    match UserService.find(req.params.id) do
-      Just(user) -> Response.json(user)
-      None -> Response.notFound("user not found")
-    end
-  end
-
-    post "/users" do |req|
-    let user = UserService.create(req.body)
-    return Response.created(user) if user.ok?
-
-    return Response.error("error while creating user")
-  end
-end`,
+    source: "router.kex",
+    code: router,
+    output: "GET /users",
+  },
+  // The homepage shows these too (src/pages/index.astro).
+  {
+    slug: "christmas",
+    title: "Dates and cultures",
+    tagline: "Add days or hours with plain numbers, then ask what day it is.",
+    category: "Basics",
+    source: "examples/christmas.kex",
+    code: christmas.trimEnd(),
+    output: "Friday\n2027-01-01\nSaturday\n2026. december 26., szombat\n01:00:00",
+  },
+  {
+    slug: "orders",
+    title: "Sum types",
+    tagline: "One clause per state of the order. Leave one out and it doesn’t compile.",
+    category: "Types",
+    source: "examples/orders.kex",
+    code: orders.trimEnd(),
+    output: 'shipped: Shipped("1Z999")\nrefused: not paid yet\nrefused: cancelled: no stock',
+  },
+  {
+    slug: "kettle",
+    title: "Units of measure",
+    tagline: "Power times time is energy, and the compiler works that out. Adding a kilowatt to a minute doesn’t compile.",
+    category: "Types",
+    source: "examples/kettle.kex",
+    code: kettle.trimEnd(),
+    output: "480000.0 J\n48.67 kWh\n€14.60 a year",
+  },
+  {
+    slug: "tab",
+    title: "Make",
+    tagline: "Functions on a record go in a make block. Call one with ! and it mutates the var; only a var takes it.",
+    category: "Types",
+    source: "examples/tab.kex",
+    code: tab.trimEnd(),
+    output: "table 4: 3 items, 1050 cents\ntable 4: 0 items, 0 cents",
+  },
+  {
+    slug: "functor",
+    title: "Higher-kinded types",
+    tagline: "One function for anything you can map over, including your own types.",
+    category: "Types",
+    source: "examples/functor.kex",
+    code: functor.trimEnd(),
+    output: "[360, 280]\nJust(400) : Optional<Integer>\n[800, 200]",
+  },
+  {
+    slug: "monad",
+    title: "Monads",
+    tagline: "Optionals stop at None, results at the first Error, and lists try every pair. Same function.",
+    category: "Types",
+    source: "examples/monad.kex",
+    code: monad.trimEnd(),
+    output: 'Just(3) : Optional<Integer>\nNone : Optional\nOk(42) : Result<Integer, ?>\nError("no price") : Result<?, String>\n[11, 21, 12, 22] : [Integer]',
+  },
+  {
+    slug: "brew",
+    title: "Processes",
+    tagline: "Each drink brews in its own process, so three take as long as the slowest.",
+    category: "Effects",
+    source: "examples/brew.kex",
+    code: brew.trimEnd(),
+    output: "latte after 300 ms\ntea after 100 ms\nmocha after 200 ms\nall three in 327 ms, not 600",
+  },
+  {
+    slug: "shopping-list",
+    title: "Typed server",
+    tagline: "An OTP server whose calls are type-checked.",
+    category: "Effects",
+    source: "examples/shopping_list.kex",
+    code: SERVER_KEX,
+    output: '1\n2\n["milk", "coffee"]',
   },
 ];

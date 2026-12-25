@@ -11,8 +11,8 @@ import Code from "~/components/Code.astro";
   <h1>Functions</h1>
 
   <p>
-    Functions are the backbone of kex. They can be single expressions or
-    <code>do … end</code> blocks, and they compose through function chaining.
+    A function is a single expression or a <code>do … end</code> block. You can chain
+    calls with a dot.
   </p>
 
   <h2>Signatures</h2>
@@ -31,8 +31,8 @@ let factorial(n: Integer) = n * factorial(n - 1)`}
   <h2>Function chaining</h2>
   <p>
     <code>value.f(arg)</code> is equivalent to <code>f(value, arg)</code>. The
-    receiver type decides which overload resolves. This is what makes fluent
-    chains possible without methods living on the data.
+    receiver type decides which overload resolves. That's why you can chain functions that
+    aren't defined on the type.
   </p>
   <Code
     code={`requests
@@ -41,7 +41,8 @@ let factorial(n: Integer) = n * factorial(n - 1)`}
   .map { |req| SecurityEvent.from(req) }
   .take(20)
 
-# exactly equivalent:
+# these two are the same:
+requests.map(~normalize)
 map(requests, ~normalize)`}
     file="ufcs.kex"
     source="examples/ufcs.kex"
@@ -53,7 +54,7 @@ map(requests, ~normalize)`}
 let add = { |a, b| a + b }
 
 [1, 2, 3].map(~inc)         # [2, 3, 4]
-[1, 2, 3].map(&.to(String)) # method reference via &.`}
+[1, 2, 3].map(&.to(String).or("")) # method reference via &.`}
     file="lambdas.kex"
     source="examples/lambdas.kex"
   />
@@ -115,8 +116,8 @@ words.map(~Outer.Inner.Deep.shout)`}
     return Vector2D { x: @x + other.x, y: @y + other.y }
   end
 
-  let to(String) -> String do
-    return "(\${@x}, \${@y})"
+  let to(String) -> String? do
+    return Just("(\${@x}, \${@y})")
   end
 end`}
     file="make.kex"

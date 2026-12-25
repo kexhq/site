@@ -1,0 +1,36 @@
+---
+interface Props {
+  title: string;
+  /** Pages with a tool under the heading keep the space around it small. */
+  tight?: boolean;
+}
+
+const { title, tight = false } = Astro.props;
+---
+
+<header class:list={["page-head container-page", tight && "tight"]}>
+  <h1>{title}</h1>
+  <div class="lead"><slot /></div>
+</header>
+
+<style>
+  .page-head { padding-top: 64px; }
+  .page-head.tight { padding-top: 40px; }
+  h1 {
+    font-size: clamp(36px, 4.4vw, 52px);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    color: var(--color-ink);
+  }
+  .lead {
+    max-width: 42rem;
+    margin-top: 14px;
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    color: var(--color-ink-soft);
+  }
+  @media (max-width: 600px) {
+    .page-head, .page-head.tight { padding-top: 32px; }
+  }
+</style>

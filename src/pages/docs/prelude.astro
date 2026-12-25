@@ -11,8 +11,8 @@ import Code from "~/components/Code.astro";
   <h1>Prelude</h1>
 
   <p>
-    Kex ships a small, focused standard library covering collections, strings,
-    IO, math, and effectful primitives. Collections share enumeration operations
+    The standard library has collections, strings, IO, math and more. The collections
+    share operations like <code>map</code> and <code>filter</code>
     through <code>Enumerable</code>.
   </p>
 
@@ -71,8 +71,10 @@ Math.sin(0.0)                 # 0.0`}
 
   <h2>Lazy streams</h2>
   <Code
-    code={`let naturals = Stream.Sequence(from: 0) { |n| n + 1 }
-let primes = Stream.Sequence(from: 2) { |n| n + 1 }
+    code={`using Stream
+
+let naturals = Stream.from(0) { |n| n + 1 }
+let primes = Stream.from(2) { |n| n + 1 }
   .filter do |n|
     (2..n - 1).all? { |d| n.modulo(d) != 0 }
   end

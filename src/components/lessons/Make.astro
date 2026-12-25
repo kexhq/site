@@ -12,14 +12,14 @@ import Code from "~/components/Code.astro";
 
 <Code
   code={`make Integer do
-  let dividesBy?(divisor: Integer) -> Bool do
-    return this.modulo(divisor) == 0
+  let multipleOf?(n: Integer) -> Bool do
+    return this.modulo(n) == 0
   end
 end`}
   repl
 />
 
-<Code code={`42.dividesBy?(7)`} repl />
+<Code code={`42.multipleOf?(7)`} repl />
 
 <p>
   Operators like <code>+</code>, can also be defined, so <code>+</code> resolves per
@@ -47,9 +47,8 @@ let v = v1 + v2`}
 <p>
   Inside <code>make</code>, <code>this</code> is the receiver, and <code
     >@field</code
-  > is shorthand for <code>this.field</code>. Attach as many methods and
-  operators as the type needs — there's no inheritance, so behavior always lives
-  right next to the type it's written for.
+  > is shorthand for <code>this.field</code>. You can add as many
+  functions and operators as you like. There's no inheritance.
 </p>
 
 <p>
@@ -59,7 +58,7 @@ let v = v1 + v2`}
 
 <Code
   code={`make [X] do
-  head : X?
+  head :> X?
   let head(@[]) = None
   let head(@[x|_]) = Just(x)
 end`}

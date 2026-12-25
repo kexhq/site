@@ -44,6 +44,15 @@ test.describe("/repl", () => {
     await expect(page.locator("#repl-terminal")).toContainText("=> 3 : Int");
   });
 
+  test("Tab completes a name", async ({ page }) => {
+    await page.goto("/repl");
+    await waitForReady(page);
+    await page.locator("#repl-terminal").click();
+    await page.keyboard.type("IO.printL");
+    await page.keyboard.press("Tab");
+    await expect(page.locator("#repl-terminal")).toContainText("kex> IO.printLine");
+  });
+
   test("waits for a multi-line do...end block, then evaluates it", async ({ page }) => {
     await page.goto("/repl");
     await waitForReady(page);
@@ -166,10 +175,10 @@ test.describe("/repl", () => {
       "Vector2D {",
       "make [X] do",
       "None : Optional",
-      "Just(11) : Option<Int>",
+      "Just(11) : Optional<Integer>",
     ],
     chaining: ["20 : Int", "2 : Int"],
-    purity: ["hello, effects", '"Kex" : String'],
+    purity: ["hello, effects", 'Ok(Just("Kex")) : Result'],
     "small-project": ["5050 : Int", "165 : Int"],
   };
   const LESSON_ORDER = [
@@ -193,7 +202,7 @@ test.describe("/repl", () => {
 
   for (const slug of LESSON_ORDER) {
     test(`lesson "${slug}" pastes and evaluates`, async ({ page }) => {
-      // The "purity" lesson's IO.getLine() snippet opens a native prompt();
+      // The "purity" lesson's IO.readLine snippet opens a native prompt();
       // answer it so the paste completes instead of hanging on a dialog.
       page.on("dialog", (dialog) => dialog.accept("Kex"));
 

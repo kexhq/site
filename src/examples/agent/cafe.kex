@@ -1,0 +1,22 @@
+record Drink do
+  name  : String
+  cents : Integer
+end
+
+let menu -> [Drink] = [
+  Drink { name: "Espresso", cents: 250 },
+  Drink { name: "Cappuccino", cents: 380 },
+  Drink { name: "Flat white", cents: 420 },
+  Drink { name: "Tea", cents: 290 },
+  Drink { name: "Hot chocolate", cents: 450 }
+]
+
+main do
+  IO.printLine("Under 4 euros:")
+  menu.filter { |d| d.cents < 400 }.each do |d|
+    IO.printLine("  ${d.name}: ${d.cents} cents")
+  end
+
+  let cheapest = menu.sortBy(&.cents).first.map(&.name).or("none")
+  IO.printLine("Cheapest: ${cheapest}")
+end

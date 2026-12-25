@@ -1,4 +1,5 @@
 ---
+import PageHead from "~/components/PageHead.astro";
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import { TUTORIAL_NAV } from "~/data/tutorial";
 import HelloKex from "~/components/lessons/HelloKex.astro";
@@ -29,56 +30,29 @@ const lessons = TUTORIAL_NAV.flatMap((s) => s.entries);
 
 <BaseLayout
   title="REPL | Kex"
-  description="A live, in-browser kex REPL — the same tree-walk interpreter as the CLI, compiled to WebAssembly. Follow the tutorial alongside it, or just start typing."
+  description="Try Kex in your browser. Follow the tutorial next to the REPL, or just start typing."
 >
-  <section
-    class="border-b border-[var(--color-line)] bg-[var(--color-bg-subtle)]"
-  >
-    <div class="container-page py-12">
-      <div
-        class="flex items-center gap-2 font-mono text-[12px] text-[var(--color-muted)]"
-      >
-        <span class="relative flex h-2 w-2">
-          <span
-            class="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--color-accent)] opacity-50"
-          ></span>
-          <span
-            class="relative inline-flex h-2 w-2 rounded-full bg-[var(--color-accent)]"
-          ></span>
-        </span>
-        Interpreted · WebAssembly
-      </div>
-      <h1
-        class="mt-3 text-[28px] font-semibold tracking-[-0.02em] text-[var(--color-ink)] sm:text-[32px]"
-      >
-        REPL
-      </h1>
-      <p
-        class="mt-3 max-w-2xl text-[16px] leading-relaxed text-[var(--color-muted)]"
-      >
-        The real Kex interpreter in your browser! Follow the tutorial on the
-        right, or just start typing.
-      </p>
-    </div>
-  </section>
+  <PageHead title="REPL" tight>
+    <p>
+      The real Kex interpreter in your browser! Follow the tutorial on the
+      right, or just start typing.
+    </p>
+  </PageHead>
 
-  <section class="container-page py-12">
+  <section class="container-page pt-8 pb-16">
     <div
       id="repl-layout"
       class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-10"
     >
       <!-- LEFT: the live REPL terminal -->
-      <div>
+      <div class="min-w-0">
         <div
           class="surface-code overflow-hidden rounded-2xl border border-[var(--color-code-border)] shadow-[0_18px_40px_-24px_rgba(13,12,40,0.45)]"
         >
           <div
             class="flex items-center gap-2 border-b border-[var(--color-code-border)] px-4 py-2.5"
           >
-            <span class="h-2.5 w-2.5 rounded-full bg-[#ff5f57]"></span>
-            <span class="h-2.5 w-2.5 rounded-full bg-[#febc2e]"></span>
-            <span class="h-2.5 w-2.5 rounded-full bg-[#28c840]"></span>
-            <span class="ml-2 font-mono text-[12px] text-[#8a8aa0]"
+            <span class="font-mono text-[12px] text-[#8a8aa0]"
               >kex repl — wasm</span
             >
             <div class="ml-auto flex items-center gap-2.5">
@@ -195,7 +169,7 @@ const lessons = TUTORIAL_NAV.flatMap((s) => s.entries);
         <div class="rounded-2xl border border-[var(--color-line)] p-5">
           <div class="flex items-center justify-between">
             <p
-              class="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--color-faint)]"
+              class="font-[family-name:var(--font-display)] text-[17px] font-semibold text-[var(--color-ink)]"
             >
               Tutorial
             </p>
@@ -326,7 +300,7 @@ const lessons = TUTORIAL_NAV.flatMap((s) => s.entries);
   }
   /* inline code only — not the <pre><code> inside a Code block */
   .prose-compact :global(:not(pre) > code) {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-family: var(--font-mono);
     font-size: 0.82em;
     background: var(--color-bg-muted);
     border-radius: 4px;
@@ -354,11 +328,9 @@ const lessons = TUTORIAL_NAV.flatMap((s) => s.entries);
     transform: rotate(90deg);
   }
   .lesson-toc-heading {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 10.5px;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--color-faint);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-ink);
   }
   .lesson-toc a {
     display: block;
@@ -401,7 +373,7 @@ const lessons = TUTORIAL_NAV.flatMap((s) => s.entries);
   }
 
   .repl-font-btn {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-family: var(--font-mono);
     font-size: 13px;
     font-weight: 600;
     line-height: 1;

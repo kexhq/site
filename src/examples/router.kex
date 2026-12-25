@@ -1,0 +1,10 @@
+let get(path: String, handler: String -> String) -> String do
+  handler(path)
+end
+
+main do
+  let response = get("/users") do |path|
+    "GET " + path
+  end
+  IO.printLine(response)
+end

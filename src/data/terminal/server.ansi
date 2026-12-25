@@ -1,0 +1,3 @@
+[90mgroceries.kex:20:42:[0m [1m[31m[KEXET-0491]: Error[0m, [90m`[0m[1madd[0m[90m`[0m expects argument 2 to be [36mString[0m, but got [36mInteger[0m
+
+[1madd[0m : [36mServer[0m<[36mShoppingList[0m> [35m->[0m [36mString[0m [35m->[0m [36mResult[0m<[36mInteger[0m, [36mMessageError[0m>

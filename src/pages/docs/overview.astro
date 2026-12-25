@@ -31,17 +31,18 @@ end`} output="Hello, world!" file="hello.kex" source="examples/hello.kex" />
 
   <h2>Design principles</h2>
   <ul>
-    <li><strong>Function chaining over methods.</strong> <code>value.f(arg)</code> is exactly <code>f(value, arg)</code>. Plain functions compose into fluent chains.</li>
-    <li><strong>Behavior near its type.</strong> <code>make</code> attaches functions, operators, and methods to a type — without classes or inheritance.</li>
+    <li><strong>Function chaining over methods.</strong> <code>value.f(arg)</code> is exactly <code>f(value, arg)</code>. So you can chain any function.</li>
+    <li><strong>Behavior near its type.</strong> <code>make</code> attaches functions, operators, and methods to a type. There are no classes and no inheritance.</li>
     <li><strong>Effects you can see.</strong> Pure by default; <code>foul</code> marks effectful code, and pure code can’t call it.</li>
     <li><strong>Failure as a value.</strong> <code>Result</code> and <code>Optional</code> carry errors; <code>?</code> propagates them.</li>
   </ul>
 
   <h2>Status</h2>
   <p>
-    The current implementation is a <strong>tree-walk interpreter</strong>
-    written in C++20, with a type checker active by default. Work is underway on
-    a bytecode VM and WASM codegen for a browser REPL.
+    Kex compiles to BEAM bytecode and needs Erlang/OTP 27 or later to run. The
+    compiler is written in C++20. The <a href="/repl">REPL</a> and the
+    <a href="/playground">Playground</a> on this site run its interpreter,
+    compiled to WebAssembly.
   </p>
 
   <blockquote>

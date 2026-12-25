@@ -6,19 +6,17 @@ import Code from "~/components/Code.astro";
 
 <p>
   Because <code>x.f()</code> is just <code>f(x)</code>, you can chain calls left
-  to right. Each function takes the previous result as its first argument. The
-  whole chain reads like a sentence: "take this, then filter, then map, then
-  sum."
+  to right. Each function takes the previous result as its first argument. This
+  one filters a list, then maps it, then adds it up:
 </p>
 
 <Code code={`[1, 2, 3, 4].filter(&.even?).map { |n| n * n }.sum`} repl />
 
 <p>
-  Walk it step by step: <code>filter</code> keeps the even numbers (<code
+  <code>filter</code> keeps the even numbers (<code
     >[2, 4]</code
   >), <code>map</code> squares each (<code>[4, 16]</code>), and <code>sum</code> adds
-  them (<code>20</code>). No intermediate variables, no mutation. The original
-  list is untouched.
+  them (<code>20</code>). The original list stays the same.
 </p>
 
 <p>

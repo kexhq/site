@@ -269,14 +269,14 @@ export async function mountRepl(
   // chunk (looks like 1024 bytes) per call, looping its `stdin` callback
   // until either that many bytes are collected or the callback returns
   // null. Since the default handler (and a naive override) never returns
-  // null except on cancel, IO.getLine ends up re-prompting via
+  // null except on cancel, IO.readLine ends up re-prompting via
   // window.prompt() dozens of times per line just to pad out the chunk —
   // e.g. ~85 dialogs to deliver an 11-character line.
   //
   // Fix: after handing back a full buffered line, return null exactly once
   // to end that read early with a short read (the line's actual length) —
   // POSIX read() semantics allow this and the caller only needed the one
-  // line. The call after that prompts fresh, so each real IO.getLine only
+  // line. The call after that prompts fresh, so each real IO.readLine only
   // shows one dialog.
   let stdinBuffer: number[] = [];
   let stdinNeedsPrompt = true;
@@ -302,7 +302,8 @@ export async function mountRepl(
     // above) so Vite doesn't rewrite this into a `?import`-suffixed request.
     const { Kex } = await nativeImport("/kex-repl/index.mjs");
     session = await Kex.create({ stdin });
-    term.write(session.banner().replace(/\n/g, "\r\n"));
+    // From 0.4.0-rc.7 every call on a session answers with a promise.
+    term.write((await session.banner()).replace(/\n/g, "\r\n"));
   } catch (err) {
     onStatus?.("error");
     term.writeln("\x1b[31mfailed to load the kex interpreter.\x1b[0m");
@@ -351,10 +352,14 @@ export async function mountRepl(
     writePrompt();
   };
 
-  const completeWord = () => {
+  const completeWord = async () => {
+    const before = line;
+    const at = cursor;
     const start = findWordStart(line, cursor);
     const word = line.slice(start, cursor);
-    const matches = session.complete(line, start, word);
+    const matches = await session.complete(line, start, word);
+    // Typed on while it was looking: the answer is for a line that's gone.
+    if (line !== before || cursor !== at) return;
 
     if (matches.length === 0) {
       term.write("\x07");
