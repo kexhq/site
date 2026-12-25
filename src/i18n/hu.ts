@@ -49,53 +49,69 @@ const hu: Record<Key, string> = {
   "home.benchmarks": "Mérések",
   "home.pragmaticallyFunctional": "Pragmatikusan <br> funkcionális.",
   "home.kexReadsLikeRuby":
-    "A Kex statikusan típusos nyelv, a Rubyra hasonlít, és az Erlang virtuális gépére, a BEAM-re fordul. A tiszta kód és a mellékhatások jól láthatóan elkülönülnek, így a kód kiszámíthatóbb.",
+    "A Kex statikusan típusos nyelv, a szintaxisa a Rubyéra hasonlít, és az Erlang virtuális gépére, a BEAM-re fordul. A tiszta kód és a mellékhatások jól láthatóan elkülönülnek, így a kód kiszámíthatóbb.",
   "home.anOtpServerWhose":
     "OTP-szerver, amelynek a hívásait is ellenőrzi a fordító. <a>Hasonlítsd össze az Elixir és az Erlang változattal.</a>",
   "home.runThisLocallyWith":
     "Ezt a gépeden futtathatod a <a>Rodolfóval</a>. A <code>/hello/Ada</code> kérésre ezt válaszolja: <code>Hello, Ada!</code>",
   "home.whyKex": "Miért a Kex?",
-  "home.aKexFunctionsSignature":
-    "Egy Kex függvény szignatúrájából szinte minden kiderül arról, mire képes. Ha nincs ott, hogy <code>foul</code>, akkor nem nyúlhat fájlhoz, órához vagy hálózathoz, és semmi sem, amit meghív. Ezt a fordító ellenőrzi, nem neked kell végigkövetned a hívásokat. Ez akkor segít a legtöbbet, amikor nem te írtad a kódot, hanem valaki más, vagy épp egy AI-asszisztens.",
-  "home.kexCompilesToBeam":
-    "A Kex BEAM-bájtkódra fordul. Közönséges folyamatokban és felügyeleti fákban fut az Erlang- és Elixir-kód mellett, és közvetlenül hívja azok könyvtárait.",
-  "home.whatComesWithIt": "Mi jár hozzá",
+  "home.whyPlatform":
+    "A Kex statikusan típusos, könnyen olvasható nyelvet ad a BEAM platformhoz, amelyben a mellékhatások jól láthatóan elkülönülnek. Modern hibaüzeneteket, IDE- és AI-eszközöket hoz egy már kiforrott, hibatűrő ökoszisztémába.",
+  "home.whyTypes":
+    "A típusrendszerét a Haskell ihlette. Van benne valódi algebrai adattípus, trait, magasabb rendű típus, monád és operátor-túlterhelés, de ad hozzá egy kicsit többet is, például általános függvénytúlterhelést. A mellékhatások is kicsit mások: a <code>foul</code> kulcsszó jelöli őket, nem a típus része.",
+  "home.whyRuby":
+    "A Ruby örökségének köszönhetően tömör, könnyen érthető kódot írhatsz, és modern, mindennel felszerelt standard könyvtárat kapsz hozzá. A blokkokkal kifejező DSL-eket készíthetsz, amelyekben az adatot kódként írod le. A Rubyval szemben sok mindent már fordításkor optimalizál, a széles körben használt, hordozható BEAM VM formátumára fordul, és átlagosan az Erlangnál és az Elixirnél is gyorsabb.",
+  "home.whyTey":
+    "A csomagkezelője, a Tey nagy monorepókkal is elbír, és közben a fordító verzióit is kezeli.",
+  "home.whatComesWithIt":
+    "Minden, ami kell",
   "home.languageServer": "<a>Nyelvi szerver</a>",
   "home.completionTypesOnHover":
-    "Kiegészítés, típusok az egérmutató alatt, átnevezés és tesztböngésző VS Code-ban.",
+    "Kódkiegészítés, típusok az egérmutató alatt, gyors refaktorálás és tesztböngésző VS Code-hoz, Neovimhez és LLM-ekhez.",
   "home.repl": "<a>REPL</a>",
-  "home.showsTheTypeOf": "Minden eredménynek kiírja a típusát.",
+  "home.showsTheTypeOf":
+    "Próbálgasd a kódodat egy egyszerű read-eval-print loopban.",
   "home.testRunner": "<a>Tesztfuttató</a>",
   "home.specsWithMocksFor":
     "Specek, mockolható fájlrendszerrel, környezeti változókkal, órával és hálózattal.",
   "home.standardLibrary": "<a>Standard könyvtár</a>",
-  "home.httpClientAndServer": "HTTP-kliens és -szerver, WebSocket, TCP, UDP, TLS és DNS.",
+  "home.httpClientAndServer":
+    "Teljes könyvtár a mindennapi feladatokhoz, többek között HTTP-klienssel és -szerverrel, WebSockettel, TCP-vel, UDP-vel, TLS-sel és DNS-sel.",
   "home.erlangAndElixir": "<a>Erlang és Elixir</a>",
   "home.callAnyModuleAs":
-    "Bármelyik modult meghívhatod: <code>BEAM.lists</code> vagy <code>BEAM.Elixir.Enum</code>. A Kex node-ok ugyanúgy állnak klaszterbe, mint bármelyik BEAM node.",
+    "Az <em>Erlang</em>- és <em>Elixir</em>-kódot a <code>BEAM</code> pszeudomodulon át éred el: <code>BEAM.lists</code> vagy <code>BEAM.Elixir.Enum</code>. A Kex node-ok ugyanúgy állnak klaszterbe, mint bármelyik BEAM node.",
   "home.codingAgents": "<a>Kódoló ágensek</a>",
   "home.kexSkillPrintsA":
-    "A <code>kex --skill</code> egy nekik írt útmutatót ad, a <code>kex --check --json</code> pedig olyan hibaüzeneteket, amelyekkel tudnak mit kezdeni.",
-  "home.pureAndFoul": "Tiszta és foul",
+    "A fordítóba beépített skill a <code>kex --skill</code>. Ezzel az LLM-ek akkor is tudnak dolgozni a kódoddal, ha korábban nem ismerték a Kexet. A <code>kex --check --json</code> géppel olvasható hibaüzeneteket ad, amelyekkel tudnak mit kezdeni.",
+  "home.pureAndFoul":
+    "Tiszta és nem tiszta kód",
   "home.aFunctionThatReads":
-    "Ha egy függvény fájlt, órát vagy hálózatot olvas, azt ki kell írnia: <code>foul</code>. Nézd meg, mit jelent ez, amikor egy apró módosítással becsúszik egy ilyen.",
+    "A Kexben alapból minden függvény tiszta, és nincs mellékhatása. Sajnos a világ nem a tisztán funkcionális nyelvekre épült. A legtöbb programnak kapcsolatba kell lépnie a külvilággal: fájlt olvas, megnézi az időt, vagy a hálózatot használja. Az ilyen függvényeknél ezt a <code>foul</code> kulcsszóval ki kell írni. Nézd meg, mit jelent ez, amikor egy apró módosítással becsúszik egy ilyen.",
   "home.aCheckoutAddsUp":
-    "Egy pénztár összeadja az árakat. Ugyanazokra az árakra mindig ugyanaz a végösszeg:",
+    "Egy pénztár kiszámolja a végösszeget. Ugyanazokra az árakra mindig ugyanaz jön ki, és az árakon kívül semmi más nem kell hozzá:",
   "home.thenTheCafWants":
-    "Aztán a kávézó happy hourt szeretne, és valaki a <code>total</code>-on belül olvassa le az órát:",
+    "Aztán a kávézó happy hourt szeretne, és valaki olyan kódot ír a <code>total</code>-ba, amely az időtől függ:",
   "home.changeLetToFoul":
-    "Írd át a <code>let</code>-et <code>foul</code>-ra, és lefordul. A szignatúrából most már látszik, hogy a <code>total</code> a külvilágból olvas, és ami meghívja, annak is <code>foul</code>-nak kell lennie, egészen a legfelső szintig.",
+    "A javításhoz írd át a <code>let</code>-et <code>foul</code>-ra, és lefordul. A szignatúrából most már látszik, hogy a <code>total</code>-nak a külvilágból is kell valami, és ami meghívja, annak is <code>foul</code>-nak kell lennie, egészen a legfelső szintig.",
   "home.testingItNeedsNo":
-    "A teszteléshez nem kell mockkönyvtár. A <code>with</code> egyetlen blokk idejére álló órára cseréli az igazit, és pontosan azt a kódot teszteled, amelyet kiadsz:",
+    "A teszteléshez nem kell mockkönyvtár. A <code>with</code> kulcsszóval egyetlen blokk idejére álló órára cserélheted az igazit:",
   "home.theCompilerChecksMore":
     "A fordító nem csak a mellékhatásokat ellenőrzi, hanem például azt is, hogy a minták minden esetet lefednek-e, a mértékegységeket és a <a>reguláris kifejezéseket</a>. Minden hibaüzenetnek van saját oldala az <a2>oops.kex.run</a2> címen.",
-  "home.aShoppingListIn": "Bevásárlólista három nyelven",
+  "home.aShoppingListIn":
+    "Típusos folyamatok",
   "home.aServingBlockTurns":
-    'A <code>serving</code> blokk egy Kex rekordból OTP-szervert csinál, és minden <code>slot</code> egy üzenet, amelyet elfogad. A listába csak szöveg kerülhet: írd át a <code>"coffee"</code>-t <code>42</code>-re, és a Kex változat már le sem fordul. Az Elixir és az Erlang változat elfogadja, és betesz egy számot a listába.',
+    'A <code>serving</code> blokk egy Kex rekordból típusos OTP <code>gen_server</code> szervert csinál. Minden <code>slot</code> egy üzenet, amelyet elfogad. A listába csak szöveg kerülhet: írd át a <code>"coffee"</code>-t <code>42</code>-re, és a Kex változat már le sem fordul. Az Elixir és az Erlang változat elfogadja, és betesz egy számot a listába.',
   "home.with42InsteadOf":
     'Ha <code>"coffee"</code> helyett <code>42</code> áll ott (<a>KEXET-0491</a>):',
   "home.theLastLineIs":
     "Az utolsó sorban az <code>add</code> látszik úgy, ahogy a hívó látja. Minden hívás <code>Result</code>-ot ad vissza, mert lehet, hogy a szerver már leállt, vagy nem válaszol időben, és a fordító azt is megköveteli, hogy ezzel foglalkozz.",
+  "home.dsls": "DSL-ek és kódgenerálás fordítási időben",
+  "home.dslsLead":
+    "Blokkokkal saját kis nyelvet készíthetsz a Kexen belül. A <a>kv86</a>, egy Kexben írt PC-emulátor, így készült beépített x86 assemblert használ.",
+  "home.dslsProgram":
+    "Ez a program a <code>Hello from Kex!</code> szöveget írja ki egy PC képernyőjére indításkor. A <code>compiled</code> blokk már a Kex fordítása közben gépi kódot készít belőle. Alatta az látszik, amit az emulátor mutat, amikor erről indul.",
+  "home.dslsDefinitions":
+    "Az utasítások közönséges függvények, amelyek <code>Entry</code>-t adnak vissza. A <code>Block&lt;[Entry]&gt;</code> listába gyűjti a blokk sorait, az <code>assemble</code> pedig bájtokat készít a listából. <a>Nézd meg a teljes assemblert.</a>",
   "home.inYourEditor": "A szerkesztődben",
   "home.installKexForVs":
     "Telepítsd a <a>VS Code-bővítményt</a> vagy a <a2>Neovim-bővítményt</a2>, és a nyelvi szerver gépelés közben jelzi a hibákat, kiegészíti a kódot, és megmutatja a típusokat. Más szerkesztőkben a <code>kex --lsp</code> paranccsal indíthatod.",
@@ -104,20 +120,20 @@ const hu: Record<Key, string> = {
     "A <a>kex bővítménnyel</a> a Claude Code skillként megkapja a fordítóba épített Kex-útmutatót, a <code>.kex</code> fájlokhoz pedig a nyelvi szervert. Más ágensek a <code>kex --skill</code> paranccsal olvashatják el ugyanezt.",
   "home.builtWithKex": "Kexben készült",
   "home.installsKexSwitchesCompiler":
-    "Telepíti a Kexet, vált a fordító verziói között, és kezeli a függőségeket.",
+    "Az alapértelmezett csomag- és fordítókezelő. Vált a fordító verziói között, és kezeli a függőségeket meg a monorepókat.",
   "home.aFullStackWeb":
     "Full-stack webes keretrendszer élő oldalakkal, validációval és bejelentkezéssel.",
   "home.aTypedQueryBuilder":
-    "Típusos lekérdezésépítő migrációkkal. Ugyanaz a kód fut SQLite-on és PostgreSQL-en.",
+    "Típusos lekérdezésépítő migrációkkal. A lekérdezések fordítási időben készülnek el. Ugyanaz a kód fut SQLite-on és PostgreSQL-en.",
   "home.aSmallWebFramework": "Kis webes keretrendszer, a Sinatra mintájára.",
   "home.anI386PcEmulator":
     "i386-os PC-emulátor. Fut rajta az MS-DOS, a Windows 3.11 és a Prince of Persia.",
   "home.giveKexATry": "Próbáld ki a Kexet!",
   "home.thePlaygroundRunsIn":
     "A játszótér a böngésződben fut, nem kell hozzá semmit telepíteni. Ha a saját gépeden is szeretnéd, egyetlen parancs az egész.",
-  "home.kexPragmaticallyFunctional": "Kex — Pragmatikusan funkcionális.",
+  "home.kexPragmaticallyFunctional": "Kex programozási nyelv",
   "home.kexIsAStatically":
-    "A Kex statikusan típusos funkcionális nyelv a BEAM-re. Próbáld ki a böngésződben a mintaillesztést, a mértékegységeket és a típusos OTP-szervereket.",
+    "A Kex statikusan típusos, többparadigmás nyelv a BEAM-re, amely a funkcionális programozásra helyezi a hangsúlyt. Próbáld ki a böngésződben a mintaillesztést, a mértékegységeket és a típusos OTP-szervereket.",
   "home.tryItInThe": "Próbáld ki a böngésződben",
   "home.readTheGuide": "Útmutató (angolul)",
   "home.latestRelease": "Legújabb kiadás",

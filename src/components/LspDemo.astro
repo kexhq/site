@@ -97,8 +97,8 @@ const completions = [
 ];
 
 const views = [
-  { id: "error", label: "editor.errors" as const, html: plain, hits: hitsFor(code), status: "Ln 10, Col 28" },
   { id: "complete", label: "editor.completion" as const, html: partial, hits: hitsFor(typing), status: "Ln 9, Col 35" },
+  { id: "error", label: "editor.errors" as const, html: plain, hits: hitsFor(code), status: "Ln 10, Col 28" },
 ];
 const lineCount = code.split("\n").length;
 const at = (p: { line: number; col: number }) => `--line:${p.line};--col:${p.col}`;

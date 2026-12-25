@@ -46,52 +46,63 @@ const en = {
   "home.benchmarks": "Benchmarks",
   "home.pragmaticallyFunctional": "Pragmatically <br>functional.",
   "home.kexReadsLikeRuby":
-    "Kex is a statically typed language, similar to Ruby targeting Erlang's Virtual Machine, BEAM. Pure code and side-effects are explicitly separated to make the code more predictable.",
+    "Kex is a statically typed language, with a syntax similar to Ruby, targeting Erlang's Virtual Machine, BEAM. Pure code and side effects are explicitly separated to make the code more predictable.",
   "home.anOtpServerWhose":
     "An OTP server whose calls are type-checked. <a>Compare the Elixir and Erlang versions.</a>",
   "home.runThisLocallyWith":
     "Run this locally with <a>Rodolfo</a>. A request to <code>/hello/Ada</code> returns <code>Hello, Ada!</code>",
   "home.whyKex": "Why Kex?",
-  "home.aKexFunctionsSignature":
-    "A Kex function's signature tells you most of what it can do. If it isn't marked <code>foul</code>, it can't touch files, the clock or the network, and neither can anything it calls. The compiler checks this, so you don't have to follow the calls yourself. That helps most when you're reading code you didn't write, including code an AI assistant wrote for you.",
-  "home.kexCompilesToBeam":
-    "Kex compiles to BEAM bytecode. It runs in ordinary processes and supervision trees, next to Erlang and Elixir code, and calls their libraries directly.",
-  "home.whatComesWithIt": "What comes with it",
+  "home.whyPlatform":
+    "Kex gives the BEAM platform a statically typed, easy-to-read language with explicit effect separation. It brings modern diagnostics, IDE and AI tooling to an already mature, fault-tolerant ecosystem.",
+  "home.whyTypes":
+    "Its type system was inspired by Haskell. It brings real algebraic data types, traits, higher-kinded types, monads and operator overloading, but also adds a bit more, like general function overloading. Side effects are also a bit different: they are declared with the <code>foul</code> keyword, instead of being part of the type.",
+  "home.whyRuby":
+    "Its Ruby heritage allows writing compact, easy-to-understand code, with a modern, batteries-included standard library. Its block syntax allows expressive DSLs for writing data as code. Unlike Ruby, it also allows extensive ahead-of-time optimizations, targeting the widely used, portable BEAM VM format and beating both Erlang and Elixir in performance on average.",
+  "home.whyTey":
+    "Its package manager, Tey, can handle large monorepos, while also managing the compiler versions.",
+  "home.whatComesWithIt": "Batteries included",
   "home.languageServer": "<a>Language server</a>",
   "home.completionTypesOnHover":
-    "Completion, types on hover, renaming and a test explorer in VS Code.",
+    "Code completion, types on hover, quick refactoring and a test explorer for VS Code, Neovim and LLMs.",
   "home.repl": "<a>REPL</a>",
-  "home.showsTheTypeOf": "Shows the type of every result.",
+  "home.showsTheTypeOf": "Interact with your code via a simple read-eval-print loop.",
   "home.testRunner": "<a>Test runner</a>",
   "home.specsWithMocksFor":
     "Specs, with mocks for the filesystem, environment, clock and network.",
   "home.standardLibrary": "<a>Standard library</a>",
-  "home.httpClientAndServer": "HTTP client and server, WebSockets, TCP, UDP, TLS and DNS.",
+  "home.httpClientAndServer": "Complete library for everyday tasks, including HTTP client and server, WebSockets, TCP, UDP, TLS and DNS.",
   "home.erlangAndElixir": "<a>Erlang and Elixir</a>",
   "home.callAnyModuleAs":
-    "Call any module as <code>BEAM.lists</code> or <code>BEAM.Elixir.Enum</code>. Kex nodes cluster like any BEAM node.",
+    "Interoperability with <em>Erlang</em> and <em>Elixir</em> code via the <code>BEAM</code> pseudo-module: <code>BEAM.lists</code> or <code>BEAM.Elixir.Enum</code> calls. Kex nodes cluster like any BEAM node.",
   "home.codingAgents": "<a>Coding agents</a>",
   "home.kexSkillPrintsA":
-    "<code>kex --skill</code> prints a guide written for them, and <code>kex --check --json</code> gives them diagnostics they can act on.",
-  "home.pureAndFoul": "Pure and foul",
+    "Built-in skill as <code>kex --skill</code> in the compiler. Allows LLMs to work with the codebase without knowing Kex beforehand. <code>kex --check --json</code> gives actionable machine-readable diagnostics.",
+  "home.pureAndFoul": "Pure and impure separation",
   "home.aFunctionThatReads":
-    "A function that reads a file, the clock or the network has to say so: it's <code>foul</code>. Here's what that means when a small change sneaks one in.",
-  "home.aCheckoutAddsUp": "A checkout adds up prices. Same prices in, same total out:",
+    "By default all Kex functions are pure and have no side effects. Unfortunately, the world is not built for pure functional languages. Most programs require communication with the outside world, like reading files, the time or the network. These functions have to explicitly state their impureness via the <code>foul</code> keyword. Here's what that means when a small change sneaks one in.",
+  "home.aCheckoutAddsUp": "A checkout adds up the total price. Same prices in, same total out, nothing more is needed other than the item prices:",
   "home.thenTheCafWants":
-    "Then the café wants a happy hour, and someone reads the clock inside <code>total</code>:",
+    "Then the café wants a happy hour, and someone adds code which depends on the time inside <code>total</code>:",
   "home.changeLetToFoul":
-    "Change <code>let</code> to <code>foul</code> and it compiles. Now the signature says <code>total</code> reads the outside world, and anything that calls it has to be <code>foul</code> too, all the way up.",
+    "To fix this issue, change <code>let</code> to <code>foul</code> and it compiles. Now the signature clearly states <code>total</code> requires information from the outside world, and anything that calls it has to be <code>foul</code> too, all the way up.",
   "home.testingItNeedsNo":
-    "Testing it needs no mocking library. <code>with</code> swaps in a stopped clock for one block, and the code under test is the code you ship:",
+    "Testing this code needs no mocking library. Using the <code>with</code> keyword, you can swap the effect for a stopped clock for one block:",
   "home.theCompilerChecksMore":
     "The compiler checks more than effects: exhaustive matches, units of measure and <a>regular expression literals</a>, among others. Every diagnostic has a page on <a2>oops.kex.run</a2>.",
-  "home.aShoppingListIn": "A shopping list in three languages",
+  "home.aShoppingListIn": "Typed process support",
   "home.aServingBlockTurns":
-    'A <code>serving</code> block turns a Kex record into an OTP server, and each <code>slot</code> is a message it accepts. The list only takes strings: change <code>"coffee"</code> to <code>42</code> and the Kex version stops compiling. The Elixir and Erlang versions accept it and put a number in the list.',
+    'A <code>serving</code> block turns a Kex record into an OTP <code>gen_server</code> server with types. Each <code>slot</code> is a message it accepts. The list only takes strings: change <code>"coffee"</code> to <code>42</code> and the Kex version stops compiling. The Elixir and Erlang versions accept it and put a number in the list.',
   "home.with42InsteadOf":
     'With <code>42</code> instead of <code>"coffee"</code> (<a>KEXET-0491</a>):',
   "home.theLastLineIs":
     "The last line is <code>add</code> as the caller sees it. Every call returns a <code>Result</code>, because the server might have stopped or might not answer in time, and the compiler makes you deal with that too.",
+  "home.dsls": "DSLs and compile-time code generation",
+  "home.dslsLead":
+    "With blocks you can make a small language of your own inside Kex. <a>kv86</a>, a PC emulator written in Kex, has its built-in x86 assembler made this way.",
+  "home.dslsProgram":
+    "This program prints <code>Hello from Kex!</code> on the screen of a PC at boot-time. The <code>compiled</code> block assembles it while Kex compiles. Below it is what the emulator shows when it boots from it.",
+  "home.dslsDefinitions":
+    "The instructions are ordinary functions that return an <code>Entry</code>. <code>Block&lt;[Entry]&gt;</code> collects every line of the block into a list, and <code>assemble</code> turns that list into bytes. <a>See the whole assembler.</a>",
   "home.inYourEditor": "In your editor",
   "home.installKexForVs":
     "Install <a>Kex for VS Code</a> or the <a2>Neovim plugin</a2> and the language server gives you errors, types on hover and completion as you type. Other editors can run it with <code>kex --lsp</code>.",
@@ -100,20 +111,20 @@ const en = {
     "The <a>kex plugin</a> gives Claude Code the guide to writing Kex that the compiler carries, as a skill, and the language server for <code>.kex</code> files. Other agents can read the same guide with <code>kex --skill</code>.",
   "home.builtWithKex": "Built with Kex",
   "home.installsKexSwitchesCompiler":
-    "Installs Kex, switches compiler versions and manages dependencies.",
+    "The default package and compiler manager. It switches compiler versions and manages dependencies and monorepos.",
   "home.aFullStackWeb":
     "A full-stack web framework with live pages, validation and authentication.",
   "home.aTypedQueryBuilder":
-    "A typed query builder with migrations. The same code runs on SQLite and PostgreSQL.",
+    "A typed query builder with migrations. Queries are built during compile time. The same code runs on SQLite and PostgreSQL.",
   "home.aSmallWebFramework": "A small web framework inspired by Sinatra.",
   "home.anI386PcEmulator":
     "An i386 PC emulator. It runs MS-DOS, Windows 3.11 and Prince of Persia.",
   "home.giveKexATry": "Give Kex a try.",
   "home.thePlaygroundRunsIn":
     "The playground runs in your browser, nothing to install. When you want it locally, one command does it.",
-  "home.kexPragmaticallyFunctional": "Kex — Pragmatically functional.",
+  "home.kexPragmaticallyFunctional": "Kex Programming Language",
   "home.kexIsAStatically":
-    "Kex is a statically typed functional language for the BEAM. Explore pattern matching, units of measure and typed OTP servers in your browser.",
+    "Kex is a statically typed multiparadigm language, with an emphasis on functional programming for the BEAM. Explore pattern matching, units of measure and typed OTP servers in your browser.",
   "home.tryItInThe": "Try it in the browser",
   "home.readTheGuide": "Read the guide",
   "home.latestRelease": "Latest release",
@@ -315,14 +326,14 @@ const en = {
   "playground.playground": "Playground",
   "playground.openExample": "Open example…",
   "playground.editorLayout": "Editor layout",
-  "playground.stackedOutputBelowEditor": "Stacked — output below editor",
-  "playground.sideBySideOutput": "Side-by-side — output next to editor",
+  "playground.stackedOutputBelowEditor": "Stacked: output below editor",
+  "playground.sideBySideOutput": "Side-by-side: output next to editor",
   "playground.run": "Run",
   "playground.saveTheCurrentBuffer": "Save the current buffer as a new program",
   "playground.clear": "Clear",
   "playground.programs": "Programs",
   "playground.newProgram": "New program",
-  "playground.idlePressRun": "(idle — press Run)",
+  "playground.idlePressRun": "(idle, press Run)",
   "playground.toRunSavedTabs": "to run · saved tabs persist · Share copies a link.",
 
   // repl
@@ -339,7 +350,7 @@ const en = {
   "repl.decreaseFontSize": "Decrease font size",
   "repl.increaseFontSize": "Increase font size",
   "repl.resetRepl": "Reset REPL",
-  "repl.resetReplFreshSession": "Reset REPL — fresh session, clear screen",
+  "repl.resetReplFreshSession": "Reset REPL: fresh session, clear screen",
   "repl.expandRepl": "Expand REPL",
   "repl.prev": "Prev",
   "repl.next": "Next",
@@ -517,11 +528,11 @@ const en = {
   "docs.functions.lambdasAndBlockArguments": "Lambdas and block arguments",
   "docs.functions.capturingCurryingAndPartial": "Capturing, currying and partial application",
   "docs.functions.funcCapturesAFunction":
-    "<code>~func</code> captures a function as a value — on its own, <code>~f</code> is just <code>f</code>. Each trailing <code>(args)</code> group partially applies it: bound arguments fill left to right, and <code>_</code> marks an explicit open slot. Once enough arguments arrive to fully saturate, the function runs immediately.",
+    "<code>~func</code> captures a function as a value. On its own, <code>~f</code> is just <code>f</code>. Each trailing <code>(args)</code> group partially applies it: bound arguments fill left to right, and <code>_</code> marks an explicit open slot. Once enough arguments arrive to fully saturate, the function runs immediately.",
   "docs.functions.everyBinaryOperatorCan":
     "Every binary operator can be captured with <code>~(op)</code>, plus <code>~(!)</code> for negation. <code>~(&amp;&amp;)</code> and <code>~(||)</code> are ordinary functions, so they evaluate both arguments rather than short-circuiting. The captured name may also be module-qualified, to any depth.",
   "docs.functions.capturingIsAlwaysSpelled":
-    "Capturing is always spelled with <code>~</code>. <code>&amp;</code> is receiver shorthand only, as in <code>&amp;.method</code> — <code>&amp;func</code> and <code>&amp;.+</code> are not valid syntax.",
+    "Capturing is always spelled with <code>~</code>. <code>&amp;</code> is receiver shorthand only, as in <code>&amp;.method</code>. <code>&amp;func</code> and <code>&amp;.+</code> are not valid syntax.",
   "docs.functions.typeDirectedMake": "Type-directed <code>make</code>",
   "docs.functions.behaviorAttachesToA":
     "Behavior attaches to a type through <code>make</code>. Inside, <code>@field</code> is shorthand for <code>this.field</code>, and operators overload per receiver type.",
@@ -637,7 +648,7 @@ const en = {
     "A bare field name is shorthand for <code>name: name</code>, mirroring how record patterns destructure with <code>{ x, y }</code>. The two forms mix freely.",
   "docs.syntax.spread": "Spread",
   "docs.syntax.splicesACollectionInto":
-    "<code>...</code> splices a collection into the one being built. It is a spread, not an operator — it is only valid inside a list or map literal, or as a statement in a <code>do</code> block body. In a map, later entries win, so a spread overrides what precedes it and is overridden by what follows.",
+    "<code>...</code> splices a collection into the one being built. It is a spread, not an operator. It is only valid inside a list or map literal, or as a statement in a <code>do</code> block body. In a map, later entries win, so a spread overrides what precedes it and is overridden by what follows.",
   "docs.syntax.controlFlow": "Control flow",
   "docs.syntax.branchingIsIfElif":
     "Branching is <code>if / elif / else</code>, optionally with a trailing <code>if</code> guard. For anything more involved, use <a><code>match</code></a>.",
@@ -677,7 +688,7 @@ const en = {
   // client
   "client.copied": "Copied!",
   "client.copyTheSelectedCommand": "Copy the selected command",
-  "client.idlePressRun": "(idle — press Run)",
+  "client.idlePressRun": "(idle, press Run)",
   "client.untitled": "Untitled",
   "client.nameUnsaved": "{name} (unsaved)",
   "client.closeName": "Close {name}",
@@ -687,7 +698,7 @@ const en = {
   "client.shared": "Shared",
   "client.linkCopied": "Link copied!",
   "client.ready": "ready",
-  "client.failedToLoadReset": "failed to load — reset to retry",
+  "client.failedToLoadReset": "failed to load, reset to retry",
   "client.loading": "loading…",
   "client.collapseRepl": "Collapse REPL",
   "client.expandRepl": "Expand REPL",
