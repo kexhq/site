@@ -46,7 +46,7 @@ const en = {
   "home.benchmarks": "Benchmarks",
   "home.pragmaticallyFunctional": "Pragmatically <br>functional.",
   "home.kexReadsLikeRuby":
-    "Kex is a statically typed language, with a syntax similar to Ruby, targeting Erlang's Virtual Machine, BEAM. Pure code and side effects are explicitly separated to make the code more predictable.",
+    "Kex is a statically typed multiparadigm language for the BEAM, with an emphasis on functional programming and a syntax similar to Ruby. Pure code and side effects are explicitly separated to make the code more predictable.",
   "home.anOtpServerWhose":
     "An OTP server whose calls are type-checked. <a>Compare the Elixir and Erlang versions.</a>",
   "home.runThisLocallyWith":
@@ -55,7 +55,7 @@ const en = {
   "home.whyPlatform":
     "Kex gives the BEAM platform a statically typed, easy-to-read language with explicit effect separation. It brings modern diagnostics, IDE and AI tooling to an already mature, fault-tolerant ecosystem.",
   "home.whyTypes":
-    "Its type system was inspired by Haskell. It brings real algebraic data types, traits, higher-kinded types, monads and operator overloading, but also adds a bit more, like general function overloading. Side effects are also a bit different: they are declared with the <code>foul</code> keyword, instead of being part of the type.",
+    "Its type system was inspired by Haskell. It brings real algebraic data types, higher-kinded types, monads and operator overloading, but also adds a bit more, like general function overloading and traits. Side effects are also a bit different: they are declared with the <code>foul</code> keyword, instead of being part of the type.",
   "home.whyRuby":
     "Its Ruby heritage allows writing compact, easy-to-understand code, with a modern, batteries-included standard library. Its block syntax allows expressive DSLs for writing data as code. Unlike Ruby, it also allows extensive ahead-of-time optimizations, targeting the widely used, portable BEAM VM format and beating both Erlang and Elixir in performance on average.",
   "home.whyTey":
@@ -292,6 +292,9 @@ const en = {
   "examples.monad": "Monads",
   "examples.monadTagline":
     "Optionals stop at None, results at the first Error, and lists try every pair. Same function.",
+  "examples.capabilities": "Capabilities",
+  "examples.capabilitiesTagline":
+    "Inside the with block, Notes.load asks FakeNotes instead of reading a file. The greeting function doesn't change.",
   "examples.brew": "Processes",
   "examples.brewTagline":
     "Each drink brews in its own process, so three take as long as the slowest.",

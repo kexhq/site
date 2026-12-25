@@ -3,6 +3,7 @@ import dates from "~/examples/dates.kex?raw";
 import router from "~/examples/router.kex?raw";
 import purityFull from "~/examples/purity.kex?raw";
 import brew from "~/examples/hero/brew.kex?raw";
+import capabilities from "~/examples/hero/capabilities.kex?raw";
 import christmas from "~/examples/hero/christmas.kex?raw";
 import functor from "~/examples/hero/functor.kex?raw";
 import kettle from "~/examples/hero/kettle.kex?raw";
@@ -344,6 +345,15 @@ end`,
     source: "examples/monad.kex",
     code: monad.trimEnd(),
     output: 'Just(3) : Optional<Integer>\nNone : Optional\nOk(42) : Result<Integer, ?>\nError("no price") : Result<?, String>\n[11, 21, 12, 22] : [Integer]',
+  },
+  {
+    slug: "capabilities",
+    title: "examples.capabilities",
+    tagline: "examples.capabilitiesTagline",
+    category: "Effects",
+    source: "examples/capabilities.kex",
+    code: capabilities.trimEnd(),
+    output: "Hello Ada: no note for you\nHello Ada: engine is ready",
   },
   {
     slug: "brew",
