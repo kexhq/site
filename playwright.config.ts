@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 4321;
+const PORT = Number(process.env.PORT ?? 4321);
 const BASE_URL = `http://localhost:${PORT}`;
 
 // Tests run against the built static output (`npm run preview`) — the same

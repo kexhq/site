@@ -1,22 +1,24 @@
 ---
 import DocsLayout from "~/layouts/DocsLayout.astro";
 import Code from "~/components/Code.astro";
+import T from "~/components/T.astro";
+import { localePaths } from "~/i18n";
+
+export function getStaticPaths() {
+  return localePaths();
+}
 ---
 
 <DocsLayout
-  title="Prelude"
+  title="docs.prelude.prelude"
   current="prelude"
-  description="Lists, maps, ranges, streams, strings, IO, and Math in kex."
+  description="docs.prelude.description"
 >
-  <h1>Prelude</h1>
+  <h1><T id="docs.prelude.prelude" /></h1>
 
-  <p>
-    The standard library has collections, strings, IO, math and more. The collections
-    share operations like <code>map</code> and <code>filter</code>
-    through <code>Enumerable</code>.
-  </p>
+  <p><T id="docs.prelude.theStandardLibraryHas" /></p>
 
-  <h2>Lists &amp; ranges</h2>
+  <h2><T id="docs.prelude.listsRanges" /></h2>
   <Code
     code={`let nums = [1, 2, 3, 4, 5]
 
@@ -34,7 +36,7 @@ r.map { |x| x * x }.take(3)     # [1, 4, 9]`}
     source="examples/collections.kex"
   />
 
-  <h2>Maps</h2>
+  <h2><T id="docs.prelude.maps" /></h2>
   <Code
     code={`var ages = { "alice": 30, "bob": 25 }
 ages.put!("charlie", 35)
@@ -45,7 +47,7 @@ ages.keys                       # ["alice", "charlie"]`}
     source="examples/maps.kex"
   />
 
-  <h2>Strings &amp; chars</h2>
+  <h2><T id="docs.prelude.stringsChars" /></h2>
   <Code
     code={`"hello".upperCase            # "HELLO"
 "  hi  ".trim                # "hi"
@@ -59,7 +61,7 @@ ages.keys                       # ["alice", "charlie"]`}
     source="examples/strings.kex"
   />
 
-  <h2>IO &amp; Math</h2>
+  <h2><T id="docs.prelude.ioMath" /></h2>
   <Code
     code={`IO.printLine("hi")            # stdout
 Math.PI                       # 3.141592653589793
@@ -69,7 +71,7 @@ Math.sin(0.0)                 # 0.0`}
     source="examples/io-math.kex"
   />
 
-  <h2>Lazy streams</h2>
+  <h2><T id="docs.prelude.lazyStreams" /></h2>
   <Code
     code={`using Stream
 

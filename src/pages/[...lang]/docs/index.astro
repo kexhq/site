@@ -2,14 +2,22 @@
 import PageHead from "~/components/PageHead.astro";
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import { DOCS_NAV } from "~/data/docs";
+import T from "~/components/T.astro";
+import { i18n, localePaths } from "~/i18n";
+
+export function getStaticPaths() {
+  return localePaths();
+}
+
+const { t, l } = i18n(Astro.url);
 ---
 
 <BaseLayout
-  title="Documentation | Kex"
-  description="The kex language documentation: syntax, types, functions, pattern matching, effects, traits, and the standard library."
+  title={t("docs.index.documentationKex")}
+  description={t("docs.index.theKexLanguageDocumentation")}
 >
-  <PageHead title="Documentation">
-    <p>Learn Kex from examples</p>
+  <PageHead title={t("docs.index.documentation")}>
+    <p><T id="docs.index.learnKexFromExamples" /></p>
   </PageHead>
 
   <section class="container-page pt-12 pb-16">
@@ -18,7 +26,7 @@ import { DOCS_NAV } from "~/data/docs";
         DOCS_NAV.map((section) => (
           <div>
             <h2 class="mb-3 text-[24px] font-semibold tracking-[-0.02em] text-[var(--color-accent-strong)]">
-              {section.heading}
+              {t(section.heading)}
             </h2>
             <ul class="space-y-1">
               {section.entries.map((e) => {
@@ -28,15 +36,15 @@ import { DOCS_NAV } from "~/data/docs";
                 return (
                   <li>
                     <a
-                      href={href}
+                      href={l(href)}
                       class="group block rounded-lg border border-transparent -mx-3 px-3 py-2.5 transition-colors hover:border-[var(--color-line)] hover:bg-[var(--color-bg-subtle)]"
                     >
                       <div class="text-[17px] font-semibold text-[var(--color-ink)] group-hover:text-[var(--color-accent-strong)]">
-                        {e.title}
+                        {t(e.title)}
                       </div>
                       {e.blurb && (
                         <div class="mt-0.5 font-sans text-[15px] text-[var(--color-muted)]">
-                          {e.blurb}
+                          {t(e.blurb)}
                         </div>
                       )}
                     </a>

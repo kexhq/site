@@ -1,0 +1,29 @@
+capability Notes do
+  foul load(name: String) -> String? do
+    match FS.File.read("notes/${name}.txt") do
+      Ok(text) => Just(text.trim)
+      Error(_) => None
+    end
+  end
+end
+
+record FakeNotes do
+  notes : Map<String, String>
+end
+
+make FakeNotes, implement: Notes do
+  foul load(name: String) -> String? = @notes.get(name)
+end
+
+foul greeting(who: String) -> String do
+  let note = Notes.load(who).or("no note for you")
+  "Hello ${who}: ${note}"
+end
+
+main do
+  IO.printLine(greeting("Ada"))              # looks for a file
+
+  with Notes = FakeNotes { notes: { "Ada": "engine is ready" } } do
+    IO.printLine(greeting("Ada"))            # asks FakeNotes
+  end
+end

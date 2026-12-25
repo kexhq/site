@@ -1,3 +1,5 @@
+import type { Key } from "~/i18n";
+
 /**
  * The examples in the landing page's selector. Each is a file from the
  * compiler repo's examples/ folder, without its header comment, and each
@@ -5,9 +7,9 @@
  */
 export interface Showcase {
   slug: string;
-  title: string;
+  title: Key;
   source: string;
-  blurb: string;
+  blurb: Key;
   code: string;
   output: string;
 }
@@ -15,57 +17,57 @@ export interface Showcase {
 export const SHOWCASE: Showcase[] = [
   {
     "slug": "pattern-matching",
-    "title": "Pattern matching",
+    "title": "home.showcase.patternMatching",
     "source": "examples/fizzbuzz_pattern_matching.kex",
-    "blurb": "The first matching case wins. An underscore matches any value.",
+    "blurb": "home.showcase.patternMatchingBlurb",
     "code": "let fizzBuzz(n: Integer) -> String do\n  match (n.dividesBy?(3), n.dividesBy?(5)) do\n    (true, true) => \"FizzBuzz\"\n    (true, _) => \"Fizz\"\n    (_, true) => \"Buzz\"\n    (_, _) => n.to(String).or(\"\")\n  end\nend\n\nmain do\n  (1..100).map(&.fizzBuzz).each { |s| IO.printLine(s) }\nend",
     "output": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\n…"
   },
   {
     "slug": "sum-types",
-    "title": "Sum types",
+    "title": "home.showcase.sumTypes",
     "source": "examples/union.kex",
-    "blurb": "The compiler checks that the match covers all three cases.",
+    "blurb": "home.showcase.sumTypesBlurb",
     "code": "type ParseError = InvalidFormat(String) | Overflow | EmptyInput\n\nlet explain(e: ParseError) -> String do\n  match e do\n    InvalidFormat(s) => \"bad input: ${s}\"\n    Overflow         => \"out of range\"\n    EmptyInput       => \"got nothing\"\n  end\nend\n\nmain do\n  IO.printLine(explain(InvalidFormat(\"abc\")))\n  IO.printLine(explain(Overflow))\n  IO.printLine(explain(EmptyInput))\nend",
     "output": "bad input: abc\nout of range\ngot nothing"
   },
   {
     "slug": "chaining",
-    "title": "Chaining",
+    "title": "home.showcase.chaining",
     "source": "examples/ufcs.kex",
-    "blurb": "value.f(arg) is the same call as f(value, arg), so plain functions chain.",
+    "blurb": "home.showcase.chainingBlurb",
     "code": "record Request do\n  path : String\nend\n\nmain do\n  let requests = [\n    Request { path: \"/admin/users\" },\n    Request { path: \"/home\" },\n    Request { path: \"/admin/settings\" },\n  ]\n\n  let admin = requests\n    .filter { |req| req.path.startsWith?(\"/admin\") }\n    .map { |req| req.path }\n\n  IO.printLine(admin)\n\n  # exactly equivalent:\n  IO.printLine(map(admin, &.upperCase))\nend",
     "output": "[\"/admin/users\", \"/admin/settings\"]\n[\"/ADMIN/USERS\", \"/ADMIN/SETTINGS\"]"
   },
   {
     "slug": "traits",
-    "title": "Traits",
+    "title": "home.showcase.traits",
     "source": "examples/traits.kex",
-    "blurb": "Traits let unrelated types share behaviour.",
+    "blurb": "home.showcase.traitsBlurb",
     "code": "trait Shape do\n  area :> Float\n  perimeter :> Float\n\n  let describe = \"area=${this.area}\" # default implementation\nend\n\nrecord Circle do\n  radius: Float\nend\n\nmake Circle, implement: Shape do\n  let area = Math.PI * @radius * @radius\n  let perimeter = 2.0 * Math.PI * @radius\nend\n\nmain do\n  let c = Circle { radius: 5.0 }\n  IO.printLine(c.describe)\nend",
     "output": "area=78.53981633974483"
   },
   {
     "slug": "operators",
-    "title": "Operators",
+    "title": "home.showcase.operators",
     "source": "examples/make.kex",
-    "blurb": "Operators are ordinary functions, defined in a make block.",
+    "blurb": "home.showcase.operatorsBlurb",
     "code": "record Vector2D do\n  x : Float\n  y : Float\nend\n\nmake Vector2D do\n  let +(other: Vector2D) -> Vector2D do\n    return Vector2D { x: @x + other.x, y: @y + other.y }\n  end\n\n  let to(String) -> String? do\n    return Just(\"(${@x}, ${@y})\")\n  end\nend\n\nmain do\n  let a = Vector2D { x: 1.0, y: 2.0 }\n  let b = Vector2D { x: 3.0, y: 4.0 }\n  IO.printLine((a + b).to(String).or(\"\"))\nend",
     "output": "(4.0, 6.0)"
   },
   {
     "slug": "units",
-    "title": "Units",
+    "title": "home.showcase.units",
     "source": "examples/units_si.kex",
-    "blurb": "Measurements carry their unit, and dividing them gives the right one.",
+    "blurb": "home.showcase.unitsBlurb",
     "code": "using Units.SI\n\nmain do\n  let distance = 100.meter\n  let elapsed = 9.58.second\n  let speed = distance / elapsed\n\n  IO.printLine(\"distance: ${distance.to(String)}\")\n  IO.printLine(\"distance in kilometres: ${distance.to(String, in: kilo(Meter)).or(\"\")}\")\n  IO.printLine(\"elapsed: ${elapsed.to(String)}\")\n  IO.printLine(\"average speed: ${speed.to(String)}\")\nend",
     "output": "distance: 100.0 m\ndistance in kilometres: 0.1 km\nelapsed: 9.58 s\naverage speed: 10.438413361169102 m/s"
   },
   {
     "slug": "processes",
-    "title": "Processes",
+    "title": "home.showcase.processes",
     "source": "examples/proc_ping.kex",
-    "blurb": "Lightweight processes communicate by passing messages.",
+    "blurb": "home.showcase.processesBlurb",
     "code": "foul pingServer do\n  spawn do\n    loop do\n      receive do |sender|\n        :ping => sender.send(:pong)\n      end\n    end\n  end\nend\n\nmain do\n  let server = pingServer()\n  server.sendFrom(:ping)\n  receive do\n    :pong => IO.printLine(\"pong\")\n  end\nend",
     "output": "pong"
   }

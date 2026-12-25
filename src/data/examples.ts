@@ -3,18 +3,20 @@ import dates from "~/examples/dates.kex?raw";
 import router from "~/examples/router.kex?raw";
 import purityFull from "~/examples/purity.kex?raw";
 import brew from "~/examples/hero/brew.kex?raw";
+import capabilities from "~/examples/hero/capabilities.kex?raw";
 import christmas from "~/examples/hero/christmas.kex?raw";
 import functor from "~/examples/hero/functor.kex?raw";
 import kettle from "~/examples/hero/kettle.kex?raw";
 import monad from "~/examples/hero/monad.kex?raw";
 import orders from "~/examples/hero/orders.kex?raw";
 import tab from "~/examples/hero/tab.kex?raw";
+import type { Key } from "~/i18n";
 import { SERVER_KEX } from "~/data/landing";
 
 export interface Example {
   slug: string;
-  title: string;
-  tagline: string;
+  title: Key;
+  tagline: Key;
   category: "Basics" | "Types" | "Control" | "Effects" | "DSL";
   /** Repo-relative path this example is drawn from (e.g. "examples/hello.kex"). */
   source: string;
@@ -36,8 +38,8 @@ export function exampleFilename(ex: Pick<Example, "slug" | "source">): string {
 export const EXAMPLES: Example[] = [
   {
     slug: "hello",
-    title: "Hello, world",
-    tagline: "Your first Kex program, prints 'Hello, world!' to the console.",
+    title: "examples.hello",
+    tagline: "examples.helloTagline",
     category: "Basics",
     source: "examples/hello.kex",
     code: `main do
@@ -47,8 +49,8 @@ end`,
   },
   {
     slug: "dates",
-    title: "Dates",
-    tagline: "Adding a month to January 31 lands on the last day of February.",
+    title: "examples.dates",
+    tagline: "examples.datesTagline",
     category: "Basics",
     source: "examples/dates.kex",
     code: dates,
@@ -56,8 +58,8 @@ end`,
   },
   {
     slug: "generics",
-    title: "Generics",
-    tagline: "One implementation of swap works for any pair of types.",
+    title: "examples.generics",
+    tagline: "examples.genericsTagline",
     category: "Types",
     source: "examples/generics.kex",
     code: generics,
@@ -65,8 +67,8 @@ end`,
   },
   {
     slug: "fact",
-    title: "Pattern matching with functions",
-    tagline: "Might be your first introduction to functional pattern matching...",
+    title: "examples.fact",
+    tagline: "examples.factTagline",
     category: "Basics",
     source: "examples/fact.kex",
     code: `factorial : Integer -> Integer
@@ -80,8 +82,8 @@ end`,
   },
   {
     slug: "makepat",
-    title: "Pattern matching on the first parameter",
-    tagline: "Might be your first real Kexample.",
+    title: "examples.makepat",
+    tagline: "examples.makepatTagline",
     category: "Basics",
     source: "examples/head.kex",
     code: `make [X] do
@@ -104,9 +106,8 @@ end
   },
   {
     slug: "vectors",
-    title: "Records, operators, chaining",
-    tagline:
-      "Define a record, attach behavior with `make`, overload `+` and `*`, and chain calls.",
+    title: "examples.vectors",
+    tagline: "examples.vectorsTagline",
     category: "Types",
     source: "examples/vectors_advanced.kex",
     code: `record Vector2D do
@@ -143,9 +144,8 @@ end`,
   },
   {
     slug: "fizzbuzz",
-    title: "Pattern matching as control flow",
-    tagline:
-      "FizzBuzz by matching on both remainders at once.",
+    title: "examples.fizzbuzz",
+    tagline: "examples.fizzbuzzTagline",
     category: "Control",
     source: "examples/fizzbuzz_pattern_matching.kex",
     code: `let fizzBuzz(n: Integer) -> String do
@@ -173,9 +173,8 @@ Fizz
   },
   {
     slug: "result",
-    title: "Result, Optional, and `?`",
-    tagline:
-      "Return a `Result` when something can fail, pass errors up with `?`, and match on what you get back.",
+    title: "examples.result",
+    tagline: "examples.resultTagline",
     category: "Effects",
     source: "examples/error_handling.kex",
     code: `type ParseError = InvalidFormat(String) | Overflow | EmptyInput
@@ -206,9 +205,8 @@ end`,
   },
   {
     slug: "purity",
-    title: "Pure vs foul",
-    tagline:
-      "compute is pure. Calling IO.printLine makes report a foul function.",
+    title: "examples.purity",
+    tagline: "examples.purityTagline",
     category: "Effects",
     source: "examples/purity.kex",
     code: purityFull,
@@ -216,9 +214,8 @@ end`,
   },
   {
     slug: "currying",
-    title: "Currying & partial application",
-    tagline:
-      "Use the tilde `~` for currying a function. `_` marks an open slot (only required if it's not the next one).",
+    title: "examples.currying",
+    tagline: "examples.curryingTagline",
     category: "Basics",
     source: "README.md",
     code: `let add(a, b) = a + b
@@ -240,9 +237,8 @@ end`,
   },
   {
     slug: "traits",
-    title: "Traits with defaults",
-    tagline:
-      "A trait with a default method. Each type implements it, and can override the default.",
+    title: "examples.traits",
+    tagline: "examples.traitsTagline",
     category: "Types",
     source: "examples/traits.kex",
     code: `trait Shape do
@@ -269,9 +265,8 @@ end`,
   },
   {
     slug: "mutation",
-    title: "Local mutation with `var` and `!`",
-    tagline:
-      "`!` rebinds a `var` to the method’s updated value. Frozen `let` bindings refuse it.",
+    title: "examples.mutation",
+    tagline: "examples.mutationTagline",
     category: "Basics",
     source: "examples/mutating.kex",
     code: `main do
@@ -289,8 +284,8 @@ end`,
   },
   {
     slug: "router",
-    title: "Routing with a block",
-    tagline: "The get function passes the path to a block and returns its result.",
+    title: "examples.router",
+    tagline: "examples.routerTagline",
     category: "DSL",
     source: "router.kex",
     code: router,
@@ -299,8 +294,8 @@ end`,
   // The homepage shows these too (src/pages/index.astro).
   {
     slug: "christmas",
-    title: "Dates and cultures",
-    tagline: "Add days or hours with plain numbers, then ask what day it is.",
+    title: "examples.christmas",
+    tagline: "examples.christmasTagline",
     category: "Basics",
     source: "examples/christmas.kex",
     code: christmas.trimEnd(),
@@ -308,8 +303,8 @@ end`,
   },
   {
     slug: "orders",
-    title: "Sum types",
-    tagline: "One clause per state of the order. Leave one out and it doesn’t compile.",
+    title: "examples.orders",
+    tagline: "examples.ordersTagline",
     category: "Types",
     source: "examples/orders.kex",
     code: orders.trimEnd(),
@@ -317,8 +312,8 @@ end`,
   },
   {
     slug: "kettle",
-    title: "Units of measure",
-    tagline: "Power times time is energy, and the compiler works that out. Adding a kilowatt to a minute doesn’t compile.",
+    title: "examples.kettle",
+    tagline: "examples.kettleTagline",
     category: "Types",
     source: "examples/kettle.kex",
     code: kettle.trimEnd(),
@@ -326,8 +321,8 @@ end`,
   },
   {
     slug: "tab",
-    title: "Make",
-    tagline: "Functions on a record go in a make block. Call one with ! and it mutates the var; only a var takes it.",
+    title: "examples.tab",
+    tagline: "examples.tabTagline",
     category: "Types",
     source: "examples/tab.kex",
     code: tab.trimEnd(),
@@ -335,8 +330,8 @@ end`,
   },
   {
     slug: "functor",
-    title: "Higher-kinded types",
-    tagline: "One function for anything you can map over, including your own types.",
+    title: "examples.functor",
+    tagline: "examples.functorTagline",
     category: "Types",
     source: "examples/functor.kex",
     code: functor.trimEnd(),
@@ -344,17 +339,26 @@ end`,
   },
   {
     slug: "monad",
-    title: "Monads",
-    tagline: "Optionals stop at None, results at the first Error, and lists try every pair. Same function.",
+    title: "examples.monad",
+    tagline: "examples.monadTagline",
     category: "Types",
     source: "examples/monad.kex",
     code: monad.trimEnd(),
     output: 'Just(3) : Optional<Integer>\nNone : Optional\nOk(42) : Result<Integer, ?>\nError("no price") : Result<?, String>\n[11, 21, 12, 22] : [Integer]',
   },
   {
+    slug: "capabilities",
+    title: "examples.capabilities",
+    tagline: "examples.capabilitiesTagline",
+    category: "Effects",
+    source: "examples/capabilities.kex",
+    code: capabilities.trimEnd(),
+    output: "Hello Ada: no note for you\nHello Ada: engine is ready",
+  },
+  {
     slug: "brew",
-    title: "Processes",
-    tagline: "Each drink brews in its own process, so three take as long as the slowest.",
+    title: "examples.brew",
+    tagline: "examples.brewTagline",
     category: "Effects",
     source: "examples/brew.kex",
     code: brew.trimEnd(),
@@ -362,8 +366,8 @@ end`,
   },
   {
     slug: "shopping-list",
-    title: "Typed server",
-    tagline: "An OTP server whose calls are type-checked.",
+    title: "examples.shoppingList",
+    tagline: "examples.shoppingListTagline",
     category: "Effects",
     source: "examples/shopping_list.kex",
     code: SERVER_KEX,

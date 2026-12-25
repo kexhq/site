@@ -6,6 +6,10 @@ import { highlight } from "~/lib/shiki";
 import menu from "~/examples/lsp/menu.kex?raw";
 // The language server's full hover for the three functions, as it sent it.
 import fullHovers from "~/examples/lsp/hovers.json";
+import T from "~/components/T.astro";
+import { i18n } from "~/i18n";
+
+const { t } = i18n(Astro.url);
 
 const code = menu.replace(/\n$/, "");
 // For completion the filter block is being typed: `i.` with the cursor after it.
@@ -93,19 +97,19 @@ const completions = [
 ];
 
 const views = [
-  { id: "error", label: "Errors", html: plain, hits: hitsFor(code), status: "Ln 10, Col 28" },
-  { id: "complete", label: "Completion", html: partial, hits: hitsFor(typing), status: "Ln 9, Col 35" },
+  { id: "complete", label: "editor.completion" as const, html: partial, hits: hitsFor(typing), status: "Ln 9, Col 35" },
+  { id: "error", label: "editor.errors" as const, html: plain, hits: hitsFor(code), status: "Ln 10, Col 28" },
 ];
 const lineCount = code.split("\n").length;
 const at = (p: { line: number; col: number }) => `--line:${p.line};--col:${p.col}`;
 ---
 
 <div class="lsp" data-lsp>
-  <div class="compare-bar" role="group" aria-label="Show in the editor">
-    <span>Show</span>
+  <div class="compare-bar" role="group" aria-label={t("editor.showInTheEditor")}>
+    <span><T id="editor.show" /></span>
     <div class="picks">
       {views.map((v, i) => (
-        <button type="button" data-lsp-choice={v.id} aria-pressed={i === 0 ? "true" : "false"}>{v.label}</button>
+        <button type="button" data-lsp-choice={v.id} aria-pressed={i === 0 ? "true" : "false"}>{t(v.label)}</button>
       ))}
     </div>
   </div>
@@ -186,7 +190,7 @@ const at = (p: { line: number; col: number }) => `--line:${p.line};--col:${p.col
       </div>
     </figure>
   ))}
-  <p class="hint">Point at a name to see its type, as in the editor.</p>
+  <p class="hint"><T id="editor.pointAtAName" /></p>
 </div>
 
 <script>

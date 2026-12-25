@@ -189,3 +189,38 @@ export const SHIPPED: Shipped[] = [
   { title: "Testing", body: "describe/it specs, and mocks for the filesystem, environment, clock and network." },
   { title: "Erlang & Elixir interop", body: "Call any BEAM module as BEAM.lists or BEAM.Elixir.Enum. Kex servers answer gen_server calls." },
 ];
+
+/**
+ * A boot program in kv86's assembler (packages/assembler). It assembles to 32
+ * bytes; as the boot sector of a floppy, kv86 shows BOOT_SCREEN.
+ */
+export const BOOT_PROGRAM = `using Assembler
+
+compiled do
+  let HELLO = assemble(0x7C00) do
+    lea(SI, at("text"))
+    mov(AH, 0x0E)
+  label("next")
+    lodsb
+    test(AL, AL)
+    jz("done")
+    int(0x10)
+    jmp("next")
+  label("done")
+    hlt
+  label("text")
+    db("Hello from Kex!\\0".bytes)
+  end.try
+end`;
+
+export const BOOT_SCREEN = `kv86: 2 MB, 1 floppy, 0 hard disk
+
+Hello from Kex!`;
+
+/** Copied from packages/assembler/src/assembler.kex in kexhq/kv86. */
+export const ASSEMBLER_DEFINITIONS = `let label(name: String) -> Entry = Label(name)
+let int(vector: Integer) -> Entry = code(Int, [Value(vector)])
+let hlt -> Entry = code(Hlt, [])
+
+let assemble(origin: Integer, program: Block<[Entry]>) -> [Byte] or! AssemblyError
+  = assembleEntries(origin, program())`;

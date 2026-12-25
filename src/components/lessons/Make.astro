@@ -1,14 +1,11 @@
 ---
 import Code from "~/components/Code.astro";
+import T from "~/components/T.astro";
 ---
 
-<h1>Attaching behavior with <code>make</code></h1>
+<h1><T id="tutorial.make.attachingBehaviorWithMake" /></h1>
 
-<p>
-  There's no class keyword in Kex. Behavior attaches to an existing type through <code
-    >make</code
-  > (including built-in types like <code>Integer</code>, <code>[X]</code>).
-</p>
+<p><T id="tutorial.make.theresNoClassKeyword" /></p>
 
 <Code
   code={`make Integer do
@@ -21,10 +18,7 @@ end`}
 
 <Code code={`42.multipleOf?(7)`} repl />
 
-<p>
-  Operators like <code>+</code>, can also be defined, so <code>+</code> resolves per
-  receiver type just like any other function:
-</p>
+<p><T id="tutorial.make.operatorsLikeCanAlso" /></p>
 
 <Code
   code={`record Vector2D do
@@ -44,17 +38,9 @@ let v = v1 + v2`}
   repl
 />
 
-<p>
-  Inside <code>make</code>, <code>this</code> is the receiver, and <code
-    >@field</code
-  > is shorthand for <code>this.field</code>. You can add as many
-  functions and operators as you like. There's no inheritance.
-</p>
+<p><T id="tutorial.make.insideMakeThisIs" /></p>
 
-<p>
-  You can also do pattern matching on the receiver in <code>make</code> clauses, using
-  the <code>@</code> character for the match specifier:
-</p>
+<p><T id="tutorial.make.youCanAlsoDo" /></p>
 
 <Code
   code={`make [X] do

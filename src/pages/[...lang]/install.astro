@@ -7,6 +7,14 @@ import InstallCard from "~/components/InstallCard.astro";
 import OsTabs from "~/components/OsTabs.astro";
 import LatestRelease from "~/components/LatestRelease.astro";
 import { REPO, latestRelease } from "~/data/site";
+import T from "~/components/T.astro";
+import { i18n, localePaths } from "~/i18n";
+
+export function getStaticPaths() {
+  return localePaths();
+}
+
+const { t } = i18n(Astro.url);
 
 const release = await latestRelease();
 
@@ -41,20 +49,15 @@ const CODE =
 ---
 
 <BaseLayout
-  title="Installation | Kex"
-  description="Install Kex and Tey with the install script or Homebrew, run Kex in Docker, or build from source."
+  title={t("install.installationKex")}
+  description={t("install.installKexAndTey")}
 >
-  <PageHead title="Install Kex">
-    <p>
-      On macOS or Linux, run this command to install Tey and the latest stable version of Kex.
-      You’ll need Erlang/OTP 27 or later. Linux also requires glibc 2.38 or later.
-    </p>
+  <PageHead title={t("install.installKex")}>
+    <p><T id="install.onMacosOrLinux" /></p>
     <InstallCommand otherWays={false} />
-    <p class="mt-4">
-      Follow the installer’s instructions to add Tey to your <code class={CODE}>PATH</code>, then run <code class={CODE}>kex --version</code>.
-    </p>
+    <p class="mt-4"><T id="install.followTheInstallersInstructions" code={{ class: CODE }} /></p>
     <p class="mt-3 text-[15px] text-[var(--color-muted)]">
-      Latest stable release:
+      {t("install.latestStableRelease")}
       <a
         href={release.url}
         data-release-tag
@@ -70,14 +73,14 @@ const CODE =
     <div>
       <div class="grid gap-x-10 gap-y-12 lg:grid-cols-2">
         <InstallCard
-          title="Homebrew"
-          description="Sets up Tey, which installs and manages Kex versions. macOS and Linux."
+          title={"Homebrew"}
+          description={t("install.setsUpTeyWhich")}
           code={brewInstall}
         />
 
         <InstallCard
-          title="Docker"
-          description="No install. Runs Kex in a container you throw away after."
+          title={"Docker"}
+          description={t("install.noInstallRunsKex")}
           code={docker}
           codeLabel="docker"
         />
@@ -88,22 +91,12 @@ const CODE =
       >
         <h2
           class="text-[26px] font-semibold tracking-[-0.02em] text-[var(--color-ink)]"
-        >
-          Need a different version?
-        </h2>
-        <p class="mt-2 text-[16px] text-[var(--color-ink-soft)]">
-          The brew install above includes <strong>Tey</strong>, which swaps Kex
-          versions for you:
-        </p>
+        ><T id="install.needADifferentVersion" /></h2>
+        <p class="mt-2 text-[16px] text-[var(--color-ink-soft)]"><T id="install.theBrewInstallAbove" /></p>
         <div class="mt-5">
           <ShellBlock code={teyCommands} />
         </div>
-        <p class="mt-4 text-[16px] text-[var(--color-ink-soft)]">
-          <code class={CODE}>tey kex install</code> alone gets
-          you the newest stable release;
-          <code class={CODE}>tey kex install --pre</code> gets
-          pre-releases.
-        </p>
+        <p class="mt-4 text-[16px] text-[var(--color-ink-soft)]"><T id="install.teyKexInstallAlone" code={{ class: CODE }} /></p>
       </div>
     </div>
   </section>
@@ -118,15 +111,10 @@ const CODE =
             <div>
               <h2
                 class="text-[26px] font-semibold tracking-[-0.02em] text-[var(--color-ink)]"
-              >
-                Build from source
-              </h2>
+              ><T id="install.buildFromSource" /></h2>
               <p
                 class="mt-2 max-w-2xl text-[15px] leading-relaxed text-[var(--color-muted)]"
-              >
-                For contributors, packagers, or anyone who prefers a self-built
-                binary. For a prebuilt release, use the install script above.
-              </p>
+              ><T id="install.forContributorsPackagersOr" /></p>
             </div>
             <span
               class="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--color-line)] bg-[var(--color-bg)] text-[var(--color-muted)] transition-transform duration-200 group-open:rotate-180"
@@ -162,9 +150,7 @@ const CODE =
                 <div class="flex-1 space-y-2">
                   <h3
                     class="text-[16px] font-semibold tracking-[-0.01em] text-[var(--color-ink)]"
-                  >
-                    Clone the repo
-                  </h3>
+                  ><T id="install.cloneTheRepo" /></h3>
                   <ShellBlock code={clone} />
                 </div>
               </div>
@@ -177,9 +163,7 @@ const CODE =
                 <div class="flex-1 space-y-2">
                   <h3
                     class="text-[16px] font-semibold tracking-[-0.01em] text-[var(--color-ink)]"
-                  >
-                    Install dependencies
-                  </h3>
+                  ><T id="install.installDependencies" /></h3>
                   <OsTabs
                     tabs={[
                       { id: "mac", label: "macOS", code: macDeps },
@@ -197,9 +181,7 @@ const CODE =
                 <div class="flex-1 space-y-2">
                   <h3
                     class="text-[16px] font-semibold tracking-[-0.01em] text-[var(--color-ink)]"
-                  >
-                    Build
-                  </h3>
+                  ><T id="install.build" /></h3>
                   <ShellBlock code={build} />
                 </div>
               </div>
@@ -212,9 +194,7 @@ const CODE =
                 <div class="flex-1 space-y-2">
                   <h3
                     class="text-[16px] font-semibold tracking-[-0.01em] text-[var(--color-ink)]"
-                  >
-                    Run it
-                  </h3>
+                  ><T id="install.runIt" /></h3>
                   <ShellBlock code={run} />
                 </div>
               </div>
@@ -227,14 +207,8 @@ const CODE =
                 <div class="flex-1 space-y-2">
                   <h3
                     class="text-[16px] font-semibold tracking-[-0.01em] text-[var(--color-ink)]"
-                  >
-                    Install the binary (optional)
-                  </h3>
-                  <p class="text-[14px] text-[var(--color-muted)]">
-                    Copies the built binary and standard library to a path on
-                    your <code class={CODE}>PATH</code>. It intentionally does
-                    not build as root.
-                  </p>
+                  ><T id="install.installTheBinaryOptional" /></h3>
+                  <p class="text-[14px] text-[var(--color-muted)]"><T id="install.copiesTheBuiltBinary" code={{ class: CODE }} /></p>
                   <ShellBlock code={installBin} />
                 </div>
               </div>
@@ -247,29 +221,27 @@ const CODE =
             >
               <h3
                 class="text-[18px] font-semibold text-[var(--color-ink)]"
-              >
-                Make targets
-              </h3>
+              ><T id="install.makeTargets" /></h3>
               <ul
                 class="mt-4 grid gap-x-8 gap-y-2 font-mono text-[13px] sm:grid-cols-2"
               >
                 {
-                  [
-                    ["make build", "build the compiler"],
-                    ["make run F=", "run a .kex file"],
-                    ["make repl", "start the REPL"],
-                    ["make test", "C++ unit tests"],
-                    ["make spec", "language specs"],
-                    ["make check F=", "semantic analysis only"],
-                    ["make parse", "parse all examples"],
-                    ["make clean", "remove build artifacts"],
-                  ].map(([cmd, desc]) => (
+                  ([
+                    ["make build", "install.buildTheCompiler"],
+                    ["make run F=", "install.runAKexFile"],
+                    ["make repl", "install.startTheRepl"],
+                    ["make test", "install.cUnitTests"],
+                    ["make spec", "install.languageSpecs"],
+                    ["make check F=", "install.semanticAnalysisOnly"],
+                    ["make parse", "install.parseAllExamples"],
+                    ["make clean", "install.removeBuildArtifacts"],
+                  ] as const).map(([cmd, desc]) => (
                     <li class="flex flex-col gap-0.5 border-b border-[var(--color-line)] py-2">
                       <span class="text-[var(--color-accent-strong)]">
                         {cmd}
                       </span>
                       <span class="font-sans text-[12.5px] text-[var(--color-muted)]">
-                        {desc}
+                        {t(desc)}
                       </span>
                     </li>
                   ))

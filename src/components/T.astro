@@ -1,0 +1,24 @@
+---
+/**
+ * A text with markup in it. The words are in src/i18n/, the links here:
+ *
+ *   <T id="docs.overview.lookingForInstallSteps" a={{ href: l("/install") }} a2={{ … }} />
+ */
+import { i18n, lookup, type Key } from "~/i18n";
+import { dress, type Attributes } from "~/i18n/markup";
+
+interface Props {
+  id: Key;
+  a?: Attributes;
+  a2?: Attributes;
+  code?: Attributes;
+}
+
+const { id, ...rest } = Astro.props;
+// Astro passes the scope of the page's styles along with the props.
+const scoped = ([name]: [string, unknown]) => name.startsWith("data-astro-");
+const scope = Object.fromEntries(Object.entries(rest).filter(scoped)) as unknown as Attributes;
+const tags = Object.fromEntries(Object.entries(rest).filter((p) => !scoped(p))) as Record<string, Attributes>;
+---
+
+<Fragment set:html={dress(lookup(i18n(Astro.url).lang, id), tags, scope)} />

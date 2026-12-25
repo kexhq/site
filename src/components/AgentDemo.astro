@@ -5,8 +5,10 @@
 // Claude wrote the same file with its Write tool instead. The reply's last
 // two sentences, about the drinks left out, are cut.
 import { highlight } from "~/lib/shiki";
+import { i18n } from "~/i18n";
 import cafe from "~/examples/agent/cafe.kex?raw";
 
+const { t } = i18n(Astro.url);
 const prompt =
   "Write cafe.kex: a menu of drinks with their prices in cents. Print the drinks under 4 euros, and the name of the cheapest one. Check it with kex and run it.";
 const code = cafe.replace(/\n$/, "");
@@ -24,9 +26,9 @@ const lines = code.split("\n").length;
   <div class="titlebar">
     <span class="dots" aria-hidden="true"><span></span><span></span><span></span></span>
     <span class="title">claude — cafe</span>
-    <button type="button" class="replay" data-replay hidden>↻ Replay</button>
+    <button type="button" class="replay" data-replay hidden>↻ {t("agent.replay")}</button>
   </div>
-  <div class="session scroll-slim" tabindex="0" role="region" aria-label="Claude Code session">
+  <div class="session scroll-slim" tabindex="0" role="region" aria-label={t("agent.claudeCodeSession")}>
     <div class="install">
       <p><span class="you">&gt;</span> /plugin marketplace add kexhq/kex</p>
       <p><span class="you">&gt;</span> /plugin install kex@kexhq</p>

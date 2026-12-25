@@ -1,27 +1,16 @@
 ---
 import Code from "~/components/Code.astro";
+import T from "~/components/T.astro";
 ---
 
-<h1>Function chaining</h1>
+<h1><T id="tutorial.chaining.functionChaining" /></h1>
 
-<p>
-  Because <code>x.f()</code> is just <code>f(x)</code>, you can chain calls left
-  to right. Each function takes the previous result as its first argument. This
-  one filters a list, then maps it, then adds it up:
-</p>
+<p><T id="tutorial.chaining.becauseXFIs" /></p>
 
 <Code code={`[1, 2, 3, 4].filter(&.even?).map { |n| n * n }.sum`} repl />
 
-<p>
-  <code>filter</code> keeps the even numbers (<code
-    >[2, 4]</code
-  >), <code>map</code> squares each (<code>[4, 16]</code>), and <code>sum</code> adds
-  them (<code>20</code>). The original list stays the same.
-</p>
+<p><T id="tutorial.chaining.filterKeepsTheEven" /></p>
 
-<p>
-  The same dot works on strings and ranges too. A sentence becomes a word count
-  in one line:
-</p>
+<p><T id="tutorial.chaining.theSameDotWorks" /></p>
 
 <Code code={`"hello world".split(" ").count`} repl />

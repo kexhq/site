@@ -7,6 +7,10 @@
  * table view; hover or focus adds the other runtime's figure.
  */
 import { benchData, BENCH_SITE, RIVALS, speedPhrase, type Rival } from "~/data/bench";
+import T from "~/components/T.astro";
+import { i18n } from "~/i18n";
+
+const { t, locale } = i18n(Astro.url);
 
 interface Props {
   /** Show the two headline tiles with their trend lines. */
@@ -21,9 +25,10 @@ const speedup = (ratio: number) => 1 / ratio;
 const times = (ratio: number) => {
   const s = speedup(ratio);
   const x = s >= 1 ? s : 1 / s;
-  const shown = x >= 10 ? x.toFixed(0) : x.toFixed(2);
-  if (shown === "1.00") return "same speed";
-  return `${shown}× ${s >= 1 ? "faster" : "slower"}`;
+  if (x.toFixed(2) === "1.00") return t("bench.sameSpeed");
+  const digits = x >= 10 ? 0 : 2;
+  const shown = x.toLocaleString(locale.tag, { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false });
+  return `${shown}× ${s >= 1 ? t("bench.faster") : t("bench.slower")}`;
 };
 
 // One scale for both rivals, so switching does not rescale the bars.
@@ -46,11 +51,11 @@ const sy = (v: number) => H - PAD - ((v - lo) / (hi - lo)) * (H - 2 * PAD);
 const line = (rival: Rival) =>
   trend.map((t, i) => `${i ? "L" : "M"}${sx(i).toFixed(1)} ${sy(speedup(t[rival])).toFixed(1)}`).join(" ");
 const shortDate = (d: string) =>
-  new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  new Date(`${d}T00:00:00Z`).toLocaleDateString(locale.tag, { month: "short", day: "numeric", timeZone: "UTC" });
 ---
 <div class="bench" data-bench>
-  <div class="bench-filter" role="group" aria-label="Compare Kex with">
-    <span>Compared with</span>
+  <div class="bench-filter" role="group" aria-label={t("bench.compareKexWith")}>
+    <span><T id="bench.comparedWith" /></span>
     {RIVALS.map((rival, i) => (
       <button type="button" data-rival-choice={rival} aria-pressed={i === 0 ? "true" : "false"}>{NAMES[rival]}</button>
     ))}
@@ -62,14 +67,18 @@ const shortDate = (d: string) =>
       const last = trend.length - 1;
       return (
         <div class="bench-tile" data-rival-tile={rival} data-active={i === 0 ? "true" : "false"}>
-          <p class="bench-tile-label">Kex vs {NAMES[rival]}</p>
-          <p class="bench-tile-value">{phrase.word === "with" ? `Level with ${NAMES[rival]}` : <>{phrase.amount}{" "}<span>{phrase.word}</span></>}</p>
-          <p class="bench-tile-note">Geomean of {latest.benchmarks.length} benchmarks, {shortDate(latest.date)}</p>
+          <p class="bench-tile-label">{t("bench.versus", { rival: NAMES[rival] })}</p>
+          <p class="bench-tile-value">{phrase.word === "with" ? t("bench.level", { rival: NAMES[rival] }) : <>{phrase.amount}{" "}<span>{t(phrase.word === "faster" ? "bench.faster" : "bench.slower")}</span></>}</p>
+          <p class="bench-tile-note">{t("bench.geomean", { n: latest.benchmarks.length, date: shortDate(latest.date) })}</p>
           {trend.length > 1 && (
             <svg class="bench-spark" viewBox={`0 0 ${W} ${H}`} role="img"
-              aria-label={`Speed relative to ${NAMES[rival]} over ${trend.length} daily sessions: from ${times(trend[0][rival])} on ${shortDate(trend[0].date)} to ${times(trend[last][rival])} on ${shortDate(trend[last].date)}.`}>
+              aria-label={t("bench.trend", {
+                rival: NAMES[rival], n: trend.length,
+                first: times(trend[0][rival]), firstDate: shortDate(trend[0].date),
+                last: times(trend[last][rival]), lastDate: shortDate(trend[last].date),
+              })}>
               <line class="spark-par" x1={PAD} x2={W - PAD} y1={sy(1)} y2={sy(1)} />
-              <text class="spark-par-label" x={W - PAD} y={sy(1) + (speedup(trend[last][rival]) >= 1 ? 12 : -5)} text-anchor="end">same speed</text>
+              <text class="spark-par-label" x={W - PAD} y={sy(1) + (speedup(trend[last][rival]) >= 1 ? 12 : -5)} text-anchor="end">{t("bench.sameSpeed")}</text>
               <path class="spark-line" d={line(rival)} />
               <circle class="spark-now" cx={sx(last)} cy={sy(speedup(trend[last][rival]))} r="4" />
               {trend.map((t, j) => (
@@ -87,15 +96,17 @@ const shortDate = (d: string) =>
 
   {RIVALS.map((rival, i) => (
     <div class="bench-rows" data-rival-rows={rival} hidden={i !== 0}>
-      <div class="bench-axis" aria-hidden="true"><span>slower</span><span>same speed</span><span>faster</span></div>
-      <ul aria-label={`Kex against ${NAMES[rival]}, per benchmark`}>
-        {[{ ...latest, benchmark: "average" }, ...rows(rival)].map((b, n) => {
+      <div class="bench-axis" aria-hidden="true"><span><T id="bench.slower" /></span><span><T id="bench.sameSpeed" /></span><span><T id="bench.faster" /></span></div>
+      <ul aria-label={t("bench.kexAgainstRivalPer", { rival: NAMES[rival] })}>
+        {[{ ...latest, benchmark: t("bench.average") }, ...rows(rival)].map((b, n) => {
           const r = b[rival];
           const other: Rival = rival === "erlang" ? "elixir" : "erlang";
           const faster = r < 1;
           const w = barWidth(r);
           return (
-            <li class:list={{ "bench-mean": n === 0 }} tabindex="0" data-tip={`${b.benchmark}: ${times(r)} than ${NAMES[rival]}, ${times(b[other])} than ${NAMES[other]}`.replace("same speed than", "same speed as")}>
+            <li class:list={{ "bench-mean": n === 0 }} tabindex="0" data-tip={t("bench.nameSpeedThanRival", {
+              name: b.benchmark, speed: times(r), rival: NAMES[rival], otherSpeed: times(b[other]), other: NAMES[other],
+            }).replace("same speed than", "same speed as")}>
               <span class="bench-name">{b.benchmark}</span>
               <span class="bench-track">
                 <span class={`bench-bar ${faster ? "is-faster" : "is-slower"}`}
@@ -110,10 +121,9 @@ const shortDate = (d: string) =>
   ))}
 
   <p class="bench-source">
-    Kex {latest.kexVersion} · <time datetime={latest.date}>{latest.date}</time> · {latest.benchmarks.length} programs.
-    Each round runs in shuffled order on the same GitHub Actions Ubuntu runner.
-    The overall comparison uses the geometric mean of the median time ratios for each program.
-    <a href={BENCH_SITE}>Full results on bench.kex.run ↗</a>
+    Kex {latest.kexVersion} · <time datetime={latest.date}>{latest.date}</time> · {t("bench.nPrograms", { n: latest.benchmarks.length })}
+    <T id="bench.eachRoundRunsIn" />
+    <a href={BENCH_SITE}>{t("bench.fullResultsOnBench")} ↗</a>
   </p>
   <div class="bench-tooltip" role="tooltip" hidden></div>
 </div>

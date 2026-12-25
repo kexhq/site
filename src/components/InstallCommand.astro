@@ -1,4 +1,8 @@
 ---
+import T from "~/components/T.astro";
+import { i18n } from "~/i18n";
+
+const { t, l } = i18n(Astro.url);
 interface Props {
   command?: string;
   note?: string;
@@ -12,7 +16,7 @@ const { command = `curl -fsSL ${script} | sh`, note, otherWays = true } = Astro.
 <div class="quick-install">
   <div class="command">
     <code>{command}</code>
-    <button type="button" aria-label="Copy install command" aria-live="polite">
+    <button type="button" aria-label={t("installCommand.copyInstallCommand")} aria-live="polite">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
         <rect x="8" y="8" width="13" height="13" rx="2" />
         <path d="M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2" />
@@ -23,14 +27,15 @@ const { command = `curl -fsSL ${script} | sh`, note, otherWays = true } = Astro.
     {note
       ? <span>{note}</span>
       : <>
-          {otherWays && <span>macOS and Linux, needs Erlang/OTP 27 or later</span>}
-          <span class="links"><a href={script}>view the script</a>{otherWays && <> · <a href="/install">other ways to install</a></>}</span>
+          {otherWays && <span><T id="installCommand.macosAndLinuxNeeds" /></span>}
+          <span class="links"><a href={script}>{t("installCommand.viewTheScript")}</a>{otherWays && <> · <a href={l("/install")}>{t("installCommand.otherWaysToInstall")}</a></>}</span>
         </>}
     <span role="status"></span>
   </div>
 </div>
 
 <script>
+  import { tc } from "~/i18n/client";
   document.querySelectorAll<HTMLElement>(".quick-install").forEach(root => {
     const code = root.querySelector("code")!;
     const status = root.querySelector<HTMLElement>('[role="status"]')!;
@@ -39,14 +44,14 @@ const { command = `curl -fsSL ${script} | sh`, note, otherWays = true } = Astro.
       clearTimeout(timer);
       try {
         await navigator.clipboard.writeText(code.textContent!);
-        status.textContent = "Copied!";
+        status.textContent = tc("client.copied");
       } catch {
         const range = document.createRange();
         range.selectNodeContents(code);
         const selection = window.getSelection();
         selection?.removeAllRanges();
         selection?.addRange(range);
-        status.textContent = "Copy the selected command";
+        status.textContent = tc("client.copyTheSelectedCommand");
       }
       timer = window.setTimeout(() => { status.textContent = ""; }, 3000);
     });

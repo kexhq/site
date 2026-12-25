@@ -1,17 +1,20 @@
 ---
 import DocsLayout from "~/layouts/DocsLayout.astro";
 import Code from "~/components/Code.astro";
+import T from "~/components/T.astro";
+import { localePaths } from "~/i18n";
+
+export function getStaticPaths() {
+  return localePaths();
+}
 ---
 
-<DocsLayout title="Traits" current="traits" description="Type contracts with required methods and default implementations.">
-  <h1>Traits</h1>
+<DocsLayout title="docs.traits.traits" current="traits" description="docs.traits.description">
+  <h1><T id="docs.traits.traits" /></h1>
 
-  <p>
-    Traits declare required methods and may provide default implementations.
-    A type that implements the trait gets the defaults and can override any of them.
-  </p>
+  <p><T id="docs.traits.traitsDeclareRequiredMethods" /></p>
 
-  <h2>Declaring a trait</h2>
+  <h2><T id="docs.traits.declaringATrait" /></h2>
   <Code code={`trait Shape do
   area      :> Float
   perimeter :> Float
@@ -20,7 +23,7 @@ import Code from "~/components/Code.astro";
   let describe = "area=\${this.area}, perimeter=\${this.perimeter}"
 end`} file="shape-trait.kex" source="examples/shape-trait.kex" />
 
-  <h2>Implementing with <code>make</code></h2>
+  <h2><T id="docs.traits.implementingWithMake" /></h2>
   <Code code={`record Circle do
   radius : Float
 end
@@ -41,21 +44,14 @@ make Rectangle, implement: Shape do
   let describe  = "Rectangle \${@width}x\${@height} (area=\${this.area})"  # override
 end`} file="shape-impl.kex" source="examples/shape-impl.kex" />
 
-  <h2>Trait-constrained functions</h2>
-  <p>
-    Function parameters can be constrained to a trait, so you can call any of
-    its methods on the value.
-  </p>
+  <h2><T id="docs.traits.traitConstrainedFunctions" /></h2>
+  <p><T id="docs.traits.functionParametersCanBe" /></p>
   <Code code={`foul printShape(s: Shape) do
   IO.printLine(s.describe)
 end
 
 shapes.each(~printShape)`} file="trait-constraint.kex" source="examples/trait-constraint.kex" />
 
-  <h2>Built-in traits</h2>
-  <p>
-    <code>Comparable</code> and <code>Equatable</code> ship with the standard
-    library and provide derived methods like <code>lessThan?</code> /
-    <code>equalTo?</code> from a single <code>compare</code>.
-  </p>
+  <h2><T id="docs.traits.builtInTraits" /></h2>
+  <p><T id="docs.traits.comparableAndEquatableShip" /></p>
 </DocsLayout>

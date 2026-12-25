@@ -4,6 +4,10 @@ import { ansiToHtml } from "~/lib/ansi";
 import { repoBlob } from "~/data/site";
 import { playgroundHref } from "~/lib/share";
 import PlaygroundButton from "~/components/PlaygroundButton.astro";
+import T from "~/components/T.astro";
+import { i18n } from "~/i18n";
+
+const { t, l, path } = i18n(Astro.url);
 
 interface Props {
   code: string;
@@ -66,7 +70,7 @@ const label = file ?? title;
 // for the root page or unusual paths. Used only when the caller didn't
 // explicitly pass `openInPlayground` with its own name.
 const pageSlug =
-  Astro.url.pathname.split("/").filter(Boolean).pop() ?? "snippet";
+  path.split("/").filter(Boolean).pop() ?? "snippet";
 const defaultPlaygroundName = `${pageSlug}.kex`;
 
 // Normalize the openInPlayground prop into { code, name? } so the link builder
@@ -87,7 +91,7 @@ if (openInPlayground === null) {
 }
 const playgroundLink =
   playgroundTarget && playgroundTarget.code.length > 0
-    ? playgroundHref(playgroundTarget.code, playgroundTarget.name)
+    ? l(playgroundHref(playgroundTarget.code, playgroundTarget.name))
     : null;
 ---
 
@@ -110,7 +114,7 @@ const playgroundLink =
             data-copy
             data-copy-target="next-code-block"
             class="hidden items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[11px] text-[#9a9ab0] transition hover:bg-white/5 hover:text-[#e6e6f0] sm:inline-flex"
-            aria-label="Copy code"
+            aria-label={t("code.copyCode")}
           >
             <svg
               width="13"
@@ -128,7 +132,7 @@ const playgroundLink =
                 <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
               </>
             </svg>
-            <span data-copy-label>Copy</span>
+            <span data-copy-label data-copied={t("code.copied")}><T id="code.copy" /></span>
           </button>
         </div>
       </div>
@@ -196,7 +200,7 @@ const playgroundLink =
         type="button"
         data-paste-to-repl
         class="inline-flex items-center gap-1 rounded-md bg-[var(--color-accent-soft)] px-2 py-0.5 font-mono text-[10px] font-medium text-[var(--color-accent-ink)] transition hover:bg-[var(--color-line-strong)]"
-        aria-label="Paste to REPL"
+        aria-label={t("code.pasteToRepl")}
       >
         <svg
           width="11"
@@ -211,14 +215,14 @@ const playgroundLink =
         >
           <path d="M5 12h14M13 6l6 6-6 6" />
         </svg>
-        Paste to REPL
+        {t("code.pasteToRepl")}
       </button>
 
       <button
         type="button"
         data-copy
         class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono text-[10px] text-[var(--color-faint)] transition hover:bg-[var(--color-bg-muted)] hover:text-[var(--color-ink-soft)]"
-        aria-label="Copy code"
+        aria-label={t("code.copyCode")}
       >
         <svg
           width="11"
@@ -234,7 +238,7 @@ const playgroundLink =
           <rect x="9" y="9" width="13" height="13" rx="2" />
           <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
         </svg>
-        <span data-copy-label>Copy</span>
+        <span data-copy-label data-copied={t("code.copied")}><T id="code.copy" /></span>
       </button>
     </p>
   )
@@ -259,7 +263,7 @@ const playgroundLink =
       navigator.clipboard?.writeText(text).then(() => {
         const label = btn.querySelector("[data-copy-label]");
         const prev = label?.textContent;
-        if (label) label.textContent = "Copied";
+        if (label) label.textContent = label.dataset.copied;
         setTimeout(() => {
           if (label && prev) label.textContent = prev;
         }, 1400);

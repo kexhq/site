@@ -3,6 +3,7 @@ import "~/styles/global.css";
 import Nav from "~/components/Nav.astro";
 import Footer from "~/components/Footer.astro";
 import { REPO } from "~/data/site";
+import { clientTexts, i18n, LANGS, LOCALES, localize } from "~/i18n";
 
 interface Props {
   title?: string;
@@ -19,9 +20,15 @@ const {
   ogImage = "/og.png",
 } = Astro.props;
 
+const { t, l, lang, locale, path } = i18n(Astro.url);
+// The same page in every language, for search engines.
+const alternates = LANGS.map((code) => ({
+  lang: code as string,
+  href: new URL(localize(code, path), Astro.site).toString(),
+}));
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
 const ogImageUrl = new URL(ogImage, Astro.site).toString();
-const home = new URL("/", Astro.site).toString();
+const home = new URL(l("/"), Astro.site).toString();
 
 // Schema.org for search engines: the site itself on every page, and on the
 // home page the language it is about.
@@ -33,9 +40,9 @@ const structured = {
       "@id": `${home}#website`,
       name: "Kex",
       url: home,
-      inLanguage: "en",
+      inLanguage: lang,
     },
-    ...(Astro.url.pathname === "/"
+    ...(path === "/"
       ? [
           {
             "@type": "ComputerLanguage",
@@ -51,7 +58,7 @@ const structured = {
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -95,6 +102,8 @@ const structured = {
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
+    <link rel="alternate" hreflang="x-default" href={alternates[0].href} />
 
     <!-- social -->
     <meta property="og:type" content="website" />
@@ -102,13 +111,13 @@ const structured = {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale" content={locale.og} />
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="A biscuit with a K bitten out of its corner, beside the words Kex programming language."
+      content={t("site.aBiscuitWithA")}
     />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
@@ -129,7 +138,7 @@ const structured = {
     <meta name="generator" content={Astro.generator} />
   </head>
   <body class="min-h-screen bg-[var(--color-bg)]">
-    {!bare && <a class="skip-link" href="#main">Skip to content</a>}
+    {!bare && <a class="skip-link" href="#main">{t("site.skipToContent")}</a>}
     {!bare && <Nav />}
 
     <main id="main" tabindex="-1" class="outline-none">
@@ -137,5 +146,6 @@ const structured = {
     </main>
 
     {!bare && <Footer />}
+    <script is:inline type="application/json" id="i18n" set:html={JSON.stringify(clientTexts(lang)).replace(/</g, "\\u003c")} />
   </body>
 </html>

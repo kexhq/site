@@ -11,7 +11,9 @@ import sitemap from "@astrojs/sitemap";
 export default defineConfig({
   site: "https://www.kex.run",
   trailingSlash: "ignore",
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({ i18n: { defaultLocale: "en", locales: { en: "en", hu: "hu" } } }),
+  ],
   vite: {
     plugins: [tailwindcss()],
     server: {

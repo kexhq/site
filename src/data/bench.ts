@@ -24,7 +24,8 @@ const MAX_CONTROL_SPREAD = 0.03;
 const PROCESS_TIMED = new Set(["startup"]);
 
 export type Rival = "erlang" | "elixir";
-export const RIVALS: Rival[] = ["erlang", "elixir"];
+/** The first is what the chart shows until the visitor picks another. */
+export const RIVALS: Rival[] = ["elixir", "erlang"];
 
 export interface BenchmarkRatio {
   benchmark: string;
