@@ -93,26 +93,26 @@ test.describe("/repl", () => {
     const prev = page.locator("[data-prev]");
     const next = page.locator("[data-next]");
 
-    // Starts on lesson 1 of 9, Prev disabled.
-    await expect(progress).toHaveText("1 / 9");
+    // Starts on lesson 1 of 13, Prev disabled.
+    await expect(progress).toHaveText("1 / 13");
     await expect(page.locator("[data-lesson-panel=hello-kex]")).toBeVisible();
     await expect(prev).toBeDisabled();
 
     // Next advances to lesson 2 (Variables & types).
     await next.click();
-    await expect(progress).toHaveText("2 / 9");
+    await expect(progress).toHaveText("2 / 13");
     await expect(page.locator("[data-lesson-panel=variables]")).toBeVisible();
     await expect(page.locator("[data-lesson-panel=hello-kex]")).toBeHidden();
     await expect(prev).toBeEnabled();
 
     // Prev returns to lesson 1.
     await prev.click();
-    await expect(progress).toHaveText("1 / 9");
+    await expect(progress).toHaveText("1 / 13");
     await expect(page.locator("[data-lesson-panel=hello-kex]")).toBeVisible();
 
     // Jump to the last lesson: Next should end up disabled.
-    for (let i = 0; i < 8; i++) await next.click();
-    await expect(progress).toHaveText("9 / 9");
+    for (let i = 0; i < 12; i++) await next.click();
+    await expect(progress).toHaveText("13 / 13");
     await expect(next).toBeDisabled();
   });
 
@@ -120,7 +120,7 @@ test.describe("/repl", () => {
     // Loading /repl#<slug> directly opens on that lesson, not lesson 1.
     await page.goto("/repl#records");
     await expect(page.locator("[data-lesson-panel=records]")).toBeVisible();
-    await expect(page.locator("[data-progress]")).toHaveText("5 / 9");
+    await expect(page.locator("[data-progress]")).toHaveText("7 / 13");
 
     // The Contents menu lists every lesson as a real link and jumps to it.
     await page.locator(".lesson-toc summary").click();
@@ -131,7 +131,7 @@ test.describe("/repl", () => {
     // Prev/Next keep the URL in sync too, so the current lesson stays
     // bookmarkable after navigating with the buttons.
     await page.locator("[data-next]").click();
-    await expect(page).toHaveURL(/#chaining$/);
+    await expect(page).toHaveURL(/#traits$/);
   });
 
   // Each lesson's "Paste to REPL" snippets must run in the live terminal and
@@ -154,6 +154,17 @@ test.describe("/repl", () => {
       "[2, 3]",
       '["1", "2", "3"]',
     ],
+    lists: [
+      '["latte", "tea", "mocha"] : [String]',
+      'Just("latte") : Optional<String>',
+      '["cocoa", "latte", "tea", "mocha"]',
+      '["latte", "tea", "mocha", "cocoa"]',
+      '{ "latte": 450, "tea": 280 } : Map',
+      "Just(450) : Optional<Integer>",
+      "0 : Integer",
+      '"mocha": 480',
+    ],
+    conditions: ['"adult" : String', "let grade", '"B" : String', "let ticket", "0 : Integer"],
     "pattern-matching": [
       '"two" : String',
       "7 : Int",
@@ -177,19 +188,45 @@ test.describe("/repl", () => {
       "None : Optional",
       "Just(11) : Optional<Integer>",
     ],
+    traits: [
+      "trait Shape do",
+      "make Rectangle, implement: Shape do",
+      '"area: 6.0" : String',
+      "make Disc, implement: Shape do",
+      '"a disc of 3.141592653589793" : String',
+      "let bigger?",
+      "true : Bool",
+    ],
     chaining: ["20 : Int", "2 : Int"],
-    purity: ["hello, effects", 'Ok(Just("Kex")) : Result'],
-    "small-project": ["5050 : Int", "165 : Int"],
+    purity: ["hello, effects", "foul shout", '"TEA" : String', 'Ok(Just("Kex")) : Result'],
+    processes: [
+      "serving Counter do",
+      ": Server",
+      "Ok(2) : Result<Integer",
+      "Ok(5) : Result<Integer",
+      "5 : Integer",
+    ],
+    "small-project": [
+      "type Payment",
+      "let total",
+      "let receipt",
+      ": [Item]",
+      "paid with card 1234",
+    ],
   };
   const LESSON_ORDER = [
     "hello-kex",
     "variables",
     "functions",
+    "lists",
+    "conditions",
     "pattern-matching",
     "records",
     "make",
+    "traits",
     "chaining",
     "purity",
+    "processes",
     "small-project",
   ];
 
@@ -238,6 +275,10 @@ test.describe("/repl", () => {
     make: "Attaching behavior with make",
     chaining: "Function chaining",
     purity: "Purity",
+    lists: "Lists & maps",
+    conditions: "Conditions",
+    traits: "Traits",
+    processes: "Typed processes",
     "small-project": "A small project",
   };
 

@@ -1,18 +1,42 @@
 ---
 import Code from "~/components/Code.astro";
 import T from "~/components/T.astro";
+import { i18n } from "~/i18n";
+
+const { l } = i18n(Astro.url);
 ---
 
-<h1><T id="tutorial.smallProject.aSmallProject" /></h1>
+<h1><T id="tutorial.smallProject.title" /></h1>
 
-<p><T id="tutorial.smallProject.letsAddUpThe" /></p>
+<p><T id="tutorial.smallProject.receipt" /></p>
 
-<Code code={`(1..100).reduce(0, ~(+))`} repl />
+<Code code={`record Item do
+  name  : String
+  cents : Integer
+end
 
-<p><T id="tutorial.smallProject.1100IsA" /></p>
+type Payment = Cash | Card(String)`} repl />
 
-<p><T id="tutorial.smallProject.andThisOneSquares" /></p>
+<p><T id="tutorial.smallProject.total" /></p>
 
-<Code code={`(1..10).filter(&.odd?).map { |n| n * n }.sum`} repl />
+<Code code={`let total(items: [Item]) -> Integer = items.map(&.cents).sum`} repl />
 
-<p><T id="tutorial.smallProject.youveNowSeenMost" /></p>
+<p><T id="tutorial.smallProject.lines" /></p>
+
+<Code code={`let receipt(items: [Item], payment: Payment) -> String do
+  let lines = items.map { |item| "\${item.name}: \${item.cents}" }
+  let paid = match payment do
+    Cash         => "paid in cash"
+    Card(number) => "paid with card \${number}"
+  end
+
+  [...lines, "total: \${total(items)}", paid].join("\\n")
+end`} repl />
+
+<p><T id="tutorial.smallProject.order" /></p>
+
+<Code code={`let order = [Item { name: "latte", cents: 450 }, Item { name: "tea", cents: 280 }]`} repl />
+
+<Code code={`IO.printLine(receipt(order, Card("1234")))`} repl />
+
+<p><T id="tutorial.smallProject.end" a={{ href: l("/examples") }} a2={{ href: l("/playground") }} /></p>

@@ -1,0 +1,32 @@
+---
+import Code from "~/components/Code.astro";
+import T from "~/components/T.astro";
+---
+
+<h1><T id="tutorial.lists.title" /></h1>
+
+<p><T id="tutorial.lists.list" /></p>
+
+<Code code={`let drinks = ["latte", "tea", "mocha"]`} repl />
+
+<p><T id="tutorial.lists.first" /></p>
+
+<Code code={`drinks.first`} repl />
+
+<p><T id="tutorial.lists.adding" /></p>
+
+<Code code={`["cocoa" | drinks]`} repl />
+
+<Code code={`[...drinks, "cocoa"]`} repl />
+
+<p><T id="tutorial.lists.map" /></p>
+
+<Code code={`let prices = { "latte": 450, "tea": 280 }`} repl />
+
+<Code code={`prices.get("latte")`} repl />
+
+<Code code={`prices.get("mocha").or(0)`} repl />
+
+<p><T id="tutorial.lists.put" /></p>
+
+<Code code={`prices.put("mocha", 480)`} repl />

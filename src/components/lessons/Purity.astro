@@ -1,6 +1,8 @@
 ---
 import Code from "~/components/Code.astro";
 import T from "~/components/T.astro";
+import shout from "~/examples/shout.kex?raw";
+import shoutOut from "~/data/terminal/shout.ansi?raw";
 ---
 
 <h1><T id="tutorial.purity.purity" /></h1>
@@ -11,8 +13,34 @@ import T from "~/components/T.astro";
 
 <Code code={`IO.printLine("hello, effects")`} repl />
 
+<p><T id="tutorial.purity.forgotten" /></p>
+
+<Code code={shout.trimEnd()} file="shout.kex" openInPlayground={null} />
+<div class="wrapped">
+  <Code code={shoutOut.trimEnd()} file="kex shout.kex" terminal openInPlayground={null} />
+</div>
+
+<p><T id="tutorial.purity.fix" /></p>
+
+<Code
+  code={`foul shout(text: String) -> String do
+  IO.printLine(text)
+  text.upperCase
+end`}
+  repl
+/>
+<Code code={`shout("tea")`} repl />
+
 <p><T id="tutorial.purity.theReplsTopLevel" /></p>
 
 <p><T id="tutorial.purity.readingInputIsA" /></p>
 
 <Code code={`IO.readLine`} repl />
+
+<style>
+  /* the message is longer than the lesson is wide */
+  .wrapped :global(pre) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+</style>

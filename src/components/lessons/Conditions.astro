@@ -1,0 +1,37 @@
+---
+import Code from "~/components/Code.astro";
+import T from "~/components/T.astro";
+---
+
+<h1><T id="tutorial.conditions.title" /></h1>
+
+<p><T id="tutorial.conditions.thenElse" /></p>
+
+<Code code={`let age = 20
+age >= 18 then "adult" else "child"`} repl />
+
+<p><T id="tutorial.conditions.ifElse" /></p>
+
+<Code code={`let grade(score: Integer) -> String do
+  if score >= 90
+    "A"
+  elif score >= 80
+    "B"
+  else
+    "C"
+  end
+end`} repl />
+
+<Code code={`grade(85)`} repl />
+
+<p><T id="tutorial.conditions.guard" /></p>
+
+<Code code={`let ticket(age: Integer) -> Integer do
+  return 0 if age < 6
+
+  1200
+end`} repl />
+
+<Code code={`ticket(4)`} repl />
+
+<p><T id="tutorial.conditions.operators" /></p>

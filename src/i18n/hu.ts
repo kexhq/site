@@ -263,32 +263,42 @@ const hu: Record<Key, string> = {
   "examples.generics": "Generikus típusok",
   "examples.genericsTagline": "A swap egyetlen megvalósítása bármilyen típuspárral működik.",
   "examples.fact": "Mintaillesztés függvényekkel",
-  "examples.factTagline": "Lehet, hogy ez az első találkozásod a funkcionális mintaillesztéssel…",
+  "examples.factTagline":
+    "Egy ág az 1-re, egy pedig minden más számra. Az első illeszkedő fut le.",
   "examples.makepat": "Mintaillesztés az első paraméterre",
-  "examples.makepatTagline": "Lehet, hogy ez az első igazi Kex-példád.",
+  "examples.makepatTagline": "A @ utáni minta a pont előtti értékre illeszkedik.",
   "examples.vectors": "Rekordok, operátorok, láncolás",
   "examples.vectorsTagline":
-    "Hozz létre egy rekordot, adj hozzá függvényeket a `make` blokkal, terheld túl a `+` és a `*` operátort, és láncold a hívásokat.",
+    "Hozz létre egy rekordot, adj hozzá függvényeket a make blokkal, terheld túl a + és a * operátort, és láncold a hívásokat.",
   "examples.fizzbuzz": "Mintaillesztés vezérlésre",
   "examples.fizzbuzzTagline": "FizzBuzz úgy, hogy egyszerre illesztünk mindkét maradékra.",
-  "examples.result": "Result, Optional és `?`",
+  "examples.result": "Result és .try",
   "examples.resultTagline":
-    "Adj vissza `Result`-ot, ha valami hibázhat, add tovább a hibát a `?` jellel, és illessz mintát arra, amit visszakapsz.",
+    "Ha egy függvény hibázhat, Result-ot ad vissza. Egy másik ilyenben a .try kiveszi az értéket, vagy azonnal visszaadja a hibát.",
   "examples.purity": "Tiszta vagy foul",
   "examples.purityTagline":
     "A compute tiszta. A report azért foul, mert meghívja az IO.printLine-t.",
   "examples.currying": "Curryzés és részleges alkalmazás",
   "examples.curryingTagline":
-    "A `~` jellel curryzhetsz egy függvényt. A `_` üresen hagy egy helyet (csak akkor kell, ha nem a soron következő az).",
+    "A ~ jellel hívás nélkül hivatkozhatsz egy függvényre. Az utána megadott argumentumok balról töltődnek be, a _ pedig üresen hagy egyet.",
   "examples.traits": "Traitek alapértelmezéssel",
   "examples.traitsTagline":
     "Trait egy alapértelmezett függvénnyel. Minden típus megvalósítja, és ha kell, felülírja.",
-  "examples.mutation": "Helyi módosítás: `var` és `!`",
+  "examples.mutation": "Helyi módosítás: var és !",
   "examples.mutationTagline":
-    "A `!` a `var` változóhoz a függvény által visszaadott új értéket köti. A `let` nevekre nem használható.",
+    "A ! a var változóhoz a függvény által visszaadott új értéket köti. A let nevekre nem használható.",
   "examples.router": "Útvonalak blokkal",
   "examples.routerTagline":
     "A get függvény átadja az útvonalat egy blokknak, és annak az eredményét adja vissza.",
+  "examples.mandelbrot": "Mandelbrot-halmaz",
+  "examples.mandelbrotTagline":
+    "Az dönti el egy pont karakterét, hány lépés alatt szökik meg. A ciklus itt egy önmagát hívó függvény.",
+  "examples.simpleMandelbrot": "Mandelbrot komplex számokkal",
+  "examples.simpleMandelbrotTagline":
+    "Ugyanaz a halmaz egy tucat sorban. A komplex számokkal is a szokásos + és * működik.",
+  "examples.menu": "Blokk listaként",
+  "examples.menuTagline":
+    "A Block<[String]> listába gyűjti a blokk sorait. Az if-es sor kimarad, ha a feltétel hamis.",
   "examples.christmas": "Dátumok és kultúrák",
   "examples.christmasTagline":
     "Dátumalgebra egyszerűen.",
@@ -387,6 +397,10 @@ const hu: Record<Key, string> = {
   "tutorial.nav.make": "Viselkedés hozzáadása: make",
   "tutorial.nav.chaining": "Függvényláncolás",
   "tutorial.nav.purity": "Tisztaság",
+  "tutorial.nav.lists": "Listák és mapek",
+  "tutorial.nav.conditions": "Feltételek",
+  "tutorial.nav.traits": "Traitek",
+  "tutorial.nav.processes": "Típusos folyamatok",
   "tutorial.nav.smallProject": "Egy kis projekt",
 
   // tutorial.chaining
@@ -413,7 +427,7 @@ const hu: Record<Key, string> = {
   "tutorial.functions.thisOneOnThe":
     "Ez viszont a <code>filter</code>-t használja, amely azokat az elemeket tartja meg, amelyekre a <em>lambda</em> igazat ad. Ciklus sehol: azt írod le, <em>mit</em> szeretnél kiszámolni, a bejárást a lista intézi.",
   "tutorial.functions.whenALambdaJust":
-    "Ha egy lambda csak egyetlen függvényt hív az argumentumán, van rá rövidítés: az <code>&amp;.method</code> ugyanaz, mint a <code>{ |x| x.method }</code>. Sokszor fogsz vele találkozni.",
+    "Ha egy lambda csak egyetlen függvényt hív az argumentumán, van rá rövidítés: az <code>&amp;.name</code> ugyanaz, mint a <code>{ |x| x.name }</code>. Sokszor fogsz vele találkozni.",
   "tutorial.functions.toStringConvertsEach":
     'A <code>.to(String)</code> minden számot szöveggé alakít. Az átalakítás nem mindig sikerül, ezért <code>Optional</code> az eredmény: <code>Just(value)</code>, ha sikerült, <code>None</code>, ha nem. Az <code>.or("")</code> kiveszi belőle az értéket, vagy <code>""</code>-t ad, ha nincs benne semmi.',
 
@@ -463,6 +477,9 @@ const hu: Record<Key, string> = {
     "A Kex függvényei alapból <strong>tiszták</strong>: ugyanarra a bemenetre mindig ugyanazt adják, és a külvilágon semmit sem változtatnak. Így egy függvényt a program többi része nélkül is megérthetsz.",
   "tutorial.purity.anythingWithASide":
     "Aminek mellékhatása van, például kiír valamit, fájlt olvas vagy a hálózatot használja, annak <code>foul</code> függvényben a helye. <em>Tiszta kód nem hívhat <code>foul</code> kódot</em>; ha megpróbálja, a típusellenőrző hibát jelez.",
+  "tutorial.purity.forgotten":
+    "Ez a függvény kiír valamit, de nincs megjelölve. Ezen az oldalon a REPL ezt nem ellenőrzi, ezért itt van, mit mond rá a fordító:",
+  "tutorial.purity.fix": "Írj <code>let</code> helyett <code>foul</code>-t, és lefordul:",
   "tutorial.purity.theReplsTopLevel":
     "A REPL legfelső szintje (és minden <code>main</code>) magától is <code>foul</code>, ezért innen kiírhatsz. Igazi programban érdemes az IO-t néhány kis <code>foul</code> függvényben tartani, a többit pedig tisztán hagyni.",
   "tutorial.purity.readingInputIsA":
@@ -479,235 +496,70 @@ const hu: Record<Key, string> = {
   "tutorial.records.theErrorIsAn":
     "A hiba közönséges érték, nem kivétel, így mindkét esetet kezelheted <code>match</code>-csel, ahogy a <code>None</code>-nál is.",
 
+  // tutorial.lists
+  "tutorial.lists.title": "Listák és mapek",
+  "tutorial.lists.list": "Egy lista akárhány értéket tárolhat, ha azok egy típusúak:",
+  "tutorial.lists.first": "A <code>first</code> Optionalt ad vissza, mert a lista üres is lehet:",
+  "tutorial.lists.adding":
+    "Ha hozzáadsz valamit egy listához, új listát kapsz. Az <code>[x | list]</code> az elejére tesz egy értéket, a <code>...</code> pedig egy egész listát másol be egy másikba:",
+  "tutorial.lists.map":
+    "A <code>drinks</code> továbbra is három elemű. A <strong>map</strong> kulcs alapján keres meg egy értéket, és az is lehet, hogy nincs ott:",
+  "tutorial.lists.put": "A <code>put</code> is új mapet ad vissza:",
+
+  // tutorial.conditions
+  "tutorial.conditions.title": "Feltételek",
+  "tutorial.conditions.thenElse":
+    "Rövid választáshoz írj a feltétel után <code>then</code>-t és <code>else</code>-t:",
+  "tutorial.conditions.ifElse":
+    "Több esethez ott az <code>if</code>, az <code>elif</code> és az <code>else</code>. Az <code>if</code>-nek is van értéke: a lefutó ág utolsó kifejezése.",
+  "tutorial.conditions.guard":
+    "Az <code>if</code> a <code>return</code> után is állhat, ha korábban ki akarsz lépni egy függvényből:",
+  "tutorial.conditions.operators":
+    "A feltétel csak <code>Bool</code> lehet, tehát egy szám vagy egy üres lista nem számít igaznak vagy hamisnak. Összekötni az <code>&amp;&amp;</code> és a <code>||</code>, tagadni a <code>!</code> jellel lehet.",
+
+  // tutorial.traits
+  "tutorial.traits.title": "Traitek",
+  "tutorial.traits.trait":
+    "A <strong>trait</strong> felsorolja, milyen függvényei legyenek egy típusnak. Sajátot is adhat hozzá, itt ilyen a <code>describe</code>:",
+  "tutorial.traits.implement":
+    "A típus egy <code>make</code> blokkban valósítja meg. A <code>Rectangle</code>-nek csak a területét kell megadnia:",
+  "tutorial.traits.override":
+    "Egy másik típus lecserélheti az alapértelmezett függvényt a sajátjára:",
+  "tutorial.traits.argument":
+    "Egy függvény típus helyett traitet is kérhet. Ez bármelyik két alakzattal működik:",
+
+  // tutorial.processes
+  "tutorial.processes.title": "Típusos folyamatok",
+  "tutorial.processes.process":
+    "A Kex programok kis folyamatokból állnak, amelyek üzeneteket küldenek egymásnak. A <code>serving</code> blokk egy rekordból csinál folyamatot. A rekord az állapota, és minden <code>slot</code> egy üzenet, amelyet elfogad:",
+  "tutorial.processes.slots":
+    "A <code>new.count</code> a folyamat következő állapotának számlálója. A <code>Process.spawn</code> elindítja, utána ugyanúgy hívhatod, mint bármi mást:",
+  "tutorial.processes.result":
+    "A válaszok Resultok, mert egy folyamat leállhat, vagy túl sokáig várathat a válasszal. Ha elég egy alapérték, használd az <code>.or</code>-t:",
+  "tutorial.processes.types":
+    'Az üzeneteknek is van típusuk. Egy programban a <code>counter.add("two")</code> nem fordul le.',
+
   // tutorial.smallProject
-  "tutorial.smallProject.aSmallProject": "Egy kis projekt",
-  "tutorial.smallProject.letsAddUpThe":
-    "Adjuk össze a számokat 1-től 100-ig. Sok nyelvben ciklust írnál, és menet közben gyűjtenéd az összeget. A Kexben erre ott a <code>reduce</code>:",
-  "tutorial.smallProject.1100IsA":
-    "Az <code>1..100</code> egy tartomány. A <code>reduce</code> végigmegy rajta, és közben egy <code>0</code>-ról induló összeget visz magával. A <code>~(+)</code> a <code>+</code> operátorra hivatkozik, vagyis minden lépés hozzáadja a következő számot. Az eredmény <code>5050</code>.",
-  "tutorial.smallProject.andThisOneSquares":
-    "Ez pedig tízig négyzetre emeli a páratlan számokat, aztán összeadja őket:",
-  "tutorial.smallProject.youveNowSeenMost":
-    "Ezzel nagyjából mindent láttál, ami az induláshoz kell.",
+  "tutorial.smallProject.title": "Egy kis projekt",
+  "tutorial.smallProject.receipt":
+    "Nyomtassunk blokkot abból, amit eddig láttál. Először az adatok: mit vettek, és hogyan fizettek.",
+  "tutorial.smallProject.total": "A végösszeg veszi minden tétel árát, és összeadja őket:",
+  "tutorial.smallProject.lines":
+    "A blokkon minden tételnek van egy sora, utána jön a végösszeg és a fizetés módja. A <code>match</code>-nek mindkét fizetési módot le kell fednie:",
+  "tutorial.smallProject.order": "Most adj fel egy rendelést, és írd ki:",
+  "tutorial.smallProject.end":
+    "Ezek a függvények mind tiszták, csak az utolsó sor ír ki valamit. Ezzel nagyjából mindent láttál, ami az induláshoz kell. További programokat a <a>példák</a> között találsz, sajátot pedig a <a2>játszótéren</a2> írhatsz.",
 
   // tutorial.variables
   "tutorial.variables.variablesTypes": "Változók és típusok",
   "tutorial.variables.valuesAreBoundVia":
-    "Az értékeknek <code>let</code>-tel adsz nevet. A Kex kitalálja a típust, a REPL pedig a kettőspont után kiírja: a <code>name</code> <code>String</code>, a <code>count</code> <code>Int</code>, és semmit sem kellett hozzá megadnod.",
+    "Az értékeknek <code>let</code>-tel adsz nevet. A Kex kitalálja a típust, a REPL pedig a kettőspont után kiírja: a <code>name</code> <code>String</code>, a <code>count</code> <code>Integer</code>, és semmit sem kellett hozzá megadnod.",
   "tutorial.variables.aLetCantBe":
     "A <code>let</code> nevének nem adhatsz új értéket. Ha változó kell, használd a <code>var</code>-t:",
   "tutorial.variables.theresNoNullIn":
     "A Kexben nincs <code>null</code>. Ha egy érték hiányozhat, az <strong>Optional&lt;T&gt;</strong>, amelyet többnyire röviden írunk: <strong><code>T?</code></strong>. Vagy <code>Just(value)</code>, vagy <code>None</code>. Az <code>.or(default)</code> függvény kicsomagolja, és ha üres, az alapértéket adja.",
   "tutorial.variables.oneMoreEverydayType":
-    "Még egy hétköznapi típus: az <code>1..10</code> <strong>tartomány</strong> (itt <strong><code>Range&lt;Int&gt;</code></strong>), vagyis az összes egész szám 1-től 10-ig, anélkül hogy előre lista készülne belőle. A <code>.to(List)</code> listává alakítja, de lustán is dolgozhatsz vele: ugyanazok a <code>map</code>, <code>filter</code> és <code>sum</code> függvények működnek rajta, amelyekkel mindjárt találkozol.",
-
-  // docs.index
-  "docs.index.learnKexFromExamples": "Tanuld meg a Kexet példákból",
-  "docs.index.documentationKex": "Dokumentáció | Kex",
-  "docs.index.theKexLanguageDocumentation":
-    "A Kex nyelv dokumentációja: szintaxis, típusok, függvények, mintaillesztés, mellékhatások, traitek és a standard könyvtár.",
-  "docs.index.documentation": "Dokumentáció",
-
-  // docs.nav
-  "docs.nav.gettingStarted": "Első lépések",
-  "docs.nav.language": "A nyelv",
-  "docs.nav.reference": "Referencia",
-  "docs.nav.overview": "Áttekintés",
-  "docs.nav.overviewBlurb": "Mi a Kex, és mi nem.",
-  "docs.nav.install": "Telepítés",
-  "docs.nav.installBlurb": "Telepítő, Homebrew, Docker, forráskód.",
-  "docs.nav.syntax": "Szintaxis",
-  "docs.nav.syntaxBlurb": "Egy Kex program felépítése.",
-  "docs.nav.types": "Típusok",
-  "docs.nav.typesBlurb": "Rekordok, összegtípusok, Optional, Result.",
-  "docs.nav.functions": "Függvények",
-  "docs.nav.functionsBlurb": "Lambdák, több ágú függvények, láncolás.",
-  "docs.nav.patternMatching": "Mintaillesztés",
-  "docs.nav.patternMatchingBlurb": "match, szétbontás, feltételek.",
-  "docs.nav.purity": "Tisztaság",
-  "docs.nav.purityBlurb": "foul, ?, és a mellékhatások határa.",
-  "docs.nav.traits": "Traitek",
-  "docs.nav.traitsBlurb": "Szerződések alapértelmezésekkel.",
-  "docs.nav.prelude": "Prelude",
-  "docs.nav.preludeBlurb": "Listák, mapek, streamek, IO, Math.",
-  "docs.nav.operators": "Operátorok",
-  "docs.nav.operatorsBlurb": "Operátortáblázat és túlterhelés.",
-  "docs.nav.documentation": "Dokumentáció",
-  "docs.nav.docs": "Dokumentáció",
-  "docs.nav.previous": "Előző",
-  "docs.nav.next": "Következő",
-
-  // docs.functions
-  "docs.functions.functions": "Függvények",
-  "docs.functions.aFunctionIsA":
-    "Egy függvény egyetlen kifejezésből vagy egy <code>do … end</code> blokkból áll. A hívásokat ponttal láncolhatod.",
-  "docs.functions.signatures": "Szignatúrák",
-  "docs.functions.functionChaining": "Függvényláncolás",
-  "docs.functions.valueFArgIs":
-    "A <code>value.f(arg)</code> ugyanaz, mint az <code>f(value, arg)</code>. Hogy melyik változat fut le, azt a fogadó típusa dönti el. Ezért láncolhatsz olyan függvényeket is, amelyeket nem az adott típushoz írtak.",
-  "docs.functions.lambdasAndBlockArguments": "Lambdák és blokk-argumentumok",
-  "docs.functions.capturingCurryingAndPartial": "Hivatkozás, curryzés és részleges alkalmazás",
-  "docs.functions.funcCapturesAFunction":
-    "A <code>~func</code> értékként adja vissza a függvényt; a <code>~f</code> önmagában ugyanaz, mint az <code>f</code>. Minden utána írt <code>(args)</code> csoport részlegesen alkalmazza: az argumentumok balról jobbra töltik ki a helyeket, a <code>_</code> pedig üresen hagy egyet. Amint minden argumentum megvan, a függvény lefut.",
-  "docs.functions.everyBinaryOperatorCan":
-    "Minden kétoperandusú operátorra hivatkozhatsz a <code>~(op)</code> alakkal, a tagadásra pedig így: <code>~(!)</code>. A <code>~(&amp;&amp;)</code> és a <code>~(||)</code> közönséges függvény, ezért mindkét argumentumát kiértékeli, nem áll meg az elsőnél. A név elé modult is írhatsz, akármilyen mélyről.",
-  "docs.functions.capturingIsAlwaysSpelled":
-    "Függvényre mindig a <code>~</code> jellel hivatkozol. Az <code>&amp;</code> csak a fogadó rövidítése, mint az <code>&amp;.method</code> alakban; az <code>&amp;func</code> és az <code>&amp;.+</code> nem érvényes szintaxis.",
-  "docs.functions.typeDirectedMake": "Típushoz kötve: <code>make</code>",
-  "docs.functions.behaviorAttachesToA":
-    "Egy típushoz a <code>make</code> ad függvényeket. A blokkon belül a <code>@field</code> a <code>this.field</code> rövidítése, az operátorok pedig a fogadó típusa szerint terhelhetők túl.",
-  "docs.functions.description": "Függvények, lambdák, láncolás és curryzés a Kexben.",
-
-  // docs.operators
-  "docs.operators.operators": "Operátorok",
-  "docs.operators.operatorsInKexAre":
-    "A Kexben az operátorok egyszerű függvények, csak jelből van a nevük, és <code>make</code> blokkban tartoznak egy típushoz. Ugyanaz a jel a fogadótól függően más-más megvalósítást jelenthet.",
-  "docs.operators.operatorTable": "Operátortáblázat",
-  "docs.operators.operator": "Operátor",
-  "docs.operators.purpose": "Mire való",
-  "docs.operators.overloading": "Túlterhelés",
-  "docs.operators.defineTheOperatorAs":
-    "Az operátort függvényként írd meg egy <code>make</code> blokkban. Hogy melyik fut le, azt a fogadó típusa dönti el, így a <code>Vector2D.+</code> és a <code>Vector3D.+</code> megfér egymás mellett.",
-  "docs.operators.conversionConvention": "Átalakítás",
-  "docs.operators.aMethodNamedTo":
-    "Átalakításra a <code>to</code> nevű függvény való, amely egy típust kap. A <code>value.to(String)</code> adja meg, hogyan jelenik meg egy érték.",
-  "docs.operators.description":
-    "Operátortáblázat, precedencia, és hogyan terhelheted túl őket típusonként.",
-  "docs.operators.additionConcatenation": "összeadás / összefűzés",
-  "docs.operators.subtraction": "kivonás",
-  "docs.operators.multiplication": "szorzás",
-  "docs.operators.division": "osztás",
-  "docs.operators.equality": "egyenlőség",
-  "docs.operators.comparison": "összehasonlítás",
-  "docs.operators.booleanLogic": "logikai műveletek",
-  "docs.operators.receiverShorthandMethod": "a fogadó rövidítése (&.method)",
-  "docs.operators.capturePartialApplicationF":
-    "hivatkozás függvényre / részleges alkalmazás (~f, ~(+))",
-  "docs.operators.spreadIntoAList": "kibontás listába vagy mapbe",
-  "docs.operators.range110": "tartomány (1..10)",
-  "docs.operators.mutatingCallOnA": "var módosítása hívással (list.push!(4))",
-  "docs.operators.fieldShorthandInMake": "a @field rövidítés make blokkban",
-
-  // docs.overview
-  "docs.overview.overview": "Áttekintés",
-  "docs.overview.kexIsASmall":
-    "A Kex egy kis <strong>funkcionális programozási nyelv</strong> Rubyra emlékeztető szintaxissal, alapból megváltoztathatatlan adatokkal, függvényláncolással, típusokhoz kötött <code>make</code> blokkokkal, mintaillesztéssel és jól látható mellékhatásokkal.",
-  "docs.overview.itsDesignedForCode":
-    "Olyan kódhoz készült, amely úgy olvasható, mint egy szkriptnyelv, de vannak benne típusos rekordok, összegtípusok, tiszta függvények, és mindig tudni, melyik függvény fut le.",
-  "docs.overview.theShapeOfA": "Hogy néz ki egy program",
-  "docs.overview.everyKexProgramStarts":
-    "Minden Kex program a <code>main</code>-nel indul. Mellékhatásoknak itt van a helyük, ezért a <code>main</code> magától is <code>foul</code>.",
-  "docs.overview.designPrinciples": "Tervezési elvek",
-  "docs.overview.functionChainingOverMethods":
-    "<strong>Függvényláncolás metódusok helyett.</strong> A <code>value.f(arg)</code> pontosan ugyanaz, mint az <code>f(value, arg)</code>, így bármelyik függvény láncolható.",
-  "docs.overview.behaviorNearItsType":
-    "<strong>A viselkedés a típus mellett van.</strong> A <code>make</code> függvényeket és operátorokat ad egy típushoz. Nincsenek osztályok, és nincs öröklődés.",
-  "docs.overview.effectsYouCanSee":
-    "<strong>Látható mellékhatások.</strong> Minden függvény tiszta, hacsak nem <code>foul</code>. Tiszta kód nem hívhat <code>foul</code> kódot.",
-  "docs.overview.failureAsAValue":
-    "<strong>A hiba is érték.</strong> A hibát a <code>Result</code> és az <code>Optional</code> hordozza, a <code>?</code> pedig továbbadja.",
-  "docs.overview.status": "Hol tart most",
-  "docs.overview.kexCompilesToBeam":
-    "A Kex BEAM-bájtkódra fordul, és Erlang/OTP 27 vagy újabb kell a futtatásához. A fordító C++20-ban készült. Az oldalon lévő <a>REPL</a> és <a2>játszótér</a2> a WebAssemblyre fordított interpretert futtatja.",
-  "docs.overview.lookingForInstallSteps":
-    "Telepítenéd? Nézd meg a <a>telepítési útmutatót</a>, vagy kezdd rögtön a <a2>szintaxissal</a2>.",
-  "docs.overview.description": "Mi a Kex, hogyan épül fel, és mire való.",
-
-  // docs.patternMatching
-  "docs.patternMatching.patternMatching": "Mintaillesztés",
-  "docs.patternMatching.patternMatchingIsThe":
-    "A Kexben elsősorban mintaillesztéssel ágazol el. Működik függvények ágaiban, <code>match</code> kifejezésekben és értékek szétbontásakor is.",
-  "docs.patternMatching.matchExpressions": "<code>match</code> kifejezések",
-  "docs.patternMatching.multiClauseFunctions": "Több ágú függvények",
-  "docs.patternMatching.defineTheSameFunction":
-    "Ugyanazt a függvényt többször is megírhatod, más-más mintára. Az ágakat a program fentről lefelé próbálja végig.",
-  "docs.patternMatching.destructuring": "Szétbontás",
-  "docs.patternMatching.ifLet": "<code>if let</code>",
-  "docs.patternMatching.guards": "Feltételek a mintában",
-  "docs.patternMatching.aTrailingWhenNarrows":
-    "A minta utáni <code>when</code> szűkíti az ágat: csak akkor fut le, ha a feltétel teljesül.",
-  "docs.patternMatching.description": "match kifejezések, szétbontás és feltételek a Kexben.",
-
-  // docs.prelude
-  "docs.prelude.prelude": "Prelude",
-  "docs.prelude.theStandardLibraryHas":
-    "A standard könyvtárban vannak kollekciók, szövegek, IO, matematika és más is. A kollekciók közös műveletei, például a <code>map</code> és a <code>filter</code>, az <code>Enumerable</code>-ből jönnek.",
-  "docs.prelude.listsRanges": "Listák és tartományok",
-  "docs.prelude.maps": "Mapek",
-  "docs.prelude.stringsChars": "Szövegek és karakterek",
-  "docs.prelude.ioMath": "IO és Math",
-  "docs.prelude.lazyStreams": "Lusta streamek",
-  "docs.prelude.description":
-    "Listák, mapek, tartományok, streamek, szövegek, IO és Math a Kexben.",
-
-  // docs.purity
-  "docs.purity.purity": "Tisztaság",
-  "docs.purity.functionsArePureBy":
-    "A függvények alapból tiszták. Ha egy függvény fájlt olvas, kiír valamit vagy folyamatot indít, <code>foul</code>-nak kell jelölni. <strong>Tiszta kód nem hívhat <code>foul</code> kódot</strong>, és ezt a típusellenőrző be is tartatja.",
-  "docs.purity.pureVsFoul": "Tiszta vagy foul",
-  "docs.purity.mainIsImplicitlyFoul":
-    "A <code>main</code> magától is <code>foul</code>, így a programban mindig van hova tenni az IO-t.",
-  "docs.purity.localMutation": "Helyi módosítás",
-  "docs.purity.bindingsAreImmutableBy":
-    "Amit egyszer elneveztél, az nem változik. A <code>var</code> helyben módosítható, a <code>!</code> pedig a függvény által visszaadott új értéket köti a változóhoz. A régi érték megmarad, így ami más hivatkozik rá, az sem változik.",
-  "docs.purity.description": "Tiszta és foul függvények, mellékhatások.",
-
-  // docs.syntax
-  "docs.syntax.syntax": "Szintaxis",
-  "docs.syntax.kexBorrowsRubysDo":
-    "A Kex a Rubytól vette át a <code>do … end</code> blokkokat és a nevek írásmódját. A típust <code>:</code> után írod, a visszatérési típust <code>-&gt;</code> után, az egy kifejezésből álló függvény törzsét pedig <code>=</code> után.",
-  "docs.syntax.comments": "Megjegyzések",
-  "docs.syntax.bindings": "Kötések",
-  "docs.syntax.letBindsAnImmutable":
-    "A <code>let</code> megváltoztathatatlan nevet hoz létre. A <code>var</code> helyben módosítható. A <code>!</code> végződés a <code>var</code> változóhoz a függvény által visszaadott új értéket köti.",
-  "docs.syntax.aBindingMayCarry":
-    "A névhez típust is írhatsz. A legtöbb kódban a fordító kitalálja, úgyhogy akkor érdemes kiírni, ha rögzíteni akarod.",
-  "docs.syntax.functions": "Függvények",
-  "docs.syntax.aFunctionIsEither":
-    "Egy függvény vagy egyetlen kifejezés az <code>=</code> után, vagy egy <code>do … end</code> blokk, amelynek a végén <code>return</code> áll.",
-  "docs.syntax.blocksAndLambdas": "Blokkok és lambdák",
-  "docs.syntax.recordsAndConstruction": "Rekordok és létrehozásuk",
-  "docs.syntax.aBareFieldName":
-    "Ha csak a mező nevét írod ki, az a <code>name: name</code> rövidítése, ugyanúgy, ahogy a rekordminták is szétbontanak a <code>{ x, y }</code> alakkal. A két forma szabadon keverhető.",
-  "docs.syntax.spread": "Kibontás (spread)",
-  "docs.syntax.splicesACollectionInto":
-    "A <code>...</code> egy meglévő kollekció elemeit teszi bele abba, amelyiket épp létrehozod. Nem operátor: csak lista- vagy map-literálban állhat, vagy önálló utasításként egy <code>do</code> blokkban. Mapben a későbbi bejegyzés nyer, vagyis felülírja, ami előtte áll, és felülírja, ami utána jön.",
-  "docs.syntax.controlFlow": "Vezérlés",
-  "docs.syntax.branchingIsIfElif":
-    "Az elágazás <code>if / elif / else</code>, de az <code>if</code> feltétel az utasítás végére is kerülhet. Ha ennél összetettebb, használj <a><code>match</code></a>-et.",
-  "docs.syntax.stringInterpolation": "Kifejezések szövegben",
-  "docs.syntax.description": "Hogyan épül fel egy Kex program, és milyen elemekből áll.",
-
-  // docs.traits
-  "docs.traits.traits": "Traitek",
-  "docs.traits.traitsDeclareRequiredMethods":
-    "Egy trait megmondja, milyen függvényeket kell megírni, és alapértelmezett megvalósítást is adhat hozzájuk. Az a típus, amelyik megvalósítja, megkapja ezeket, és bármelyiket felülírhatja.",
-  "docs.traits.declaringATrait": "Trait deklarálása",
-  "docs.traits.implementingWithMake": "Megvalósítás: <code>make</code>",
-  "docs.traits.traitConstrainedFunctions": "Traithez kötött függvények",
-  "docs.traits.functionParametersCanBe":
-    "A paramétert traithez is kötheted, így az értéken a trait bármelyik függvényét meghívhatod.",
-  "docs.traits.builtInTraits": "Beépített traitek",
-  "docs.traits.comparableAndEquatableShip":
-    "A <code>Comparable</code> és az <code>Equatable</code> a standard könyvtár része. Elég egy <code>compare</code> függvényt megírnod, és a <code>lessThan?</code>, <code>equalTo?</code> meg a többi jön magától.",
-  "docs.traits.description":
-    "Mit kell tudnia egy típusnak: kötelező függvények és alapértelmezett megvalósítások.",
-
-  // docs.types
-  "docs.types.types": "Típusok",
-  "docs.types.kexModelsDataDirectly":
-    "A Kexben az adatot közvetlenül írod le: a <strong>rekord</strong> szorzattípus, a <strong><code>type</code></strong> unió, a <strong><code>?</code></strong> opcionális érték, a <strong><code>Result</code></strong> pedig olyan művelet eredménye, amely hibázhat.",
-  "docs.types.records": "Rekordok",
-  "docs.types.sumTypes": "Összegtípusok",
-  "docs.types.optional": "Optional",
-  "docs.types.tIsSugarFor":
-    "A <code>T?</code> az opcionális érték rövid írásmódja. Két konstruktora a <code>Just(value)</code> és a <code>None</code>. Az <code>.or(default)</code> kicsomagolja az értéket, vagy a megadott alapértéket adja.",
-  "docs.types.result": "Result",
-  "docs.types.resultTEIs":
-    "A <code>Result&lt;T, E&gt;</code> vagy <code>Ok(value)</code>, vagy <code>Error(reason)</code>. A <code>?</code> operátor <code>Error</code> esetén azonnal visszatér, <code>Ok</code> esetén pedig kicsomagolja az értéket.",
-  "docs.types.resultTECan":
-    "A <code>Result&lt;T, E&gt;</code> röviden így is írható: <code>T or! E</code>.",
-  "docs.types.description": "Rekordok, összegtípusok, Optional és Result a Kexben.",
+    "Még egy hétköznapi típus: az <code>1..10</code> <strong>tartomány</strong> (itt <strong><code>Range&lt;Integer&gt;</code></strong>), vagyis az összes egész szám 1-től 10-ig, anélkül hogy előre lista készülne belőle. A <code>.to(List)</code> listává alakítja, de lustán is dolgozhatsz vele: ugyanazok a <code>map</code>, <code>filter</code> és <code>sum</code> függvények működnek rajta, amelyekkel mindjárt találkozol.",
 
   // client
   "client.copied": "Másolva!",

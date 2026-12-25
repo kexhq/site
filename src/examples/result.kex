@@ -1,0 +1,24 @@
+type ParseError = InvalidFormat(String) | Overflow | EmptyInput
+
+let parsePort(text: String) -> Integer or! ParseError do
+  return Error(EmptyInput) if text.empty?
+
+  match Integer.parse(text) do
+    Ok(n) when n > 65535 => Error(Overflow)
+    Ok(n)                => Ok(n)
+    Error(_)             => Error(InvalidFormat(text))
+  end
+end
+
+# If either one fails, .try returns its error from here.
+let forward(from: String, to: String) -> String or! ParseError do
+  let source = parsePort(from).try
+  let target = parsePort(to).try
+  Ok("${source} -> ${target}")
+end
+
+main do
+  IO.printLine(forward("8080", "80"))
+  IO.printLine(forward("8080", "http"))
+  IO.printLine(forward("99999", "80"))
+end

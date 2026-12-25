@@ -1,0 +1,46 @@
+---
+import Code from "~/components/Code.astro";
+import T from "~/components/T.astro";
+---
+
+<h1><T id="tutorial.traits.title" /></h1>
+
+<p><T id="tutorial.traits.trait" /></p>
+
+<Code code={`trait Shape do
+  area :> Float
+
+  let describe = "area: \${this.area}"
+end`} repl />
+
+<p><T id="tutorial.traits.implement" /></p>
+
+<Code code={`record Rectangle do
+  width  : Float
+  height : Float
+end
+
+make Rectangle, implement: Shape do
+  let area = @width * @height
+end`} repl />
+
+<Code code={`Rectangle { width: 3.0, height: 2.0 }.describe`} repl />
+
+<p><T id="tutorial.traits.override" /></p>
+
+<Code code={`record Disc do
+  radius : Float
+end
+
+make Disc, implement: Shape do
+  let area = Math.PI * @radius * @radius
+  let describe = "a disc of \${this.area}"
+end`} repl />
+
+<Code code={`Disc { radius: 1.0 }.describe`} repl />
+
+<p><T id="tutorial.traits.argument" /></p>
+
+<Code code={`let bigger?(a: Shape, b: Shape) -> Bool = a.area > b.area`} repl />
+
+<Code code={`bigger?(Rectangle { width: 3.0, height: 2.0 }, Disc { radius: 1.0 })`} repl />

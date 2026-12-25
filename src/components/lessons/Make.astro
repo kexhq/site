@@ -27,7 +27,7 @@ end`}
 end
 
 make Vector2D do
-  let +(other: Vector2D) -> Vector2D do
+  let +(other: This) -> This do
     return Vector2D { x: @x + other.x, y: @y + other.y }
   end
 end
@@ -46,7 +46,7 @@ let v = v1 + v2`}
   code={`make [X] do
   head :> X?
   let head(@[]) = None
-  let head(@[x|_]) = Just(x)
+  let head(@[x | _]) = Just(x)
 end`}
   repl
 />

@@ -1,0 +1,35 @@
+---
+import Code from "~/components/Code.astro";
+import T from "~/components/T.astro";
+---
+
+<h1><T id="tutorial.processes.title" /></h1>
+
+<p><T id="tutorial.processes.process" /></p>
+
+<Code code={`record Counter do
+  count : Integer = 0
+end
+
+serving Counter do
+  slot count -> Integer = @count
+
+  slot add(n: Integer) -> Integer do
+    new.count = @count + n
+    new.count
+  end
+end`} repl />
+
+<p><T id="tutorial.processes.slots" /></p>
+
+<Code code={`let counter = Process.spawn(Counter {})`} repl />
+
+<Code code={`counter.add(2)`} repl />
+
+<Code code={`counter.add(3)`} repl />
+
+<p><T id="tutorial.processes.result" /></p>
+
+<Code code={`counter.count.or(0)`} repl />
+
+<p><T id="tutorial.processes.types" /></p>

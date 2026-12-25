@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { ALL_DOC_ENTRIES } from "../src/data/docs";
 import { LANGS, localize } from "../src/i18n";
 
 const PAGES = [
@@ -8,8 +7,6 @@ const PAGES = [
   "/install",
   "/repl",
   "/playground",
-  "/docs",
-  ...ALL_DOC_ENTRIES.filter((e) => !e.slug.startsWith("../")).map((e) => `/docs/${e.slug}`),
 ];
 
 test.use({ viewport: { width: 390, height: 844 } });

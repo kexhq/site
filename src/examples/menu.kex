@@ -1,0 +1,18 @@
+let drink(name: String, cents: Integer) -> String = "${name}: ${cents}"
+
+let menu(title: String, lines: Block<[String]>) -> String do
+  [title, ...lines()].join("\n")
+end
+
+let drinks(winter?: Bool) -> String do
+  menu("Drinks") do
+    drink("latte", 450)
+    drink("tea", 280)
+    drink("cocoa", 420) if winter?
+  end
+end
+
+main do
+  IO.printLine(drinks(false))
+  IO.printLine(drinks(true))
+end

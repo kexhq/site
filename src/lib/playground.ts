@@ -92,6 +92,23 @@ function splitUsing(src: string): [imports: string, program: string] {
 }
 
 /**
+ * The interpreter takes a program for definitions only if it starts with one.
+ * After a comment, a blank line or a constant it wraps the whole text in a
+ * `main`, and the functions in it are lost. So a program with a `main` gets a
+ * definition in front: in place of its first line if that says nothing, else
+ * on a line of its own, which `shift` takes off the line numbers again.
+ */
+function startWithDefinition(program: string): [program: string, shift: number] {
+  if (!/^main\b/m.test(program) || /^(foul|module|type|record|make)\b/.test(program)) return [program, 0];
+  const start = "foul playgroundStart() = ()";
+  if (/^\s*(#.*)?(\n|$)/.test(program)) return [program.replace(/^.*/, start), 0];
+  return [`${start}\n${program}`, 1];
+}
+
+const shiftLines = (out: string, shift: number) =>
+  shift ? out.replace(/(<stdin>:)(\d+)/g, (_, at, line) => `${at}${Number(line) - shift}`) : out;
+
+/**
  * Everything printed, then whatever else eval() reported: an error, or, for a
  * program that printed nothing, the `=> value` of its last expression.
  */
@@ -207,7 +224,8 @@ export async function mountPlayground(
       printed = [];
       const [imports, program] = splitUsing(src);
       if (imports) await session.eval(imports);
-      const out = joinOutput(printed, await session.eval(program));
+      const [source, shift] = startWithDefinition(program);
+      const out = joinOutput(printed, shiftLines(await session.eval(source), shift));
       // The interpreter routes compile-time / parse errors through the same
       // result channel, so we can't reliably tell success from failure by
       // return value alone. Treat anything that looks like a kex error
