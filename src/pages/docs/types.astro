@@ -39,7 +39,7 @@ let freezing = Temperature.Freezing
   <Code
     code={`type ParseError = InvalidFormat(String) | Overflow | EmptyInput
 
-let describe(e: ParseError) -> String do
+let explain(e: ParseError) -> String do
   match e do
     InvalidFormat(s) => "bad input: \${s}"
     Overflow         => "out of range"

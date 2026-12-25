@@ -26,7 +26,7 @@ export const SHOWCASE: Showcase[] = [
     "title": "Sum types",
     "source": "examples/union.kex",
     "blurb": "The compiler checks that the match covers all three cases.",
-    "code": "type ParseError = InvalidFormat(String) | Overflow | EmptyInput\n\nlet describe(e: ParseError) -> String do\n  match e do\n    InvalidFormat(s) => \"bad input: ${s}\"\n    Overflow         => \"out of range\"\n    EmptyInput       => \"got nothing\"\n  end\nend\n\nmain do\n  IO.printLine(describe(InvalidFormat(\"abc\")))\n  IO.printLine(describe(Overflow))\n  IO.printLine(describe(EmptyInput))\nend",
+    "code": "type ParseError = InvalidFormat(String) | Overflow | EmptyInput\n\nlet explain(e: ParseError) -> String do\n  match e do\n    InvalidFormat(s) => \"bad input: ${s}\"\n    Overflow         => \"out of range\"\n    EmptyInput       => \"got nothing\"\n  end\nend\n\nmain do\n  IO.printLine(explain(InvalidFormat(\"abc\")))\n  IO.printLine(explain(Overflow))\n  IO.printLine(explain(EmptyInput))\nend",
     "output": "bad input: abc\nout of range\ngot nothing"
   },
   {
