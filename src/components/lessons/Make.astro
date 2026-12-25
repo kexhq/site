@@ -12,14 +12,14 @@ import Code from "~/components/Code.astro";
 
 <Code
   code={`make Integer do
-  let dividesBy?(divisor: Integer) -> Bool do
-    return this.modulo(divisor) == 0
+  let multipleOf?(n: Integer) -> Bool do
+    return this.modulo(n) == 0
   end
 end`}
   repl
 />
 
-<Code code={`42.dividesBy?(7)`} repl />
+<Code code={`42.multipleOf?(7)`} repl />
 
 <p>
   Operators like <code>+</code>, can also be defined, so <code>+</code> resolves per
@@ -58,7 +58,7 @@ let v = v1 + v2`}
 
 <Code
   code={`make [X] do
-  head : X?
+  head :> X?
   let head(@[]) = None
   let head(@[x|_]) = Just(x)
 end`}

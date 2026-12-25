@@ -41,7 +41,8 @@ let factorial(n: Integer) = n * factorial(n - 1)`}
   .map { |req| SecurityEvent.from(req) }
   .take(20)
 
-# exactly equivalent:
+# these two are the same:
+requests.map(~normalize)
 map(requests, ~normalize)`}
     file="ufcs.kex"
     source="examples/ufcs.kex"

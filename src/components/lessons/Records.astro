@@ -50,7 +50,7 @@ area(s)
 </p>
 
 <Code
-  code={`let safeDiv(a, b) -> Integer or! String do
+  code={`let safeDiv(a: Integer, b: Integer) -> Integer or! String do
   return Error("div by zero") if b == 0
   return Ok(a / b)
 end

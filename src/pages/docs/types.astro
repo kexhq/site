@@ -80,7 +80,9 @@ let adult = users.find { |u| u.adult? }.or(fallback)
     <code>Error</code>, unwrapping an <code>Ok</code>.
   </p>
   <Code
-    code={`let parsePort(s: String) -> Result<Int, ParseError> do
+    code={`type ParseError = EmptyInput | Overflow | InvalidFormat(String)
+
+let parsePort(s: String) -> Result<Int, ParseError> do
   return Error(EmptyInput) if s.empty?
   
   match Integer.parse(s) do
