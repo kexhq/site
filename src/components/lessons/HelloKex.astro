@@ -5,9 +5,9 @@ import Code from "~/components/Code.astro";
 <h1>Hello, Kex!</h1>
 
 <p>
-  Kex is a functional-first language: immutable by default, pattern matching for
-  control flow, and side effects kept behind a type boundary. We will see what
-  those are in detail.
+  Kex is a functional language. Values don't change unless you ask for it, you
+  branch with pattern matching, and functions with side effects are marked. We'll
+  go through each of these.
 </p>
 
 <p>But, first let's start by printing a line:</p>
@@ -26,9 +26,8 @@ import Code from "~/components/Code.astro";
 </p>
 
 <p>
-  Now the language's signature feature: any function can be called as if it were
-  a method on its first argument. <code>x.f()</code> and <code>f(x)</code> mean exactly
-  the same thing — there's no special "method" kind, only functions.
+  You can call any function as if it were a method on its first argument. <code>x.f()</code> and <code>f(x)</code> mean exactly
+  the same thing. Kex has no separate methods, only functions.
 </p>
 
 <Code code={`"hello".reverse`} repl />
@@ -36,7 +35,6 @@ import Code from "~/components/Code.astro";
 <Code code={`reverse("hello")`} repl />
 
 <p>
-  Both print <code>"olleh"</code>. The dot form reads like a method call; the
-  paren form reads like a function call. Pick whichever makes your code
-  clearest.
+  Both print <code>"olleh"</code>. Use whichever is easier to
+  read.
 </p>

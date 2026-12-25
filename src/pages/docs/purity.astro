@@ -11,11 +11,10 @@ import Code from "~/components/Code.astro";
   <h1>Purity</h1>
 
   <p>
-    Functions are pure by default. To perform side effects — read a file, print,
-    spawn a process — you mark a function <code>foul</code>. <strong
+    Functions are pure by default. A function that reads a file, prints
+    or spawns a process has to be marked <code>foul</code>. <strong
       >Pure code cannot call foul code</strong
-    >, enforced at type-check time. The shape of the program tells you where IO
-    happens.
+    >, and the type checker enforces it.
   </p>
 
   <h2>Pure vs foul</h2>
@@ -42,8 +41,8 @@ end
   <h2>Local mutation</h2>
   <p>
     Bindings are immutable by default. <code>var</code> opts into local mutation,
-    and <code>!</code> rebinds the variable to the method’s updated return value —
-    the underlying value is never mutated in place, so aliases never see the change.
+    and <code>!</code> rebinds the variable to the method’s updated return value.
+    The old value isn't changed, so anything else that refers to it stays the same.
   </p>
   <Code
     code={`var list = [1, 2, 3, 4, 5]

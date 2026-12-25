@@ -60,14 +60,14 @@ fact(4)`}
 <p>
   When a lambda just calls one method on its argument, there's a shorthand:
   <code>&amp;.method</code> stands in for <code>{"{ |x| x.method }"}</code>.
-  It's common enough that you'll see it in almost every chain.
+  You'll see it a lot.
 </p>
 
 <Code code={`[1, 2, 3].map(&.to(String).or(""))`} repl />
 
 <p>
   <code>.to(String)</code> converts each number to a string. Conversions can
-  fail, so it returns an <code>Option</code> &mdash; <code>Just(value)</code> on
-  success or <code>None</code> otherwise &mdash; and <code>.or("")</code>
-  unwraps it, substituting the default when there's no value.
+  fail, so it returns an <code>Optional</code>: <code>Just(value)</code> if it
+  worked, <code>None</code> if it didn't. <code>.or("")</code> takes the value
+  out, or gives you <code>""</code> if there isn't one.
 </p>

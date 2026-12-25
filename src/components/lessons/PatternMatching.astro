@@ -5,7 +5,7 @@ import Code from "~/components/Code.astro";
 <h1>Pattern matching</h1>
 
 <p>
-  Pattern matching is one way of how <em>Kex</em> can branch. A <code
+  Pattern matching is one way to branch in Kex. A <code
     >match</code
   > expression lists
   <em>arms</em>, a shape on the left, its result on the right. The first arm
@@ -27,9 +27,9 @@ end`}
 </p>
 
 <p>
-  Patterns do more than compare values, they <strong>destructure</strong>
-  them. Here a tuple is unpacked into <code>a</code> and <code>b</code> in a single
-  step, no indexing or temporary variables.
+  Patterns can also take a value apart, which is called
+  <strong>destructuring</strong>. Here the two halves of a tuple end up in
+  <code>a</code> and <code>b</code>.
 </p>
 
 <Code
@@ -40,8 +40,8 @@ end`}
 />
 
 <p>
-  This is also the honest way to handle an Optional: instead of papering over
-  the missing case with a single default, you spell out both.
+  It works on an Optional too, when you want to do something different if the value
+  is missing:
 </p>
 
 <Code
@@ -61,7 +61,7 @@ end`}
 />
 
 <p>
-  Pattern matching aren't limited to <code>match</code>. A function can be
+  Pattern matching isn't limited to <code>match</code>. A function can be
   defined in multiple
   <strong>clauses</strong>, each matching a different shape of argument. Clauses
   are tried top to bottom, same as match arms:
@@ -77,8 +77,8 @@ factorial(5)`}
 />
 
 <p>
-  A trailing <code>when</code> narrows a clause with an extra condition — the arm
-  only fires if the guard holds too:
+  A trailing <code>when</code> adds a condition. The arm only runs if that
+  is true too:
 </p>
 
 <Code

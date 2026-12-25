@@ -145,7 +145,7 @@ end`,
     slug: "fizzbuzz",
     title: "Pattern matching as control flow",
     tagline:
-      "Branch on a tuple of remainders with guards and wildcards — readable from top to bottom.",
+      "FizzBuzz by matching on both remainders at once.",
     category: "Control",
     source: "examples/fizzbuzz_pattern_matching.kex",
     code: `let fizzBuzz(n: Integer) -> String do
@@ -175,7 +175,7 @@ Fizz
     slug: "result",
     title: "Result, Optional, and `?`",
     tagline:
-      "Model fallible flows with `Result`, propagate failures with `?`, and pattern-match on what comes back.",
+      "Return a `Result` when something can fail, pass errors up with `?`, and match on what you get back.",
     category: "Effects",
     source: "examples/error_handling.kex",
     code: `type ParseError = InvalidFormat(String) | Overflow | EmptyInput
@@ -242,7 +242,7 @@ end`,
     slug: "traits",
     title: "Traits with defaults",
     tagline:
-      "Declare a contract, give it a default, implement it for each type, override where you want to.",
+      "A trait with a default method. Each type implements it, and can override the default.",
     category: "Types",
     source: "examples/traits.kex",
     code: `trait Shape do

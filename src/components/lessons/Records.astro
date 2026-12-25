@@ -62,8 +62,8 @@ safeDiv(10, 2)`}
 <Code code={`safeDiv(10, 0)`} repl />
 
 <p>
-  Failure is a value, not an exception, <code>match</code> handles both cases explicitly,
-  the same honest way you handled <code>None</code>.
+  The error is an ordinary value, not an exception, so you can handle both cases
+  with <code>match</code>, like you did with <code>None</code>.
 </p>
 
 <Code

@@ -11,8 +11,8 @@ import Code from "~/components/Code.astro";
   <h1>Syntax</h1>
 
   <p>
-    Kex borrows Ruby’s <code>do … end</code> blocks and identifier conventions, layers
-    on type annotations with <code>:</code>, and uses <code>-&gt;</code>
+    Kex borrows Ruby’s <code>do … end</code> blocks and identifier conventions. Type
+    annotations are written with <code>:</code>. It uses <code>-&gt;</code>
     for return types and <code>=</code> for expression-bodied functions.
   </p>
 
@@ -116,7 +116,7 @@ let base = { "host": "localhost", "port": 80 }
   <h2>Control flow</h2>
   <p>
     Branching is <code>if / elif / else</code>, optionally with a trailing
-    <code>if</code> guard. Rich dispatch lives in <a
+    <code>if</code> guard. For anything more involved, use <a
       href="/docs/pattern-matching"><code>match</code></a
     >.
   </p>

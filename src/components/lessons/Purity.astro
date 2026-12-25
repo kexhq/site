@@ -6,29 +6,26 @@ import Code from "~/components/Code.astro";
 
 <p>
   Functions in Kex are <strong>pure</strong> by default: the same input always yields
-  the same output, and calling them changes nothing about the outside world. It's
-  a strong guarantee, you can reason about any function in isolation, and refactor
-  freely.
+  the same output, and calling them changes nothing about the outside world. So
+  you can understand a function without looking at the rest of the program.
 </p>
 
 <p>
-  Side effects, like printing, reading a file, talking to the network — must
-  live in
-  <code>foul</code> functions instead. The rule that keeps things honest:
-  <em>pure code cannot call foul code</em>, enforced when the program
-  type-checks. An effect can't sneak into the middle of your logic unnoticed.
+  Anything with a side effect, like printing, reading a file or using the network,
+  has to go in a <code>foul</code> function. <em>Pure code cannot call foul code</em>,
+  and the type checker gives you an error if it tries.
 </p>
 
 <Code code={`IO.printLine("hello, effects")`} repl />
 
 <p>
-  The REPL's top level (and every <code>main</code>) is implicitly foul, so a
-  quick experiment like this just runs. In a real program you'd tuck the IO into
-  a small <code>foul</code> function at the edge, and keep everything else pure.
+  The REPL's top level (and every <code>main</code>) is implicitly foul, so
+  you can print from here. In a real program it's best to keep the IO in a few
+  small <code>foul</code> functions and leave the rest pure.
 </p>
 
 <p>
-  Effects run both ways, reading counts too. Click paste and answer the prompt:
+  Reading input is a side effect too. Click paste and answer the prompt:
 </p>
 
 <Code code={`IO.readLine`} repl />
