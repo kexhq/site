@@ -1,30 +1,30 @@
 ---
 import DocsLayout from "~/layouts/DocsLayout.astro";
 import Code from "~/components/Code.astro";
+import T from "~/components/T.astro";
+import { i18n, localePaths } from "~/i18n";
+
+export function getStaticPaths() {
+  return localePaths();
+}
+
+const { l } = i18n(Astro.url);
 ---
 
 <DocsLayout
-  title="Syntax"
+  title="docs.syntax.syntax"
   current="syntax"
-  description="The lexical and structural syntax of a kex program."
+  description="docs.syntax.description"
 >
-  <h1>Syntax</h1>
+  <h1><T id="docs.syntax.syntax" /></h1>
 
-  <p>
-    Kex borrows Ruby’s <code>do … end</code> blocks and identifier conventions. Type
-    annotations are written with <code>:</code>. It uses <code>-&gt;</code>
-    for return types and <code>=</code> for expression-bodied functions.
-  </p>
+  <p><T id="docs.syntax.kexBorrowsRubysDo" /></p>
 
-  <h2>Comments</h2>
+  <h2><T id="docs.syntax.comments" /></h2>
   <Code code={`# this is a line comment`} bare compact />
 
-  <h2>Bindings</h2>
-  <p>
-    <code>let</code> binds an immutable name. <code>var</code> opts into local mutation.
-    The <code>!</code> suffix rebinds a <code>var</code> to a method’s updated return
-    value.
-  </p>
+  <h2><T id="docs.syntax.bindings" /></h2>
+  <p><T id="docs.syntax.letBindsAnImmutable" /></p>
   <Code
     code={`let name = "kex"          # immutable
 var count = 0             # mutable
@@ -35,22 +35,15 @@ list.push!(4)             # list := list.push(4)`}
     file="bindings.kex"
     source="examples/bindings.kex"
   />
-  <p>
-    A binding may carry a type annotation. Inference covers most code, so an
-    annotation is for when you want to pin the type down rather than discover
-    it.
-  </p>
+  <p><T id="docs.syntax.aBindingMayCarry" /></p>
   <Code
     code={`let count : Integer = 3
 var total : Float = 0.0
 let config : String = FS.File.read("app.conf").or("")`}
   />
 
-  <h2>Functions</h2>
-  <p>
-    A function is either a single expression after <code>=</code>, or a
-    <code>do … end</code> block ending in <code>return</code>.
-  </p>
+  <h2><T id="docs.syntax.functions" /></h2>
+  <p><T id="docs.syntax.aFunctionIsEither" /></p>
   <Code
     code={`let double(n: Integer) = n * 2
 
@@ -63,7 +56,7 @@ let add(a, b) = a + b   # types can be inferred`}
     source="examples/functions.kex"
   />
 
-  <h2>Blocks and lambdas</h2>
+  <h2><T id="docs.syntax.blocksAndLambdas" /></h2>
   <Code
     code={`[1, 2, 3].map { |x| x * 2 }
 
@@ -74,7 +67,7 @@ end`}
     source="examples/blocks.kex"
   />
 
-  <h2>Records and construction</h2>
+  <h2><T id="docs.syntax.recordsAndConstruction" /></h2>
   <Code
     code={`record Point do
   x : Float
@@ -85,11 +78,7 @@ let p = Point { x: 1.0, y: 2.0 }`}
     file="point.kex"
     source="examples/point.kex"
   />
-  <p>
-    A bare field name is shorthand for <code>name: name</code>, mirroring how
-    record patterns destructure with <code>{"{ x, y }"}</code>. The two forms mix
-    freely.
-  </p>
+  <p><T id="docs.syntax.aBareFieldName" /></p>
   <Code
     code={`let x = 1.0
 let y = 2.0
@@ -98,13 +87,8 @@ let p = Point { x, y }         # Point { x: x, y: y }
 let q = Point { x, y: 5.0 }`}
   />
 
-  <h2>Spread</h2>
-  <p>
-    <code>...</code> splices a collection into the one being built. It is a
-    spread, not an operator — it is only valid inside a list or map literal, or
-    as a statement in a <code>do</code> block body. In a map, later entries win,
-    so a spread overrides what precedes it and is overridden by what follows.
-  </p>
+  <h2><T id="docs.syntax.spread" /></h2>
+  <p><T id="docs.syntax.splicesACollectionInto" /></p>
   <Code
     code={`let xs = [1, 2]
 [0, ...xs, 5]                  # [0, 1, 2, 5]
@@ -113,13 +97,8 @@ let base = { "host": "localhost", "port": 80 }
 { ...base, "port": 8080 }      # port becomes 8080`}
   />
 
-  <h2>Control flow</h2>
-  <p>
-    Branching is <code>if / elif / else</code>, optionally with a trailing
-    <code>if</code> guard. For anything more involved, use <a
-      href="/docs/pattern-matching"><code>match</code></a
-    >.
-  </p>
+  <h2><T id="docs.syntax.controlFlow" /></h2>
+  <p><T id="docs.syntax.branchingIsIfElif" a={{ href: l("/docs/pattern-matching") }} /></p>
   <Code
     code={`return Error(EmptyInput) if s.empty?
 
@@ -134,7 +113,7 @@ end`}
     source="examples/control.kex"
   />
 
-  <h2>String interpolation</h2>
+  <h2><T id="docs.syntax.stringInterpolation" /></h2>
   <Code
     code={`let name = "world"
 "Hello, \${name}!"

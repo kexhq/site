@@ -1,16 +1,11 @@
 ---
 import Code from "~/components/Code.astro";
+import T from "~/components/T.astro";
 ---
 
-<h1>Pattern matching</h1>
+<h1><T id="tutorial.patternMatching.patternMatching" /></h1>
 
-<p>
-  Pattern matching is one way to branch in Kex. A <code
-    >match</code
-  > expression lists
-  <em>arms</em>, a shape on the left, its result on the right. The first arm
-  whose shape fits is the one that runs.
-</p>
+<p><T id="tutorial.patternMatching.patternMatchingIsOne" /></p>
 
 <Code
   code={`match 2 do
@@ -21,16 +16,9 @@ end`}
   repl
 />
 
-<p>
-  <code>_</code> is the wildcard: it matches anything, so it works as a catch-all.
-  Arms are tried top to bottom, so put specific cases before general ones.
-</p>
+<p><T id="tutorial.patternMatching.isTheWildcardIt" /></p>
 
-<p>
-  Patterns can also take a value apart, which is called
-  <strong>destructuring</strong>. Here the two halves of a tuple end up in
-  <code>a</code> and <code>b</code>.
-</p>
+<p><T id="tutorial.patternMatching.patternsCanAlsoTake" /></p>
 
 <Code
   code={`match (3, 4) do
@@ -39,10 +27,7 @@ end`}
   repl
 />
 
-<p>
-  It works on an Optional too, when you want to do something different if the value
-  is missing:
-</p>
+<p><T id="tutorial.patternMatching.itWorksOnAn" /></p>
 
 <Code
   code={`match Just(5) do
@@ -60,12 +45,7 @@ end`}
   repl
 />
 
-<p>
-  Pattern matching isn't limited to <code>match</code>. A function can be
-  defined in multiple
-  <strong>clauses</strong>, each matching a different shape of argument. Clauses
-  are tried top to bottom, same as match arms:
-</p>
+<p><T id="tutorial.patternMatching.patternMatchingIsntLimited" /></p>
 
 <Code
   code={`factorial : Integer -> Integer
@@ -76,10 +56,7 @@ factorial(5)`}
   repl
 />
 
-<p>
-  A trailing <code>when</code> adds a condition. The arm only runs if that
-  is true too:
-</p>
+<p><T id="tutorial.patternMatching.aTrailingWhenAdds" /></p>
 
 <Code
   code={`match 7 do

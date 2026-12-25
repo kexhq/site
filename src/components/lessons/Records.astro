@@ -1,13 +1,11 @@
 ---
 import Code from "~/components/Code.astro";
+import T from "~/components/T.astro";
 ---
 
-<h1>Records &amp; Result</h1>
+<h1><T id="tutorial.records.recordsResult" /></h1>
 
-<p>
-  Kex models data directly. A <code>record</code> is a product type. Named, typed
-  fields, built with braces:
-</p>
+<p><T id="tutorial.records.kexModelsDataDirectly" /></p>
 
 <Code
   code={`record Point do
@@ -19,10 +17,7 @@ let p = Point { x: 1.0, y: 2.0 }`}
   repl
 />
 
-<p>
-  A <code>type</code> union describes a value that's one of several shapes. Match
-  on it exactly like you matched <code>Just</code>/<code>None</code> in the last lesson:
-</p>
+<p><T id="tutorial.records.aTypeUnionDescribes" /></p>
 
 <Code
   code={`type Shape = Circle(Float) | Square(Float)
@@ -41,13 +36,7 @@ area(s)
   repl
 />
 
-<p>
-  <strong>Result</strong> is a union built into the prelude (the standard library
-  of Kex) for functions that can fail: <code>Ok(value)</code> or <code
-    >Error(reason)</code
-  >. Write it as either <code>Result&lt;T, E&gt;</code> or you can use the syntax
-  sugar <code>T or! E</code> in a signature.
-</p>
+<p><T id="tutorial.records.resultIsAUnion" /></p>
 
 <Code
   code={`let safeDiv(a: Integer, b: Integer) -> Integer or! String do
@@ -61,10 +50,7 @@ safeDiv(10, 2)`}
 
 <Code code={`safeDiv(10, 0)`} repl />
 
-<p>
-  The error is an ordinary value, not an exception, so you can handle both cases
-  with <code>match</code>, like you did with <code>None</code>.
-</p>
+<p><T id="tutorial.records.theErrorIsAn" /></p>
 
 <Code
   code={`match safeDiv(10, 0) do

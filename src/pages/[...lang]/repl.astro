@@ -11,6 +11,14 @@ import Make from "~/components/lessons/Make.astro";
 import Chaining from "~/components/lessons/Chaining.astro";
 import Purity from "~/components/lessons/Purity.astro";
 import SmallProject from "~/components/lessons/SmallProject.astro";
+import T from "~/components/T.astro";
+import { i18n, localePaths } from "~/i18n";
+
+export function getStaticPaths() {
+  return localePaths();
+}
+
+const { t } = i18n(Astro.url);
 
 const LESSON_COMPONENTS: Record<string, any> = {
   "hello-kex": HelloKex,
@@ -29,14 +37,11 @@ const lessons = TUTORIAL_NAV.flatMap((s) => s.entries);
 ---
 
 <BaseLayout
-  title="REPL | Kex"
-  description="Try Kex in your browser. Follow the tutorial next to the REPL, or just start typing."
+  title={"REPL | Kex"}
+  description={t("repl.tryKexInYour")}
 >
-  <PageHead title="REPL" tight>
-    <p>
-      The real Kex interpreter in your browser! Follow the tutorial on the
-      right, or just start typing.
-    </p>
+  <PageHead title={"REPL"} tight>
+    <p><T id="repl.theRealKexInterpreter" /></p>
   </PageHead>
 
   <section class="container-page pt-8 pb-16">
@@ -53,18 +58,17 @@ const lessons = TUTORIAL_NAV.flatMap((s) => s.entries);
             class="flex items-center gap-2 border-b border-[var(--color-code-border)] px-4 py-2.5"
           >
             <span class="font-mono text-[12px] text-[#8a8aa0]"
-              >kex repl — wasm</span
-            >
+              >kex repl — wasm</span>
             <div class="ml-auto flex items-center gap-2.5">
               <div
                 class="flex items-center rounded-md border border-white/10"
-                title="Font size (Ctrl/Cmd ± / 0)"
+                title={t("repl.fontSizeCtrlCmd")}
               >
                 <button
                   type="button"
                   data-font-dec
                   class="repl-font-btn"
-                  aria-label="Decrease font size"
+                  aria-label={t("repl.decreaseFontSize")}
                 >
                   −</button
                 >
@@ -78,22 +82,20 @@ const lessons = TUTORIAL_NAV.flatMap((s) => s.entries);
                   type="button"
                   data-font-inc
                   class="repl-font-btn"
-                  aria-label="Increase font size"
+                  aria-label={t("repl.increaseFontSize")}
                   >+</button
                 >
               </div>
               <span
                 id="repl-status"
                 class="rounded-full bg-white/5 px-2 py-0.5 font-mono text-[10.5px] text-[#6b6b80]"
-              >
-                loading…
-              </span>
+              ><T id="repl.loading" /></span>
               <button
                 type="button"
                 id="repl-reset"
                 class="repl-chrome-btn"
-                aria-label="Reset REPL"
-                title="Reset REPL — fresh session, clear screen"
+                aria-label={t("repl.resetRepl")}
+                title={t("repl.resetReplFreshSession")}
               >
                 <svg
                   width="14"
@@ -116,8 +118,8 @@ const lessons = TUTORIAL_NAV.flatMap((s) => s.entries);
                 type="button"
                 id="repl-expand"
                 class="repl-chrome-btn hidden lg:inline-flex"
-                aria-label="Expand REPL"
-                title="Expand REPL"
+                aria-label={t("repl.expandRepl")}
+                title={t("repl.expandRepl")}
               >
                 <svg
                   class="icon-expand"
@@ -158,10 +160,7 @@ const lessons = TUTORIAL_NAV.flatMap((s) => s.entries);
           </div>
           <div id="repl-terminal" class="h-[520px] px-2 py-2"></div>
         </div>
-        <p class="mt-3 text-center text-[13px] text-[var(--color-faint)]">
-          Try <code class="font-mono">1 + 2</code>, a multi-line
-          <code class="font-mono">do … end</code> block, or Tab-completion.
-        </p>
+        <p class="mt-3 text-center text-[13px] text-[var(--color-faint)]"><T id="repl.try12A" code={{ class: "font-mono" }} /></p>
       </div>
 
       <!-- RIGHT: the tutorial, one lesson at a time -->
@@ -170,9 +169,7 @@ const lessons = TUTORIAL_NAV.flatMap((s) => s.entries);
           <div class="flex items-center justify-between">
             <p
               class="font-[family-name:var(--font-display)] text-[17px] font-semibold text-[var(--color-ink)]"
-            >
-              Tutorial
-            </p>
+            ><T id="repl.tutorial" /></p>
             <span
               data-progress
               class="font-mono text-[11px] tabular-nums text-[var(--color-faint)]"
@@ -182,12 +179,12 @@ const lessons = TUTORIAL_NAV.flatMap((s) => s.entries);
           </div>
 
           <details class="lesson-toc mt-3">
-            <summary>Contents</summary>
+            <summary><T id="repl.contents" /></summary>
             <nav class="mt-2 flex flex-col gap-3">
               {
                 TUTORIAL_NAV.map((section) => (
                   <div>
-                    <p class="lesson-toc-heading">{section.heading}</p>
+                    <p class="lesson-toc-heading">{t(section.heading)}</p>
                     <ul class="mt-1 flex flex-col">
                       {section.entries.map((entry) => (
                         <li>
@@ -195,7 +192,7 @@ const lessons = TUTORIAL_NAV.flatMap((s) => s.entries);
                             href={`#${entry.slug}`}
                             data-lesson-link={entry.slug}
                           >
-                            {entry.title}
+                            {t(entry.title)}
                           </a>
                         </li>
                       ))}
@@ -243,14 +240,14 @@ const lessons = TUTORIAL_NAV.flatMap((s) => s.entries);
                 aria-hidden="true"
                 ><path d="M19 12H5M11 18l-6-6 6-6"></path></svg
               >
-              Prev
+              {t("repl.prev")}
             </button>
             <button
               type="button"
               data-next
               class="lesson-nav-btn inline-flex items-center gap-1.5"
             >
-              Next
+              {t("repl.next")}
               <svg
                 width="14"
                 height="14"
@@ -465,6 +462,7 @@ const lessons = TUTORIAL_NAV.flatMap((s) => s.entries);
     REPL_FONT_SIZE_MIN,
     REPL_FONT_SIZE_MAX,
   } from "~/lib/repl";
+  import { tc } from "~/i18n/client";
 
   const panels = Array.from(
     document.querySelectorAll<HTMLElement>("[data-lesson-panel]"),
@@ -535,10 +533,10 @@ const lessons = TUTORIAL_NAV.flatMap((s) => s.entries);
 
   const onStatus = (status: ReplStatus) => {
     if (!statusEl) return;
-    if (status === "ready") statusEl.textContent = "ready";
+    if (status === "ready") statusEl.textContent = tc("client.ready");
     else if (status === "error")
-      statusEl.textContent = "failed to load — reset to retry";
-    else statusEl.textContent = "loading…";
+      statusEl.textContent = tc("client.failedToLoadReset");
+    else statusEl.textContent = tc("client.loading");
   };
 
   const mountOptions: ReplMountOptions = {
@@ -594,8 +592,8 @@ const lessons = TUTORIAL_NAV.flatMap((s) => s.entries);
     expandBtn?.addEventListener("click", () => {
       const wide = layout?.classList.toggle("repl-wide") ?? false;
       expandBtn.classList.toggle("is-expanded", wide);
-      expandBtn.setAttribute("aria-label", wide ? "Collapse REPL" : "Expand REPL");
-      expandBtn.title = wide ? "Collapse REPL" : "Expand REPL";
+      expandBtn.setAttribute("aria-label", wide ? tc("client.collapseRepl") : tc("client.expandRepl"));
+      expandBtn.title = wide ? tc("client.collapseRepl") : tc("client.expandRepl");
       requestAnimationFrame(() => handle?.fit());
     });
   }

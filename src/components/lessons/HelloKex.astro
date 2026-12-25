@@ -1,40 +1,23 @@
 ---
 import Code from "~/components/Code.astro";
+import T from "~/components/T.astro";
 ---
 
-<h1>Hello, Kex!</h1>
+<h1><T id="tutorial.helloKex.helloKex" /></h1>
 
-<p>
-  Kex is a functional language. Values don't change unless you ask for it, you
-  branch with pattern matching, and functions with side effects are marked. We'll
-  go through each of these.
-</p>
+<p><T id="tutorial.helloKex.kexIsAFunctional" /></p>
 
-<p>But, first let's start by printing a line:</p>
+<p><T id="tutorial.helloKex.butFirstLetsStart" /></p>
 <Code code={`IO.printLine("Hello, world!")`} repl />
 
-<p>
-  Every Kex program has a <code>main</code> entry point, but the REPL (Read-Eval-Print-Loop)
-  runs each line as you type it, so a bare expression just evaluates. Try editing
-  the string and pressing Enter:
-</p>
+<p><T id="tutorial.helloKex.everyKexProgramHas" /></p>
 <Code code={`"Hello, world!"`} repl />
-<p>
-  In the next line it will also print out the type next to the value, which is <code
-    >String</code
-  > in this case.
-</p>
+<p><T id="tutorial.helloKex.inTheNextLine" /></p>
 
-<p>
-  You can call any function as if it were a method on its first argument. <code>x.f()</code> and <code>f(x)</code> mean exactly
-  the same thing. Kex has no separate methods, only functions.
-</p>
+<p><T id="tutorial.helloKex.youCanCallAny" /></p>
 
 <Code code={`"hello".reverse`} repl />
 
 <Code code={`reverse("hello")`} repl />
 
-<p>
-  Both print <code>"olleh"</code>. Use whichever is easier to
-  read.
-</p>
+<p><T id="tutorial.helloKex.bothPrintOllehUse" /></p>

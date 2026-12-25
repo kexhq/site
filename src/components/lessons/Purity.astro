@@ -1,31 +1,18 @@
 ---
 import Code from "~/components/Code.astro";
+import T from "~/components/T.astro";
 ---
 
-<h1>Purity</h1>
+<h1><T id="tutorial.purity.purity" /></h1>
 
-<p>
-  Functions in Kex are <strong>pure</strong> by default: the same input always yields
-  the same output, and calling them changes nothing about the outside world. So
-  you can understand a function without looking at the rest of the program.
-</p>
+<p><T id="tutorial.purity.functionsInKexAre" /></p>
 
-<p>
-  Anything with a side effect, like printing, reading a file or using the network,
-  has to go in a <code>foul</code> function. <em>Pure code cannot call foul code</em>,
-  and the type checker gives you an error if it tries.
-</p>
+<p><T id="tutorial.purity.anythingWithASide" /></p>
 
 <Code code={`IO.printLine("hello, effects")`} repl />
 
-<p>
-  The REPL's top level (and every <code>main</code>) is implicitly foul, so
-  you can print from here. In a real program it's best to keep the IO in a few
-  small <code>foul</code> functions and leave the rest pure.
-</p>
+<p><T id="tutorial.purity.theReplsTopLevel" /></p>
 
-<p>
-  Reading input is a side effect too. Click paste and answer the prompt:
-</p>
+<p><T id="tutorial.purity.readingInputIsA" /></p>
 
 <Code code={`IO.readLine`} repl />

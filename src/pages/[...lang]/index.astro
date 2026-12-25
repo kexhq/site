@@ -41,19 +41,21 @@ import { EXAMPLES, exampleFilename } from "~/data/examples";
 // compiler on the two programs shown in the comments of each file's section.
 import checkoutOut from "~/data/terminal/checkout.ansi?raw";
 import serverOut from "~/data/terminal/server.ansi?raw";
+import T from "~/components/T.astro";
+import { i18n, localePaths, type Key } from "~/i18n";
+
+export function getStaticPaths() {
+  return localePaths();
+}
+
+const { t, l } = i18n(Astro.url);
 
 const release = await latestRelease();
-// The page shows 0.4 code. Until 0.4.0 is out, say so next to the release.
-const [major = 0, minor = 0] = release.tag
-  .replace(/^v/, "")
-  .split(".")
-  .map(Number);
-const before04 = major === 0 && minor < 4;
 const bench = await benchData();
 const vsErlang = speedPhrase(bench.latest.erlang);
 const vsElixir = speedPhrase(bench.latest.elixir);
-const slowerThanErlang = bench.latest.benchmarks.filter(
-  (b) => b.erlang >= 1.03,
+const slowerThanElixir = bench.latest.benchmarks.filter(
+  (b) => b.elixir >= 1.03,
 ).length;
 const run = (command: string, output: string) =>
   `$ ${command}\n${output.replace(/\n+$/, "")}`;
@@ -75,7 +77,7 @@ const showcase = (slug: string) => {
   return ex;
 };
 // The same examples as on /examples, under the homepage's shorter titles.
-const gallery = (slug: string, title?: string) => {
+const gallery = (slug: string, title?: Key) => {
   const ex = EXAMPLES.find((e) => e.slug === slug);
   if (!ex?.output) throw new Error(`Missing example or output: ${slug}`);
   return {
@@ -91,8 +93,8 @@ const gallery = (slug: string, title?: string) => {
 // A short example first; the typed server has its own section below.
 const examples = [
   showcase("pattern-matching"),
-  { ...hello, output: hello.output, blurb: "That’s the whole program." },
-  gallery("christmas", "Dates"),
+  { ...hello, output: hello.output, blurb: "home.thatsTheWholeProgram" as const },
+  gallery("christmas", "home.showcase.dates"),
   gallery("orders"),
   gallery("kettle"),
   gallery("tab"),
@@ -102,26 +104,26 @@ const examples = [
   gallery("brew"),
   {
     slug: "typed-server",
-    blurb: "",
-    title: "Typed server",
+    blurb: "" as const,
+    title: "home.showcase.typedServer" as const,
     code: SERVER_KEX,
     output: `1\n2\n["milk", "coffee"]`,
     source: "",
   },
   {
     slug: "rodolfo",
-    title: "Web server",
+    title: "home.showcase.webServer" as const,
     source: "rodolfo.kex",
     code: rodolfo,
     output: "",
-    blurb: "",
+    blurb: "" as const,
   },
 ];
 ---
 
 <BaseLayout
-  title="Kex — Pragmatically functional."
-  description="Kex is a statically typed functional language for the BEAM. Explore pattern matching, units of measure and typed OTP servers in your browser."
+  title={t("home.kexPragmaticallyFunctional")}
+  description={t("home.kexIsAStatically")}
 >
   <div class="home">
     <!-- ===================== HERO ===================== -->
@@ -139,35 +141,25 @@ const examples = [
               class="w-full h-auto"
             />
           </picture>
-          <h1>
-            Pragmatically
-            <br />
-            functional.
-          </h1>
-          <p>
-            Kex reads like Ruby and runs on the BEAM. The compiler checks types
-            and side effects, right down to the messages you send between
-            processes.
-          </p>
+          <h1><T id="home.pragmaticallyFunctional" /></h1>
+          <p><T id="home.kexReadsLikeRuby" /></p>
           <InstallCommand />
           <div class="start">
-            <a href="/playground" class="install-link">
-              Try it in the browser
+            <a href={l("/playground")} class="install-link">
+              {t("home.tryItInThe")}
             </a>
             <a href={guideHome} class="link">
-              Read the guide
+              {t("home.readTheGuide")}
             </a>
           </div>
           <div class="release">
-            Latest release{" "}
-            <a href={release.url} data-release-url data-release-tag>{release.tag}</a>{before04 && (
-              <>. The examples on this page are for Kex 0.4, coming soon.</>
-            )}
+            {t("home.latestRelease")}{" "}
+            <a href={release.url} data-release-url data-release-tag>{release.tag}</a>
           </div>
         </div>
 
         <div data-showcase>
-          <div class="picks" role="tablist" aria-label="Examples">
+          <div class="picks" role="tablist" aria-label={t("home.examples")}>
             {examples.map((ex, i) => (
               <button
                 type="button"
@@ -178,7 +170,7 @@ const examples = [
                 tabindex={i === 0 ? "0" : "-1"}
                 data-showcase-tab={ex.slug}
               >
-                {ex.title}
+                {t(ex.title)}
               </button>
             ))}
           </div>
@@ -207,30 +199,18 @@ const examples = [
                 {
                   <p class="caption">
                     {ex.slug === "typed-server" ? (
-                      <>
-                        An OTP server whose calls are type-checked.{" "}
-                        <a class="link" href="#genserver">
-                          Compare the Elixir and Erlang versions.
-                        </a>
-                      </>
+                      <T id="home.anOtpServerWhose" a={{ class: "link", href: "#genserver" }} />
                     ) : ex.slug === "rodolfo" ? (
-                      <>
-                        Run this locally with{" "}
-                        <a
-                          class="link"
-                          href="https://github.com/kexhq/rodolfo#installing-as-a-tey-package"
-                        >Rodolfo</a>. A request to <code>/hello/Ada</code> returns{" "}
-                        <code>Hello, Ada!</code>
-                      </>
+                      <T id="home.runThisLocallyWith" a={{ class: "link", href: "https://github.com/kexhq/rodolfo#installing-as-a-tey-package" }} />
                     ) : ex.source ? (
                       <>
-                        {ex.blurb}{" "}
+                        {ex.blurb && t(ex.blurb)}{" "}
                         <a class="link" href={repoBlob(ex.source)}>
                           {ex.source}
                         </a>
                       </>
                     ) : (
-                      ex.blurb
+                      ex.blurb && t(ex.blurb)
                     )}
                   </p>
                 }
@@ -245,89 +225,38 @@ const examples = [
     <section class="bg-honey border-y border-[var(--color-line)]">
       <div class="container-page py-12 sm:py-16 why">
         <div>
-          <h2 class="sec-h2">Why Kex?</h2>
+          <h2 class="sec-h2"><T id="home.whyKex" /></h2>
           <div class="prose-block mt-6">
-            <p>
-              A Kex function's signature tells you most of what it can do. If it
-              isn't marked <code>foul</code>, it can't touch files, the clock or
-              the network, and neither can anything it calls. The compiler
-              checks this, so you don't have to follow the calls yourself. That
-              helps most when you're reading code you didn't write, including
-              code an AI assistant wrote for you.
-            </p>
-            <p>
-              Kex compiles to BEAM bytecode. It runs in ordinary processes and
-              supervision trees, next to Erlang and Elixir code, and calls their
-              libraries directly.
-            </p>
+            <p><T id="home.aKexFunctionsSignature" /></p>
+            <p><T id="home.kexCompilesToBeam" /></p>
           </div>
         </div>
         <div>
-          <h3 class="sub-h3">What comes with it</h3>
+          <h3 class="sub-h3"><T id="home.whatComesWithIt" /></h3>
           <dl class="tools mt-3">
             <div>
-              <dt>
-                <a class="link" href="#editor">
-                  Language server
-                </a>
-              </dt>
-              <dd>
-                Completion, types on hover, renaming and a test explorer in VS
-                Code.
-              </dd>
+              <dt><T id="home.languageServer" a={{ class: "link", href: "#editor" }} /></dt>
+              <dd><T id="home.completionTypesOnHover" /></dd>
             </div>
             <div>
-              <dt>
-                <a class="link" href="/repl">
-                  REPL
-                </a>
-              </dt>
-              <dd>Shows the type of every result.</dd>
+              <dt><T id="home.repl" a={{ class: "link", href: l("/repl") }} /></dt>
+              <dd><T id="home.showsTheTypeOf" /></dd>
             </div>
             <div>
-              <dt>
-                <a class="link" href={guide.testing}>
-                  Test runner
-                </a>
-              </dt>
-              <dd>
-                Specs, with mocks for the filesystem, environment, clock and
-                network.
-              </dd>
+              <dt><T id="home.testRunner" a={{ class: "link", href: guide.testing }} /></dt>
+              <dd><T id="home.specsWithMocksFor" /></dd>
             </div>
             <div>
-              <dt>
-                <a class="link" href={guide.networking}>
-                  Standard library
-                </a>
-              </dt>
-              <dd>
-                HTTP client and server, WebSockets, TCP, UDP, TLS and DNS.
-              </dd>
+              <dt><T id="home.standardLibrary" a={{ class: "link", href: guide.networking }} /></dt>
+              <dd><T id="home.httpClientAndServer" /></dd>
             </div>
             <div>
-              <dt>
-                <a class="link" href={guide.elixir}>
-                  Erlang and Elixir
-                </a>
-              </dt>
-              <dd>
-                Call any module as <code>BEAM.lists</code> or{" "}
-                <code>BEAM.Elixir.Enum</code>. Kex nodes cluster like any BEAM
-                node.
-              </dd>
+              <dt><T id="home.erlangAndElixir" a={{ class: "link", href: guide.elixir }} /></dt>
+              <dd><T id="home.callAnyModuleAs" /></dd>
             </div>
             <div>
-              <dt>
-                <a class="link" href="#agents">
-                  Coding agents
-                </a>
-              </dt>
-              <dd>
-                <code>kex --skill</code> prints a guide written for them, and{" "}
-                <code>kex --check --json</code> gives them diagnostics they can
-                act on.
-              </dd>
+              <dt><T id="home.codingAgents" a={{ class: "link", href: "#agents" }} /></dt>
+              <dd><T id="home.kexSkillPrintsA" /></dd>
             </div>
           </dl>
         </div>
@@ -338,18 +267,12 @@ const examples = [
     <section>
       <div class="container-page py-12 sm:py-16">
         <div class="split">
-          <h2 class="sec-h2">Pure and foul</h2>
-          <p class="sec-lead">
-            A function that reads a file, the clock or the network has to say
-            so: it's <code>foul</code>. Here's what that means when a small
-            change sneaks one in.
-          </p>
+          <h2 class="sec-h2"><T id="home.pureAndFoul" /></h2>
+          <p class="sec-lead"><T id="home.aFunctionThatReads" /></p>
         </div>
         <div class="story mt-8">
           <div class="split">
-          <p class="caption">
-            A checkout adds up prices. Same prices in, same total out:
-          </p>
+          <p class="caption"><T id="home.aCheckoutAddsUp" /></p>
           <Code
             code={CHECKOUT_BEFORE}
             file="checkout.kex"
@@ -358,10 +281,7 @@ const examples = [
           </div>
 
           <div class="split">
-          <p class="caption">
-            Then the café wants a happy hour, and someone reads the clock inside{" "}
-            <code>total</code>:
-          </p>
+          <p class="caption"><T id="home.thenTheCafWants" /></p>
           <div class="min-w-0">
           <Code
             code={CHECKOUT_AFTER}
@@ -379,17 +299,8 @@ const examples = [
 
           <div class="split">
           <div>
-          <p class="caption">
-            Change <code>let</code> to <code>foul</code> and it compiles. Now
-            the signature says <code>total</code> reads the outside world, and
-            anything that calls it has to be <code>foul</code> too, all the way
-            up.
-          </p>
-          <p class="caption">
-            Testing it needs no mocking library. <code>with</code> swaps in a
-            stopped clock for one block, and the code under test is the code you
-            ship:
-          </p>
+          <p class="caption"><T id="home.changeLetToFoul" /></p>
+          <p class="caption"><T id="home.testingItNeedsNo" /></p>
           </div>
           <Code
             code={CHECKOUT_SPEC}
@@ -402,13 +313,7 @@ const examples = [
           </div>
 
           <div class="split">
-          <p class="caption after">
-            The compiler checks more than effects: exhaustive matches, units of
-            measure and{" "}
-            <a class="link" href={oops("KEXEC-0054")}>regular expression literals</a>, among
-            others. Every diagnostic has a page on{" "}
-            <a class="link" href={OOPS}>oops.kex.run</a>.
-          </p>
+          <p class="caption after"><T id="home.theCompilerChecksMore" a={{ class: "link", href: oops("KEXEC-0054") }} a2={{ class: "link", href: OOPS }} /></p>
           </div>
         </div>
       </div>
@@ -422,14 +327,8 @@ const examples = [
     >
       <div class="container-page py-12 sm:py-16">
       <div class="split">
-        <h2 class="sec-h2">A shopping list in three languages</h2>
-        <p class="sec-lead">
-          A <code>serving</code> block turns a Kex record into an OTP server,
-          and each <code>slot</code> is a message it accepts. The list only
-          takes strings: change <code>"coffee"</code> to <code>42</code> and the
-          Kex version stops compiling. The Elixir and Erlang versions accept it
-          and put a number in the list.
-        </p>
+        <h2 class="sec-h2"><T id="home.aShoppingListIn" /></h2>
+        <p class="sec-lead"><T id="home.aServingBlockTurns" /></p>
       </div>
       <div class="compare mt-8">
         <div class="min-w-0">
@@ -441,9 +340,7 @@ const examples = [
             file="shopping_list.kex"
             openInPlayground={{ code: SERVER_KEX, name: "shopping_list.kex" }}
           />
-          <p class="caption mt-6">
-            With <code>42</code> instead of <code>"coffee"</code> (<a class="link" href={oops("KEXET-0491")}>KEXET-0491</a>):
-          </p>
+          <p class="caption mt-6"><T id="home.with42InsteadOf" a={{ class: "link", href: oops("KEXET-0491") }} /></p>
           <div class="wrap-out">
             <Code
               code={run("kex groceries.kex", serverOut)}
@@ -452,16 +349,11 @@ const examples = [
               openInPlayground={null}
             />
           </div>
-          <p class="caption">
-            The last line is <code>add</code> as the caller sees it. Every call
-            returns a <code>Result</code>, because the server might have stopped
-            or might not answer in time, and the compiler makes you deal with
-            that too.
-          </p>
+          <p class="caption"><T id="home.theLastLineIs" /></p>
         </div>
         <span class="vs">vs</span>
         <div class="min-w-0 others">
-          <div class="col-head" role="group" aria-label="Show the server in">
+          <div class="col-head" role="group" aria-label={t("home.showTheServerIn")}>
             <div class="picks">
               <button
                 type="button"
@@ -504,14 +396,8 @@ const examples = [
     <section id="editor" class="border-t border-[var(--color-line)]">
       <div class="container-page py-12 sm:py-16 split">
         <div>
-          <h2 class="sec-h2">In your editor</h2>
-          <p class="sec-lead mt-4">
-            Install{" "}
-            <a class="link" href={VSCODE}>Kex for VS Code</a> or the{" "}
-            <a class="link" href={NEOVIM}>Neovim plugin</a> and the language
-            server gives you errors, types on hover and completion as you type.
-            Other editors can run it with <code>kex --lsp</code>.
-          </p>
+          <h2 class="sec-h2"><T id="home.inYourEditor" /></h2>
+          <p class="sec-lead mt-4"><T id="home.installKexForVs" a={{ class: "link", href: VSCODE }} a2={{ class: "link", href: NEOVIM }} /></p>
         </div>
         <div class="min-w-0">
           <LspDemo />
@@ -524,19 +410,12 @@ const examples = [
       <div class="container-page py-12 sm:py-16 split">
         <div class="agent-head">
           <div>
-          <h2 class="sec-h2">With Claude Code</h2>
-          <p class="sec-lead mt-4">
-            The{" "}
-            <a class="link" href={CLAUDE_PLUGIN}>kex plugin</a> gives Claude
-            Code the guide to writing Kex that the
-            compiler carries, as a skill, and the language server for
-            <code>.kex</code> files. Other agents can read the same guide with{" "}
-            <code>kex --skill</code>.
-          </p>
+          <h2 class="sec-h2"><T id="home.withClaudeCode" /></h2>
+          <p class="sec-lead mt-4"><T id="home.theKexPluginGives" a={{ class: "link", href: CLAUDE_PLUGIN }} /></p>
           </div>
           <InstallCommand
             command={"/plugin marketplace add kexhq/kex\n/plugin install kex@kexhq"}
-            note="Run these in Claude Code to install the plugin."
+            note={t("home.runTheseInClaude")}
           />
         </div>
         <div class="min-w-0">
@@ -551,14 +430,15 @@ const examples = [
         <div>
           <h2 class="sec-h2">
             {vsErlang.word === "faster" && vsElixir.word === "faster"
-              ? "Faster than Erlang and Elixir, on average"
-              : "Benchmarks"}
+              ? t("home.fasterThanErlangAnd")
+              : t("home.benchmarks")}
           </h2>
-          {slowerThanErlang > 0 && (
+          {slowerThanElixir > 0 && (
             <p class="sec-lead mt-4">
-              Averaged over the whole suite. {slowerThanErlang} of the{" "}
-              {bench.latest.benchmarks.length} programs are still slower than in
-              Erlang; they're at the bottom of the chart.
+              {t("home.averagedOverTheWhole", {
+                slower: slowerThanElixir,
+                n: bench.latest.benchmarks.length,
+              })}
             </p>
           )}
         </div>
@@ -570,39 +450,37 @@ const examples = [
 
     <!-- ===================== TOOLS ===================== -->
     <section class="container-page py-12 sm:py-16">
-      <h2 class="sec-h2">Built with Kex</h2>
+      <h2 class="sec-h2"><T id="home.builtWithKex" /></h2>
       <div class="projects mt-8">
         <div>
-          <a class="link" href="/install">
+          <a class="link" href={l("/install")}>
             Tey
           </a>
-          <p>
-            Installs Kex, switches compiler versions and manages dependencies.
-          </p>
+          <p><T id="home.installsKexSwitchesCompiler" /></p>
         </div>
         <div>
           <a class="link" href="https://github.com/kexhq/metro">
             Metro
           </a>
-          <p>
-            A full-stack web framework with live pages, validation and
-            authentication.
-          </p>
+          <p><T id="home.aFullStackWeb" /></p>
         </div>
         <div>
           <a class="link" href="https://github.com/kexhq/harmat">
             Harmat
           </a>
-          <p>
-            A typed query builder with migrations. The same code runs on SQLite
-            and PostgreSQL.
-          </p>
+          <p><T id="home.aTypedQueryBuilder" /></p>
         </div>
         <div>
           <a class="link" href="https://github.com/kexhq/rodolfo">
             Rodolfo
           </a>
-          <p>A small web framework inspired by Sinatra.</p>
+          <p><T id="home.aSmallWebFramework" /></p>
+        </div>
+        <div>
+          <a class="link" href="https://github.com/kexhq/kv86">
+            kv86
+          </a>
+          <p><T id="home.anI386PcEmulator" /></p>
         </div>
       </div>
     </section>
@@ -611,17 +489,14 @@ const examples = [
     <section class="bg-honey border-t border-[var(--color-line)]">
       <div class="container-page py-14 sm:py-20 closing">
         <div>
-          <h2 class="sec-h2">Give Kex a try.</h2>
-          <p class="sec-lead mt-4">
-            The playground runs in your browser, nothing to install. When you
-            want it locally, one command does it.
-          </p>
+          <h2 class="sec-h2"><T id="home.giveKexATry" /></h2>
+          <p class="sec-lead mt-4"><T id="home.thePlaygroundRunsIn" /></p>
           <div class="start mt-7">
-            <a href="/playground" class="install-link">
-              Try it in the browser
+            <a href={l("/playground")} class="install-link">
+              {t("home.tryItInThe")}
             </a>
             <a class="link" href={overview}>
-              Read the overview
+              {t("home.readTheOverview")}
             </a>
           </div>
         </div>
@@ -629,7 +504,7 @@ const examples = [
           <InstallCommand />
           <InstallCommand
             command={"brew tap kexhq/tey\nbrew install kexhq/tey/tey"}
-            note="Or with Homebrew, which also installs Tey to switch between Kex versions."
+            note={t("home.orWithHomebrewWhich")}
           />
         </div>
       </div>
@@ -1182,7 +1057,7 @@ const examples = [
   }
   @media (min-width: 1100px) {
     .projects {
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
     }
   }
   .projects > div {

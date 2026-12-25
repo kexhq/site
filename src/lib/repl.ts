@@ -9,6 +9,7 @@
 // normal bundled import) via a runtime dynamic import, so it's only ever
 // fetched by visitors who actually load this module.
 import "@xterm/xterm/css/xterm.css";
+import { tc } from "~/i18n/client";
 import type { Terminal as TerminalType } from "@xterm/xterm";
 
 // A truly native dynamic import, hidden from Vite's dev-time import-analysis
@@ -286,7 +287,7 @@ export async function mountRepl(
         stdinNeedsPrompt = true;
         return null;
       }
-      const result = window.prompt("Input:");
+      const result = window.prompt(tc("client.input"));
       if (result === null) return null; // user cancelled — real EOF
       stdinBuffer = Array.from(result + "\n", (c) => c.charCodeAt(0));
     }
@@ -306,7 +307,7 @@ export async function mountRepl(
     term.write((await session.banner()).replace(/\n/g, "\r\n"));
   } catch (err) {
     onStatus?.("error");
-    term.writeln("\x1b[31mfailed to load the kex interpreter.\x1b[0m");
+    term.writeln(`\x1b[31m${tc("client.failedToLoadThe")}\x1b[0m`);
     term.writeln(String(err instanceof Error ? err.message : err));
     return {
       destroy() {

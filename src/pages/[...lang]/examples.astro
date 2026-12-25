@@ -4,6 +4,14 @@ import BaseLayout from "~/layouts/BaseLayout.astro";
 import Code from "~/components/Code.astro";
 import { EXAMPLES, exampleFilename } from "~/data/examples";
 import { repoBlob } from "~/data/site";
+import T from "~/components/T.astro";
+import { i18n, localePaths } from "~/i18n";
+
+export function getStaticPaths() {
+  return localePaths();
+}
+
+const { t } = i18n(Astro.url);
 
 const categories = ["Basics", "Types", "Control", "Effects", "DSL"] as const;
 const grouped = categories
@@ -15,11 +23,11 @@ const grouped = categories
 ---
 
 <BaseLayout
-  title="Examples | Kex"
-  description="A tour of Kex through runnable examples"
+  title={t("examples.examplesKex")}
+  description={t("examples.aTourOfKex2")}
 >
-  <PageHead title="Examples">
-    <p>A tour of Kex through short, self-contained snippets</p>
+  <PageHead title={t("examples.examples")}>
+    <p><T id="examples.aTourOfKex" /></p>
   </PageHead>
 
   <section class="container-page pt-8 pb-16">
@@ -28,9 +36,7 @@ const grouped = categories
         data-filter="all"
         class="filter-pill"
         aria-pressed="true"
-      >
-        All
-      </button>
+      ><T id="examples.all" /></button>
       {
         categories.map((c) => (
           <button
@@ -38,7 +44,7 @@ const grouped = categories
             class="filter-pill"
             aria-pressed="false"
           >
-            {c}
+            {t(`examples.category.${c}`)}
           </button>
         ))
       }
@@ -50,10 +56,10 @@ const grouped = categories
           <div class="example-group" data-category={g.category}>
             <div class="mb-7 flex items-baseline justify-between gap-4 border-b border-[var(--color-line)] pb-3">
               <h2 class="text-[28px] font-semibold tracking-[-0.02em] text-[var(--color-accent-strong)]">
-                {g.category}
+                {t(`examples.category.${g.category}`)}
               </h2>
               <span class="text-[14px] text-[var(--color-muted)]">
-                {g.items.length} {g.items.length === 1 ? "example" : "examples"}
+                {t(g.items.length === 1 ? "examples.countOne" : "examples.count", { n: g.items.length })}
               </span>
             </div>
             <div class="space-y-16">
@@ -66,10 +72,10 @@ const grouped = categories
                   <div class="grid gap-6 lg:grid-cols-12 lg:gap-10">
                     <div class="lg:col-span-4">
                       <h3 class="text-[20px] font-semibold tracking-[-0.01em] text-[var(--color-ink)]">
-                        {ex.title}
+                        {t(ex.title)}
                       </h3>
                       <p class="mt-2 text-[16px] leading-relaxed text-[var(--color-ink-soft)]">
-                        {ex.tagline}
+                        {t(ex.tagline)}
                       </p>
                       {ex.slug !== "router" && <a
                         href={repoBlob(ex.source)}

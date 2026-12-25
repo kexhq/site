@@ -2,6 +2,14 @@
 import PageHead from "~/components/PageHead.astro";
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import { EXAMPLES } from "~/data/examples";
+import T from "~/components/T.astro";
+import { i18n, localePaths } from "~/i18n";
+
+export function getStaticPaths() {
+  return localePaths();
+}
+
+const { t } = i18n(Astro.url);
 
 const categories = ["Basics", "Types", "Control", "Effects", "DSL"] as const;
 const grouped = categories
@@ -13,11 +21,11 @@ const grouped = categories
 ---
 
 <BaseLayout
-  title="Playground | Kex"
-  description="Write, run and share Kex programs in your browser. Nothing to install."
+  title={t("playground.playgroundKex")}
+  description={t("playground.writeRunAndShare2")}
 >
-  <PageHead title="Playground" tight>
-    <p>Write, run and share Kex programs, on the real interpreter</p>
+  <PageHead title={t("playground.playground")} tight>
+    <p><T id="playground.writeRunAndShare" /></p>
   </PageHead>
 
   <section class="container-page pt-6 pb-12">
@@ -26,18 +34,18 @@ const grouped = categories
       class="flex flex-wrap items-center gap-2 border border-[var(--color-line)] bg-[var(--color-bg)] rounded-t-2xl border-b-0 px-3 py-2.5"
     >
       <label class="relative inline-flex min-w-0 max-w-full items-center">
-        <span class="sr-only">Open an example</span>
+        <span class="sr-only"><T id="playground.openAnExample" /></span>
         <select
           id="pg-examples"
           class="max-w-full appearance-none sm:max-w-[16rem] rounded-lg border border-[var(--color-line)] bg-[var(--color-bg)] py-1.5 pl-3 pr-8 font-mono text-[12.5px] text-[var(--color-ink-soft)] transition-colors hover:border-[var(--color-line-strong)] focus:border-[var(--color-accent)] focus:outline-none"
-          aria-label="Open an example"
+          aria-label={t("playground.openAnExample")}
         >
-          <option value="">Open example…</option>
+          <option value="">{t("playground.openExample")}</option>
           {
             grouped.map((g) => (
-              <optgroup label={g.category}>
+              <optgroup label={t(`examples.category.${g.category}`)}>
                 {g.items.map((ex) => (
-                  <option value={ex.slug}>{ex.title}</option>
+                  <option value={ex.slug}>{t(ex.title)}</option>
                 ))}
               </optgroup>
             ))
@@ -63,14 +71,14 @@ const grouped = categories
       <div
         class="flex items-center overflow-hidden rounded-lg border border-[var(--color-line)]"
         role="group"
-        aria-label="Editor layout"
+        aria-label={t("playground.editorLayout")}
       >
         <button
           type="button"
           data-layout-btn="stacked"
           aria-pressed="true"
           class="inline-flex h-[34px] w-9 items-center justify-center text-[var(--color-faint)] transition-colors hover:bg-[var(--color-bg-subtle)] aria-pressed:bg-[var(--color-ink)] aria-pressed:text-[var(--color-bg)]"
-          title="Stacked — output below editor"
+          title={t("playground.stackedOutputBelowEditor")}
         >
           <svg
             width="14"
@@ -94,7 +102,7 @@ const grouped = categories
           data-layout-btn="side"
           aria-pressed="false"
           class="inline-flex h-[34px] w-9 items-center justify-center text-[var(--color-faint)] transition-colors hover:bg-[var(--color-bg-subtle)] aria-pressed:bg-[var(--color-ink)] aria-pressed:text-[var(--color-bg)]"
-          title="Side-by-side — output next to editor"
+          title={t("playground.sideBySideOutput")}
         >
           <svg
             width="14"
@@ -127,7 +135,7 @@ const grouped = categories
           fill="currentColor"
           aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg
         >
-        Run
+        {t("playground.run")}
         <span
           class="ml-1 hidden rounded bg-white/15 px-1 py-0.5 text-[10px] font-normal sm:inline"
           >⌘↵</span
@@ -138,7 +146,7 @@ const grouped = categories
         type="button"
         id="pg-save"
         class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-line)] px-3 py-1.5 font-mono text-[12.5px] font-semibold text-[var(--color-ink-soft)] transition-colors hover:border-[var(--color-line-strong)] hover:bg-[var(--color-bg-subtle)]"
-        title="Save the current buffer as a new program"
+        title={t("playground.saveTheCurrentBuffer")}
       >
         <svg
           width="12"
@@ -155,7 +163,7 @@ const grouped = categories
           ></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline
             points="7 3 7 8 15 8"></polyline></svg
         >
-        <span data-save-label>Save as new</span>
+        <span data-save-label><T id="playground.saveAsNew" /></span>
       </button>
 
       <button
@@ -177,7 +185,7 @@ const grouped = categories
           ></circle><circle cx="18" cy="19" r="3"></circle><path
             d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path></svg
         >
-        <span data-share-label>Share</span>
+        <span data-share-label><T id="playground.share" /></span>
       </button>
 
       <button
@@ -199,14 +207,13 @@ const grouped = categories
             d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"
           ></path></svg
         >
-        Clear
+        {t("playground.clear")}
       </button>
 
       <span
         id="pg-status"
         class="ml-auto rounded-full bg-[var(--color-bg-muted)] px-2 py-0.5 font-mono text-[10.5px] text-[var(--color-faint)]"
-        >loading…</span
-      >
+        ><T id="playground.loading" /></span>
     </div>
 
     <!-- Tab bar — one tab per saved program (persisted) plus any transient
@@ -216,14 +223,14 @@ const grouped = categories
       id="pg-tabs"
       class="flex items-stretch gap-1 border border-[var(--color-line)] border-b-0 bg-[var(--color-bg)] px-2 pt-1.5 overflow-x-auto"
       role="tablist"
-      aria-label="Programs"
+      aria-label={t("playground.programs")}
     >
       <button
         type="button"
         id="pg-new-tab"
         class="pg-tab-new shrink-0 self-center rounded-md border border-dashed border-[var(--color-line-strong)] px-2.5 py-1 font-mono text-[13px] leading-none text-[var(--color-faint)] transition-colors hover:border-solid hover:text-[var(--color-ink-soft)]"
-        title="New program"
-        aria-label="New program">+</button
+        title={t("playground.newProgram")}
+        aria-label={t("playground.newProgram")}>+</button
       >
     </div>
 
@@ -246,13 +253,13 @@ const grouped = categories
         <div
           class="flex items-center justify-between border-b border-[var(--color-code-border)] px-4 py-2 font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#6b6b80]"
         >
-          <span>output</span>
-          <span data-run-indicator class="hidden text-[#f0c987]">running…</span>
+          <span><T id="playground.output" /></span>
+          <span data-run-indicator class="hidden text-[#f0c987]"><T id="playground.running" /></span>
         </div>
         <pre
           id="pg-output"
           data-state="idle"
-          class="scroll-slim m-0 flex-1 overflow-auto px-4 py-4 font-mono text-[13px] leading-[1.6] text-[#c9e0a0]"><code>(idle — press Run)</code></pre>
+          class="scroll-slim m-0 flex-1 overflow-auto px-4 py-4 font-mono text-[13px] leading-[1.6] text-[#c9e0a0]"><code>{t("playground.idlePressRun")}</code></pre>
       </div>
     </div>
 
@@ -271,10 +278,154 @@ const grouped = categories
         class="rounded border border-[var(--color-line)] bg-[var(--color-bg-muted)] px-1.5 py-0.5 font-mono text-[11px]"
         >Enter</kbd
       >
-      to run · saved tabs persist · Share copies a link.
+      {t("playground.toRunSavedTabs")}
     </p>
   </section>
 </BaseLayout>
+
+<style is:global>
+  #pg-output[data-state="error"] {
+    color: #e0a0a0;
+  }
+  #pg-output[data-state="idle"] {
+    color: #6b6b80;
+    font-style: italic;
+  }
+  /* Layout: default is stacked (editor on top, output below).
+     `data-layout="side"` puts them side-by-side on large screens; mobile
+     always stacks since there's no room for two columns. */
+  #pg-split {
+    grid-template-columns: 1fr;
+  }
+  #pg-editor-pane {
+    border-bottom: 1px solid var(--color-code-border);
+  }
+  /* Draggable split handle between editor and output. Hidden in stacked
+     mode; visible only in side-by-side (desktop). The grid ratio is set
+     inline by JS (not via CSS custom properties — browsers reject var()
+     attached to the fr unit). */
+  #pg-split-handle {
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    #pg-split[data-layout="side"] {
+      grid-template-columns: 1fr 8px 1fr;
+    }
+    #pg-split[data-layout="side"] > * {
+      min-width: 0;
+    }
+    #pg-split[data-layout="side"] #pg-editor-pane {
+      border-bottom: 0;
+    }
+    #pg-split[data-layout="side"] #pg-split-handle {
+      display: block;
+      cursor: col-resize;
+      background: linear-gradient(
+        to right,
+        var(--color-code-bg) 0%,
+        var(--color-code-bg) 45%,
+        var(--color-code-border) 45%,
+        var(--color-code-border) 55%,
+        var(--color-code-bg) 55%,
+        var(--color-code-bg) 100%
+      );
+    }
+    #pg-split[data-layout="side"] #pg-split-handle:hover,
+    #pg-split[data-layout="side"] #pg-split-handle.dragging {
+      background: linear-gradient(
+        to right,
+        var(--color-code-bg) 0%,
+        var(--color-code-bg) 32%,
+        var(--color-accent) 32%,
+        var(--color-accent) 68%,
+        var(--color-code-bg) 68%,
+        var(--color-code-bg) 100%
+      );
+    }
+  }
+
+  /* Tab styling. Tabs sit on the toolbar's bottom edge and visually connect
+     to the active editor pane (active tab's bottom border disappears into
+     the editor below). */
+  .pg-tab {
+    position: relative;
+    top: 1px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px 5px 10px;
+    border: 1px solid var(--color-line);
+    border-radius: 6px 6px 0 0;
+    background: var(--color-bg-subtle);
+    color: var(--color-ink-soft);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1;
+    cursor: pointer;
+    user-select: none;
+    max-width: 220px;
+    flex-shrink: 0;
+  }
+  .pg-tab:hover {
+    background: var(--color-bg-muted);
+  }
+  .pg-tab[aria-selected="true"] {
+    background: var(--color-code-bg);
+    color: #e9e0cf;
+    border-color: var(--color-code-border);
+    z-index: 1;
+  }
+  /* Transient marker: a small dot before the name so unsaved tabs are
+     distinguishable at a glance. Active transient gets the accent color. */
+  .pg-tab[data-transient="true"]::before {
+    content: "●";
+    color: var(--color-faint);
+    font-size: 8px;
+    line-height: 1;
+  }
+  .pg-tab[data-transient="true"][aria-selected="true"]::before {
+    color: #f0c987;
+  }
+  .pg-tab[data-transient="true"] .pg-tab-name {
+    font-style: italic;
+  }
+
+  .pg-tab-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 150px;
+    display: inline-block;
+  }
+  .pg-tab-name[contenteditable="true"] {
+    /* Inline rename mode. Outline replaces the text-overflow ellipsis clip
+       so the full text is editable. */
+    outline: 1px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+    padding: 0 2px;
+    max-width: none;
+  }
+
+  .pg-tab-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border: 0;
+    background: none;
+    color: inherit;
+    opacity: 0.45;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+  }
+  .pg-tab-close:hover {
+    opacity: 1;
+  }
+</style>
 
 <style is:global>
   #pg-output[data-state="error"] {
@@ -437,6 +588,10 @@ const grouped = categories
   } from "~/lib/playground-store";
   import { encodeCodeHash, readCodeFromHash, replaceHash } from "~/lib/share";
   import { EXAMPLES, exampleFilename } from "~/data/examples";
+  import { tc } from "~/i18n/client";
+
+  const IDLE = tc("client.idlePressRun");
+  const UNTITLED = tc("client.untitled");
 
   // ---------------------------------------------------------------------------
   // Element handles
@@ -490,9 +645,9 @@ const grouped = categories
 
   /** Picks the next "Untitled" / "Untitled N" name based on existing tabs. */
   function nextUntitledName(): string {
-    const matching = tabs.filter((t) => /^Untitled(\s\d+)?$/.test(t.name));
-    if (matching.length === 0) return "Untitled";
-    return `Untitled ${matching.length + 1}`;
+    const matching = tabs.filter((t) => t.name === UNTITLED || /^\s\d+$/.test(t.name.replace(UNTITLED, "")));
+    if (matching.length === 0) return UNTITLED;
+    return `${UNTITLED} ${matching.length + 1}`;
   }
 
   // ---------------------------------------------------------------------------
@@ -601,7 +756,7 @@ const grouped = categories
       li.dataset.transient = String(tab.isTransient);
       li.setAttribute("aria-selected", String(tab.id === activeTabId));
       li.className = "pg-tab pg-tab-btn shrink-0";
-      li.title = tab.isTransient ? `${tab.name} (unsaved)` : tab.name;
+      li.title = tab.isTransient ? tc("client.nameUnsaved", { name: tab.name }) : tab.name;
 
       const name = document.createElement("span");
       name.className = "pg-tab-name";
@@ -612,7 +767,7 @@ const grouped = categories
       close.type = "button";
       close.className = "pg-tab-close";
       close.dataset.closeId = tab.id;
-      close.setAttribute("aria-label", `Close ${tab.name}`);
+      close.setAttribute("aria-label", tc("client.closeName", { name: tab.name }));
       close.textContent = "×";
       li.appendChild(close);
 
@@ -673,7 +828,7 @@ const grouped = categories
         name: nextUntitledName(),
         isTransient: true,
         code: STARTER_CODE,
-        output: { text: "(idle — press Run)", state: "idle" },
+        output: { text: IDLE, state: "idle" },
       },
     ];
     return id;
@@ -696,11 +851,12 @@ const grouped = categories
     const isPristineTransient =
       tab.isTransient && (code.trim().length === 0 || code === STARTER_CODE);
     if (!isPristineTransient) {
-      const verb = tab.isTransient ? "Discard" : "Delete";
-      const name = tab.name || "this program";
+      const question = tab.isTransient
+        ? tc("client.discardNameThisCant", { name: tab.name })
+        : tc("client.deleteNameThisCant", { name: tab.name });
       // window.confirm for v1 — simple, accessible enough, no custom UI to
       // maintain. Can graduate to an inline confirm later.
-      if (!window.confirm(`${verb} "${name}"? This can't be undone.`)) {
+      if (!window.confirm(question)) {
         return;
       }
     }
@@ -747,7 +903,7 @@ const grouped = categories
     const name = source
       ? source.isTransient
         ? source.name
-        : `${source.name} copy`
+        : tc("client.nameCopy", { name: source.name })
       : nextUntitledName();
     const { program } = createProgram(name, code);
 
@@ -763,7 +919,7 @@ const grouped = categories
         name: program.name,
         isTransient: false,
         code: program.code,
-        output: source?.output ?? { text: "(idle — press Run)", state: "idle" },
+        output: source?.output ?? { text: IDLE, state: "idle" },
       },
     ];
 
@@ -803,7 +959,7 @@ const grouped = categories
 
     const commit = () => {
       nameSpan.contentEditable = "false";
-      const next = (nameSpan.textContent ?? "").trim() || "Untitled";
+      const next = (nameSpan.textContent ?? "").trim() || UNTITLED;
       nameSpan.textContent = next;
       tab.name = next;
       // Re-render to pick up the title attribute update + re-clamp.
@@ -861,7 +1017,7 @@ const grouped = categories
     name: p.name,
     isTransient: false,
     code: p.code,
-    output: { text: "(idle — press Run)", state: "idle" },
+    output: { text: IDLE, state: "idle" },
   }));
 
   let initialCode: string;
@@ -890,10 +1046,10 @@ const grouped = categories
           // Use the encoded filename if there was one, else "Shared". A
           // .kex suffix makes the tab feel like a real file (matching the
           // pattern from examples picked via the dropdown).
-          name: shared.name ?? "Shared",
+          name: shared.name ?? tc("client.shared"),
           isTransient: true,
           code: shared.code,
-          output: { text: "(idle — press Run)", state: "idle" },
+          output: { text: IDLE, state: "idle" },
         },
       ];
       initialCode = shared.code;
@@ -999,7 +1155,7 @@ const grouped = categories
       await navigator.clipboard.writeText(location.href);
       if (shareLabel) {
         const prev = shareLabel.textContent;
-        shareLabel.textContent = "Link copied!";
+        shareLabel.textContent = tc("client.linkCopied");
         setTimeout(() => {
           if (shareLabel) shareLabel.textContent = prev;
         }, 1600);
@@ -1040,12 +1196,12 @@ const grouped = categories
         name: exampleFilename(ex),
         isTransient: true,
         code,
-        output: { text: "(idle — press Run)", state: "idle" },
+        output: { text: IDLE, state: "idle" },
       },
     ];
     activeTabId = id;
     handle?.setValue(code, { silent: true });
-    outputEl.textContent = "(idle — press Run)";
+    outputEl.textContent = IDLE;
     outputEl.dataset.state = "idle";
     setActive(null);
     replaceHash(encodeCodeHash(code, exampleFilename(ex)));

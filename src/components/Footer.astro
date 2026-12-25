@@ -1,6 +1,10 @@
 ---
 import Logo from "./Logo.astro";
 import { REPO, OOPS, REPORT_BUG, DOCS, guidePage, repoBlob } from "~/data/site";
+import T from "~/components/T.astro";
+import { i18n } from "~/i18n";
+
+const { t, l } = i18n(Astro.url);
 const guide = { syntax: await guidePage("syntax"), types: await guidePage("types") };
 const year = new Date().getFullYear();
 ---
@@ -11,32 +15,22 @@ const year = new Date().getFullYear();
   <div class="container-page py-14">
     <div class="grid grid-cols-2 gap-10 md:grid-cols-5">
       <div class="col-span-2">
-        <a href="/" class="inline-flex"><Logo size={0} wordmark /></a>
+        <a href={l("/")} class="inline-flex"><Logo size={0} wordmark /></a>
         <p
           class="mt-4 max-w-xs text-[14px] leading-relaxed text-[var(--color-muted)]"
-        >
-          Type like Haskell, code like Ruby, scale like Erlang. Mutate when
-          needs be, immutable otherwise.
-        </p>
+        ><T id="footer.typeLikeHaskellCode" /></p>
       </div>
 
       <div>
         <h3
           class="font-mono text-[12px] uppercase tracking-[0.14em] text-[var(--color-faint)]"
-        >
-          Learn
-        </h3>
+        ><T id="footer.learn" /></h3>
         <ul class="mt-3 text-[14px] [&_a]:inline-block [&_a]:py-1.5">
+          <li><T id="footer.examples" a={{ class: "text-[var(--color-ink-soft)] transition-colors hover:text-[var(--color-accent-strong)]", href: l("/examples") }} /></li>
           <li>
             <a
               class="text-[var(--color-ink-soft)] transition-colors hover:text-[var(--color-accent-strong)]"
-              href="/examples">Examples</a
-            >
-          </li>
-          <li>
-            <a
-              class="text-[var(--color-ink-soft)] transition-colors hover:text-[var(--color-accent-strong)]"
-              href={`${DOCS}/`}>Docs</a
+              href={`${DOCS}/`}>{t("footer.docs")}</a
             >
           </li>
         </ul>
@@ -45,68 +39,34 @@ const year = new Date().getFullYear();
       <div>
         <h3
           class="font-mono text-[12px] uppercase tracking-[0.14em] text-[var(--color-faint)]"
-        >
-          Project
-        </h3>
+        ><T id="footer.project" /></h3>
         <ul class="mt-3 text-[14px] [&_a]:inline-block [&_a]:py-1.5">
+          <li><T id="footer.install" a={{ class: "text-[var(--color-ink-soft)] transition-colors hover:text-[var(--color-accent-strong)]", href: l("/install") }} /></li>
+          <li><T id="footer.github" a={{ class: "text-[var(--color-ink-soft)] transition-colors hover:text-[var(--color-accent-strong)]", href: REPO }} /></li>
           <li>
             <a
               class="text-[var(--color-ink-soft)] transition-colors hover:text-[var(--color-accent-strong)]"
-              href="/install">Install</a
+              href={`${REPO}/releases`}>{t("footer.releases")}</a
             >
           </li>
-          <li>
-            <a
-              class="text-[var(--color-ink-soft)] transition-colors hover:text-[var(--color-accent-strong)]"
-              href={REPO}>GitHub</a
-            >
-          </li>
-          <li>
-            <a
-              class="text-[var(--color-ink-soft)] transition-colors hover:text-[var(--color-accent-strong)]"
-              href={`${REPO}/releases`}>Releases</a
-            >
-          </li>
-          <li>
-            <a
-              class="text-[var(--color-ink-soft)] transition-colors hover:text-[var(--color-accent-strong)]"
-              href={REPORT_BUG}>Report a bug</a
-            >
-          </li>
+          <li><T id="footer.reportABug" a={{ class: "text-[var(--color-ink-soft)] transition-colors hover:text-[var(--color-accent-strong)]", href: REPORT_BUG }} /></li>
         </ul>
       </div>
 
       <div>
         <h3
           class="font-mono text-[12px] uppercase tracking-[0.14em] text-[var(--color-faint)]"
-        >
-          Reference
-        </h3>
+        ><T id="footer.reference" /></h3>
         <ul class="mt-3 text-[14px] [&_a]:inline-block [&_a]:py-1.5">
+          <li><T id="footer.syntax" a={{ class: "text-[var(--color-ink-soft)] transition-colors hover:text-[var(--color-accent-strong)]", href: guide.syntax }} /></li>
+          <li><T id="footer.types" a={{ class: "text-[var(--color-ink-soft)] transition-colors hover:text-[var(--color-accent-strong)]", href: guide.types }} /></li>
           <li>
             <a
               class="text-[var(--color-ink-soft)] transition-colors hover:text-[var(--color-accent-strong)]"
-              href={guide.syntax}>Syntax</a
+              href={`${DOCS}/prelude/`}>{t("footer.prelude")}</a
             >
           </li>
-          <li>
-            <a
-              class="text-[var(--color-ink-soft)] transition-colors hover:text-[var(--color-accent-strong)]"
-              href={guide.types}>Types</a
-            >
-          </li>
-          <li>
-            <a
-              class="text-[var(--color-ink-soft)] transition-colors hover:text-[var(--color-accent-strong)]"
-              href={`${DOCS}/prelude/`}>Prelude</a
-            >
-          </li>
-          <li>
-            <a
-              class="text-[var(--color-ink-soft)] transition-colors hover:text-[var(--color-accent-strong)]"
-              href={OOPS}>Errors &amp; warnings</a
-            >
-          </li>
+          <li><T id="footer.errorsWarnings" a={{ class: "text-[var(--color-ink-soft)] transition-colors hover:text-[var(--color-accent-strong)]", href: OOPS }} /></li>
         </ul>
       </div>
     </div>
@@ -117,12 +77,7 @@ const year = new Date().getFullYear();
       <p class="font-mono text-[12px] text-[var(--color-faint)]">
         © {year} kex.run
       </p>
-      <p class="font-mono text-[12px] text-[var(--color-faint)]">
-        <a
-          class="transition-colors hover:text-[var(--color-accent-strong)]"
-          href={repoBlob("LICENSE")}>MIT License</a
-        >
-      </p>
+      <p class="font-mono text-[12px] text-[var(--color-faint)]"><T id="footer.mitLicense" a={{ class: "transition-colors hover:text-[var(--color-accent-strong)]", href: repoBlob("LICENSE") }} /></p>
     </div>
   </div>
 </footer>

@@ -1,21 +1,24 @@
 ---
 import DocsLayout from "~/layouts/DocsLayout.astro";
 import Code from "~/components/Code.astro";
+import T from "~/components/T.astro";
+import { localePaths } from "~/i18n";
+
+export function getStaticPaths() {
+  return localePaths();
+}
 ---
 
 <DocsLayout
-  title="Functions"
+  title="docs.functions.functions"
   current="functions"
-  description="Functions, lambdas, chaining, and currying in kex."
+  description="docs.functions.description"
 >
-  <h1>Functions</h1>
+  <h1><T id="docs.functions.functions" /></h1>
 
-  <p>
-    A function is a single expression or a <code>do … end</code> block. You can chain
-    calls with a dot.
-  </p>
+  <p><T id="docs.functions.aFunctionIsA" /></p>
 
-  <h2>Signatures</h2>
+  <h2><T id="docs.functions.signatures" /></h2>
   <Code
     code={`let double(n: Integer) = n * 2
 
@@ -28,12 +31,8 @@ let factorial(n: Integer) = n * factorial(n - 1)`}
     source="examples/fns.kex"
   />
 
-  <h2>Function chaining</h2>
-  <p>
-    <code>value.f(arg)</code> is equivalent to <code>f(value, arg)</code>. The
-    receiver type decides which overload resolves. That's why you can chain functions that
-    aren't defined on the type.
-  </p>
+  <h2><T id="docs.functions.functionChaining" /></h2>
+  <p><T id="docs.functions.valueFArgIs" /></p>
   <Code
     code={`requests
   .filter { |req| req.path.startsWith?("/admin") }
@@ -48,7 +47,7 @@ map(requests, ~normalize)`}
     source="examples/ufcs.kex"
   />
 
-  <h2>Lambdas and block arguments</h2>
+  <h2><T id="docs.functions.lambdasAndBlockArguments" /></h2>
   <Code
     code={`let inc = { |x| x + 1 }
 let add = { |a, b| a + b }
@@ -59,14 +58,8 @@ let add = { |a, b| a + b }
     source="examples/lambdas.kex"
   />
 
-  <h2>Capturing, currying and partial application</h2>
-  <p>
-    <code>~func</code> captures a function as a value — on its own, <code
-      >~f</code
-    > is just <code>f</code>. Each trailing <code>(args)</code> group partially applies
-    it: bound arguments fill left to right, and <code>_</code> marks an explicit open
-    slot. Once enough arguments arrive to fully saturate, the function runs immediately.
-  </p>
+  <h2><T id="docs.functions.capturingCurryingAndPartial" /></h2>
+  <p><T id="docs.functions.funcCapturesAFunction" /></p>
   <Code
     code={`let add(a, b) = a + b
 let multiply(a, b) = a * b
@@ -84,13 +77,7 @@ sub5(20)                          # 15`}
     file="curry.kex"
     source="examples/curry.kex"
   />
-  <p>
-    Every binary operator can be captured with <code>~(op)</code>, plus <code
-      >~(!)</code
-    > for negation. <code>~(&amp;&amp;)</code> and <code>~(||)</code> are ordinary
-    functions, so they evaluate both arguments rather than short-circuiting. The captured
-    name may also be module-qualified, to any depth.
-  </p>
+  <p><T id="docs.functions.everyBinaryOperatorCan" /></p>
   <Code
     code={`flags.map(~(!))                   # {|b| !b}
 
@@ -98,18 +85,10 @@ sub5(20)                          # 15`}
 ["x", "y"].map(~String.upperCase)
 words.map(~Outer.Inner.Deep.shout)`}
   />
-  <p>
-    Capturing is always spelled with <code>~</code>. <code>&amp;</code> is receiver
-    shorthand only, as in <code>&amp;.method</code> — <code>&amp;func</code> and
-    <code>&amp;.+</code> are not valid syntax.
-  </p>
+  <p><T id="docs.functions.capturingIsAlwaysSpelled" /></p>
 
-  <h2>Type-directed <code>make</code></h2>
-  <p>
-    Behavior attaches to a type through <code>make</code>. Inside,
-    <code>@field</code> is shorthand for <code>this.field</code>, and operators
-    overload per receiver type.
-  </p>
+  <h2><T id="docs.functions.typeDirectedMake" /></h2>
+  <p><T id="docs.functions.behaviorAttachesToA" /></p>
   <Code
     code={`make Vector2D do
   let +(other: Vector2D) -> Vector2D do

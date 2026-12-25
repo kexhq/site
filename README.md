@@ -78,6 +78,20 @@ npm test
 CI runs the same suite on every pull request and push to `main`
 (`.github/workflows/test.yml`).
 
+## Languages
+
+English is at the root, Hungarian under `/hu/`. All text is in `src/i18n/`:
+`en.ts` and `hu.ts` have the same keys, so a text is edited in both.
+
+- A page shows a text with `<T id="home.whyKex" />`, or `t("home.whyKex")`
+  where only a string fits. Browser scripts use `tc("client.ready")`.
+- Texts can have tags, without attributes. Those are on the page:
+  `<T id="…" a={{ href: l("/install") }} />` is the link for `<a>`, `a2` for `<a2>`.
+- `l("/install")` links to a page in the reader's language.
+- `npm run check` and the tests fail if a language misses a text.
+- For another language, write its catalogue, add it to `LOCALES` and
+  `CATALOGUES` in `src/i18n/index.ts`, and to the sitemap in `astro.config.mjs`.
+
 ## Project structure
 
 ```
@@ -90,7 +104,8 @@ src/
   lib/
     repl.ts          The in-browser REPL: xterm.js wiring, history,
                       tab-completion, and the wasm session lifecycle
-  pages/
+  i18n/              All text, one file per language
+  pages/[...lang]/   Every page, built once per language
     docs/            Reference documentation
     repl.astro       The live REPL + tutorial page
     examples.astro   Runnable example gallery

@@ -1,37 +1,39 @@
+import type { Key } from "../i18n";
+
 export interface DocEntry {
-  title: string;
+  title: Key;
   slug: string; // /docs/<slug>
-  blurb?: string;
+  blurb?: Key;
 }
 export interface DocSection {
-  heading: string;
+  heading: Key;
   entries: DocEntry[];
 }
 
 export const DOCS_NAV: DocSection[] = [
   {
-    heading: "Getting started",
+    heading: "docs.nav.gettingStarted",
     entries: [
-      { title: "Overview", slug: "overview", blurb: "What kex is, and isn't." },
-      { title: "Install", slug: "../install", blurb: "Install script, Homebrew, Docker, source." },
+      { title: "docs.nav.overview", slug: "overview", blurb: "docs.nav.overviewBlurb" },
+      { title: "docs.nav.install", slug: "../install", blurb: "docs.nav.installBlurb" },
     ],
   },
   {
-    heading: "Language",
+    heading: "docs.nav.language",
     entries: [
-      { title: "Syntax", slug: "syntax", blurb: "Structure of a kex program." },
-      { title: "Types", slug: "types", blurb: "Records, sum types, Optional, Result." },
-      { title: "Functions", slug: "functions", blurb: "Lambdas, multi-clause, chaining." },
-      { title: "Pattern matching", slug: "pattern-matching", blurb: "match, destructuring, guards." },
-      { title: "Purity", slug: "purity", blurb: "foul, ?, and the effect boundary." },
-      { title: "Traits", slug: "traits", blurb: "Contracts with defaults." },
+      { title: "docs.nav.syntax", slug: "syntax", blurb: "docs.nav.syntaxBlurb" },
+      { title: "docs.nav.types", slug: "types", blurb: "docs.nav.typesBlurb" },
+      { title: "docs.nav.functions", slug: "functions", blurb: "docs.nav.functionsBlurb" },
+      { title: "docs.nav.patternMatching", slug: "pattern-matching", blurb: "docs.nav.patternMatchingBlurb" },
+      { title: "docs.nav.purity", slug: "purity", blurb: "docs.nav.purityBlurb" },
+      { title: "docs.nav.traits", slug: "traits", blurb: "docs.nav.traitsBlurb" },
     ],
   },
   {
-    heading: "Reference",
+    heading: "docs.nav.reference",
     entries: [
-      { title: "Prelude", slug: "prelude", blurb: "Lists, maps, streams, IO, Math." },
-      { title: "Operators", slug: "operators", blurb: "Operator table & overloading." },
+      { title: "docs.nav.prelude", slug: "prelude", blurb: "docs.nav.preludeBlurb" },
+      { title: "docs.nav.operators", slug: "operators", blurb: "docs.nav.operatorsBlurb" },
     ],
   },
 ];

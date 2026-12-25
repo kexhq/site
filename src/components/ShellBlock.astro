@@ -1,4 +1,8 @@
 ---
+import T from "~/components/T.astro";
+import { i18n } from "~/i18n";
+
+const { t } = i18n(Astro.url);
 interface Props {
   code: string;
   /** Label shown in the code window toolbar (defaults to "shell"). */
@@ -26,7 +30,7 @@ const trimmed = code.replace(/\n$/, "");
         type="button"
         data-copy
         class="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[11px] text-[#9a9ab0] transition hover:bg-white/5 hover:text-[#e6e6f0]"
-        aria-label="Copy code"
+        aria-label={t("code.copyCode")}
       >
         <svg
           width="13"
@@ -42,7 +46,7 @@ const trimmed = code.replace(/\n$/, "");
           <rect x="9" y="9" width="13" height="13" rx="2"></rect>
           <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
         </svg>
-        <span data-copy-label>Copy</span>
+        <span data-copy-label data-copied={t("code.copied")}><T id="code.copy" /></span>
       </button>
     </div>
   </div>
@@ -70,7 +74,7 @@ const trimmed = code.replace(/\n$/, "");
       navigator.clipboard?.writeText(text).then(() => {
         const label = btn.querySelector("[data-copy-label]");
         const prev = label?.textContent;
-        if (label) label.textContent = "Copied";
+        if (label) label.textContent = label.dataset.copied;
         setTimeout(() => {
           if (label && prev) label.textContent = prev;
         }, 1400);

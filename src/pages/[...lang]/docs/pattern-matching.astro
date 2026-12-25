@@ -1,18 +1,20 @@
 ---
 import DocsLayout from "~/layouts/DocsLayout.astro";
 import Code from "~/components/Code.astro";
+import T from "~/components/T.astro";
+import { localePaths } from "~/i18n";
+
+export function getStaticPaths() {
+  return localePaths();
+}
 ---
 
-<DocsLayout title="Pattern matching" current="pattern-matching" description="match expressions, destructuring, and guards in kex.">
-  <h1>Pattern matching</h1>
+<DocsLayout title="docs.patternMatching.patternMatching" current="pattern-matching" description="docs.patternMatching.description">
+  <h1><T id="docs.patternMatching.patternMatching" /></h1>
 
-  <p>
-    Pattern matching is the primary form of branching in kex. It works in
-    function clauses, <code>match</code> expressions, and destructuring
-    bindings.
-  </p>
+  <p><T id="docs.patternMatching.patternMatchingIsThe" /></p>
 
-  <h2><code>match</code> expressions</h2>
+  <h2><T id="docs.patternMatching.matchExpressions" /></h2>
   <Code code={`let fizzBuzz(n: Integer) -> String do
   match (n.modulo(3), n.modulo(5)) do
     (0, 0) => "FizzBuzz"
@@ -22,18 +24,15 @@ import Code from "~/components/Code.astro";
   end
 end`} file="fizzbuzz.kex" source="examples/fizzbuzz.kex" />
 
-  <h2>Multi-clause functions</h2>
-  <p>
-    Define the same function several times against different patterns. Clauses
-    are tried top to bottom.
-  </p>
+  <h2><T id="docs.patternMatching.multiClauseFunctions" /></h2>
+  <p><T id="docs.patternMatching.defineTheSameFunction" /></p>
   <Code code={`let factorial(0) = 1
 let factorial(n: Integer) = n * factorial(n - 1)
 
 let head([h | _]) = h
 let head([])      = None`} file="clauses.kex" source="examples/clauses.kex" />
 
-  <h2>Destructuring</h2>
+  <h2><T id="docs.patternMatching.destructuring" /></h2>
   <Code code={`let (q, r) = divmod(10, 3)
 
 match result do
@@ -46,16 +45,13 @@ match opt do
   None       => "no email"
 end`} file="destructuring.kex" source="examples/destructuring.kex" />
 
-  <h2><code>if let</code></h2>
+  <h2><T id="docs.patternMatching.ifLet" /></h2>
   <Code code={`if let Just(largest) = shapes.maxBy { |s| s.area }
   IO.printLine("largest area: \${largest.area}")
 end`} file="iflet.kex" source="examples/iflet.kex" />
 
-  <h2>Guards</h2>
-  <p>
-    A trailing <code>when</code> narrows a clause. The clause only fires if the
-    guard holds.
-  </p>
+  <h2><T id="docs.patternMatching.guards" /></h2>
+  <p><T id="docs.patternMatching.aTrailingWhenNarrows" /></p>
   <Code code={`match n do
   x when x < 0   => "negative"
   0              => "zero"

@@ -1,31 +1,18 @@
 ---
 import Code from "~/components/Code.astro";
+import T from "~/components/T.astro";
 ---
 
-<h1>A small project</h1>
+<h1><T id="tutorial.smallProject.aSmallProject" /></h1>
 
-<p>
-  Let's add up the numbers from 1 to 100. In many languages you'd write a loop with
-  a running total. In Kex you can use <code>reduce</code>:
-</p>
+<p><T id="tutorial.smallProject.letsAddUpThe" /></p>
 
 <Code code={`(1..100).reduce(0, ~(+))`} repl />
 
-<p>
-  <code>1..100</code> is a range. <code>reduce</code> goes through it with a running
-  total that starts at <code>0</code>, and <code>~(+)</code> is a reference to the <code
-    >+</code
-  > operator, so each step adds the next number. The result is <code
-    >5050</code
-  >.
-</p>
+<p><T id="tutorial.smallProject.1100IsA" /></p>
 
-<p>
-  And this one squares the odd numbers up to ten and adds them up:
-</p>
+<p><T id="tutorial.smallProject.andThisOneSquares" /></p>
 
 <Code code={`(1..10).filter(&.odd?).map { |n| n * n }.sum`} repl />
 
-<p>
-  You've now seen most of what you need to start writing Kex.
-</p>
+<p><T id="tutorial.smallProject.youveNowSeenMost" /></p>

@@ -1,24 +1,24 @@
 ---
 import DocsLayout from "~/layouts/DocsLayout.astro";
 import Code from "~/components/Code.astro";
+import T from "~/components/T.astro";
+import { localePaths } from "~/i18n";
+
+export function getStaticPaths() {
+  return localePaths();
+}
 ---
 
 <DocsLayout
-  title="Types"
+  title="docs.types.types"
   current="types"
-  description="Records, sum types, Optional, and Result in kex."
+  description="docs.types.description"
 >
-  <h1>Types</h1>
+  <h1><T id="docs.types.types" /></h1>
 
-  <p>
-    Kex models data directly: <strong>records</strong> for product types,
-    <strong><code>type</code></strong> for unions, <strong
-      ><code>?</code></strong
-    >
-    for optional values, and <strong><code>Result</code></strong> for fallible flows.
-  </p>
+  <p><T id="docs.types.kexModelsDataDirectly" /></p>
 
-  <h2>Records</h2>
+  <h2><T id="docs.types.records" /></h2>
   <Code
     code={`record Temperature do
   celsius : Float
@@ -35,7 +35,7 @@ let freezing = Temperature.Freezing
     source="examples/record.kex"
   />
 
-  <h2>Sum types</h2>
+  <h2><T id="docs.types.sumTypes" /></h2>
   <Code
     code={`type ParseError = InvalidFormat(String) | Overflow | EmptyInput
 
@@ -50,12 +50,8 @@ end`}
     source="examples/union.kex"
   />
 
-  <h2>Optional</h2>
-  <p>
-    <code>T?</code> is sugar for an optional value. Constructors are
-    <code>Just(value)</code> and <code>None</code>. <code>.or(default)</code> unwraps
-    with a fallback.
-  </p>
+  <h2><T id="docs.types.optional" /></h2>
+  <p><T id="docs.types.tIsSugarFor" /></p>
   <Code
     code={`let findUserTodo(todos: [Todo], userId: Integer, todoId: Integer) -> Todo? do
   return todos.find { |t| t.id == todoId && t.userId == userId }
@@ -73,12 +69,8 @@ let adult = users.find { |u| u.adult? }.or(fallback)
     source="examples/optional.kex"
   />
 
-  <h2>Result</h2>
-  <p>
-    <code>Result&lt;T, E&gt;</code> is either <code>Ok(value)</code> or
-    <code>Error(reason)</code>. The <code>?</code> operator returns early on an
-    <code>Error</code>, unwrapping an <code>Ok</code>.
-  </p>
+  <h2><T id="docs.types.result" /></h2>
+  <p><T id="docs.types.resultTEIs" /></p>
   <Code
     code={`type ParseError = EmptyInput | Overflow | InvalidFormat(String)
 
@@ -96,11 +88,7 @@ end`}
     file="result.kex"
     source="examples/result.kex"
   />
-  <p>
-    <code>Result&lt;T, E&gt;</code> can also be simplified as <code
-      >T or! E</code
-    >.
-  </p>
+  <p><T id="docs.types.resultTECan" /></p>
   <Code
     code={`let parsePort(s: String) -> Int or! ParseError do
   return Error(EmptyInput) if s.empty?

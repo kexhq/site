@@ -21,6 +21,7 @@ import {
   defineKexTheme,
   KEX_LANGUAGE_ID,
 } from "~/lib/kex-monaco";
+import { tc } from "~/i18n/client";
 
 const nativeImport: (specifier: string) => Promise<any> = new Function(
   "specifier",
@@ -185,23 +186,23 @@ export async function mountPlayground(
     }, 400);
   });
 
-  opts.statusEl.textContent = "ready";
+  opts.statusEl.textContent = tc("client.ready");
 
   const renderOutput = (text: string, isError = false) => {
     const stripped = stripAnsi(text).replace(/\n$/, "");
     // textContent (not innerHTML) — program output must never be parsed as
     // HTML, and the pane re-flows fine with whitespace: pre-wrap.
-    opts.outputEl.textContent = stripped.length > 0 ? stripped : "(no output)";
+    opts.outputEl.textContent = stripped.length > 0 ? stripped : tc("client.noOutput");
     opts.outputEl.dataset.state = isError ? "error" : "ok";
   };
 
   const run = async () => {
     const src = editor.getValue();
     if (src.trim().length === 0) {
-      renderOutput("(empty program)");
+      renderOutput(tc("client.emptyProgram"));
       return;
     }
-    opts.statusEl.textContent = "running…";
+    opts.statusEl.textContent = tc("client.running");
     try {
       printed = [];
       const [imports, program] = splitUsing(src);
@@ -215,10 +216,10 @@ export async function mountPlayground(
       const looksLikeError =
         /(^|\n)\s*(error|Error|ParseError|TypeError)\b/.test(stripAnsi(out));
       renderOutput(out, looksLikeError);
-      opts.statusEl.textContent = "ready";
+      opts.statusEl.textContent = tc("client.ready");
     } catch (err) {
       renderOutput(String(err instanceof Error ? err.message : err), true);
-      opts.statusEl.textContent = "error";
+      opts.statusEl.textContent = tc("client.error");
     }
   };
 
