@@ -1,7 +1,7 @@
 ---
 import PageHead from "~/components/PageHead.astro";
 import BaseLayout from "~/layouts/BaseLayout.astro";
-import { EXAMPLES } from "~/data/examples";
+import { EXAMPLES, exampleFilename } from "~/data/examples";
 import T from "~/components/T.astro";
 import { i18n, localePaths } from "~/i18n";
 
@@ -33,37 +33,55 @@ const grouped = categories
     <div
       class="flex flex-wrap items-center gap-2 border border-[var(--color-line)] bg-[var(--color-bg)] rounded-t-2xl border-b-0 px-3 py-2.5"
     >
-      <label class="relative inline-flex min-w-0 max-w-full items-center">
-        <span class="sr-only"><T id="playground.openAnExample" /></span>
-        <select
+      <!-- Search field over the examples: type to filter, arrows and Enter to
+           open one. Words are looked up in the text, the filename and the code. -->
+      <div class="pg-search" id="pg-search">
+        <input
           id="pg-examples"
-          class="max-w-full appearance-none sm:max-w-[16rem] rounded-lg border border-[var(--color-line)] bg-[var(--color-bg)] py-1.5 pl-3 pr-8 font-mono text-[12.5px] text-[var(--color-ink-soft)] transition-colors hover:border-[var(--color-line-strong)] focus:border-[var(--color-accent)] focus:outline-none"
+          type="text"
+          role="combobox"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          aria-expanded="false"
+          aria-controls="pg-examples-list"
+          aria-autocomplete="list"
           aria-label={t("playground.openAnExample")}
-        >
-          <option value="">{t("playground.openExample")}</option>
-          {
-            grouped.map((g) => (
-              <optgroup label={t(`examples.category.${g.category}`)}>
-                {g.items.map((ex) => (
-                  <option value={ex.slug}>{t(ex.title)}</option>
-                ))}
-              </optgroup>
-            ))
-          }
-        </select>
+          placeholder={t("playground.openExample")}
+        />
         <svg
-          class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[var(--color-faint)]"
-          width="12"
-          height="12"
+          width="13"
+          height="13"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
           stroke-width="2.2"
           stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg
+          aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg
         >
-      </label>
+        <div class="pg-search-list" id="pg-examples-list" role="listbox" aria-label={t("examples.examples")} hidden>
+          {
+            grouped.map((g) => (
+              <div role="group" aria-label={t(`examples.category.${g.category}`)}>
+                <p aria-hidden="true">{t(`examples.category.${g.category}`)}</p>
+                {g.items.map((ex) => (
+                  <div
+                    role="option"
+                    id={`pg-example-${ex.slug}`}
+                    aria-selected="false"
+                    data-slug={ex.slug}
+                    data-text={[t(ex.title), t(ex.tagline), t(`examples.category.${ex.category}`), exampleFilename(ex)].join(" ")}
+                  >
+                    {t(ex.title)}
+                    <span>{exampleFilename(ex)}</span>
+                  </div>
+                ))}
+              </div>
+            ))
+          }
+          <p class="pg-search-none" role="status" hidden><T id="playground.noExampleFound" /></p>
+        </div>
+      </div>
 
       <div class="mx-1 h-5 w-px bg-[var(--color-line)]"></div>
       <!-- Layout toggle: stacked (editor on top, output below) vs side-by-side.
@@ -284,6 +302,82 @@ const grouped = categories
 </BaseLayout>
 
 <style is:global>
+  .pg-search {
+    position: relative;
+    width: 16rem;
+    max-width: 100%;
+  }
+  .pg-search input {
+    width: 100%;
+    height: 34px;
+    padding: 0 12px 0 32px;
+    border: 1px solid var(--color-line);
+    border-radius: 8px;
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-size: 14px;
+  }
+  .pg-search input::placeholder {
+    color: var(--color-ink-soft);
+    opacity: 1;
+  }
+  .pg-search input:hover {
+    border-color: var(--color-line-strong);
+  }
+  .pg-search input:focus {
+    border-color: var(--color-accent);
+    outline: none;
+  }
+  .pg-search > svg {
+    position: absolute;
+    left: 11px;
+    top: 10.5px;
+    color: var(--color-muted);
+    pointer-events: none;
+  }
+  .pg-search-list {
+    position: absolute;
+    z-index: 40;
+    top: calc(100% + 6px);
+    left: 0;
+    width: min(26rem, calc(100vw - 3rem));
+    max-height: min(26rem, 60vh);
+    overflow-y: auto;
+    padding: 6px;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 12px;
+    background: var(--color-bg);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
+  }
+  .pg-search-list p {
+    padding: 8px 10px 4px;
+    color: var(--color-muted);
+    font-size: 13px;
+  }
+  .pg-search-list [role="option"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: 16px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    color: var(--color-ink);
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .pg-search-list [role="option"] span {
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .pg-search-list [role="option"]:hover,
+  .pg-search-list [aria-selected="true"] {
+    background: var(--color-bg-subtle);
+  }
+  .pg-search-list [hidden] {
+    display: none;
+  }
   #pg-output[data-state="error"] {
     color: #e0a0a0;
   }
@@ -587,6 +681,7 @@ const grouped = categories
     type SavedProgram,
   } from "~/lib/playground-store";
   import { encodeCodeHash, readCodeFromHash, replaceHash } from "~/lib/share";
+  import { mountExampleSearch } from "~/lib/example-search";
   import { EXAMPLES, exampleFilename } from "~/data/examples";
   import { tc } from "~/i18n/client";
 
@@ -603,9 +698,6 @@ const grouped = categories
   const shareBtn = document.getElementById("pg-share") as HTMLButtonElement;
   const saveBtn = document.getElementById("pg-save") as HTMLButtonElement;
   const clearBtn = document.getElementById("pg-clear") as HTMLButtonElement;
-  const examplesSelect = document.getElementById(
-    "pg-examples",
-  ) as HTMLSelectElement;
   const runIndicator = document.querySelector<HTMLElement>(
     "[data-run-indicator]",
   );
@@ -1179,13 +1271,11 @@ const grouped = categories
   // The tab name (and the URL hash) uses `exampleFilename(ex)` so the same
   // `.kex` filename flows through to anyone opening a shared link.
 
-  examplesSelect.addEventListener("change", () => {
-    const slug = examplesSelect.value;
-    if (!slug) return;
+  const codeOf = (slug: string) => EXAMPLES.find((e) => e.slug === slug)?.code ?? "";
+  mountExampleSearch(document.getElementById("pg-search")!, codeOf, (slug) => {
     const ex = EXAMPLES.find((e) => e.slug === slug);
     if (!ex) return;
     const code = ex.code;
-    examplesSelect.value = "";
 
     snapshotActive();
     const id = newTransientId();

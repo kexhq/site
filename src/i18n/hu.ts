@@ -354,6 +354,7 @@ const hu: Record<Key, string> = {
     "Írj, futtass és ossz meg Kex programokat a böngésződben. Nem kell telepíteni semmit.",
   "playground.playground": "Játszótér",
   "playground.openExample": "Példa megnyitása…",
+  "playground.noExampleFound": "Nincs ilyen példa.",
   "playground.editorLayout": "A szerkesztő elrendezése",
   "playground.stackedOutputBelowEditor": "Egymás alatt: a kimenet a szerkesztő alatt",
   "playground.sideBySideOutput": "Egymás mellett: a kimenet a szerkesztő mellett",

@@ -338,6 +338,7 @@ const en = {
     "Write, run and share Kex programs in your browser. Nothing to install.",
   "playground.playground": "Playground",
   "playground.openExample": "Open example…",
+  "playground.noExampleFound": "No example matches.",
   "playground.editorLayout": "Editor layout",
   "playground.stackedOutputBelowEditor": "Stacked: output below editor",
   "playground.sideBySideOutput": "Side-by-side: output next to editor",
