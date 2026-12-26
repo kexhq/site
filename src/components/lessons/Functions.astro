@@ -15,9 +15,10 @@ import T from "~/components/T.astro";
 
 <Code code={`21.double`} repl />
 
-<T id="tutorial.functions.biggerFunctionsUsuallyConsist" />
+<p><T id="tutorial.functions.biggerFunctionsUsuallyConsist" /></p>
+
 <Code
-  code={`let fact(n: Integer) do 
+  code={`let fact(n: Integer) -> Integer do
   return 1 if n <= 1
 
   n * fact(n - 1)

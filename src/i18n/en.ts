@@ -251,30 +251,40 @@ const en = {
   "examples.generics": "Generics",
   "examples.genericsTagline": "One implementation of swap works for any pair of types.",
   "examples.fact": "Pattern matching with functions",
-  "examples.factTagline": "Might be your first introduction to functional pattern matching...",
+  "examples.factTagline":
+    "One clause for 1 and one for every other number. The first one that matches runs.",
   "examples.makepat": "Pattern matching on the first parameter",
-  "examples.makepatTagline": "Might be your first real Kexample.",
+  "examples.makepatTagline": "The pattern after @ matches the value in front of the dot.",
   "examples.vectors": "Records, operators, chaining",
   "examples.vectorsTagline":
-    "Define a record, attach behavior with `make`, overload `+` and `*`, and chain calls.",
+    "Define a record, give it functions with make, overload + and *, and chain the calls.",
   "examples.fizzbuzz": "Pattern matching as control flow",
   "examples.fizzbuzzTagline": "FizzBuzz by matching on both remainders at once.",
-  "examples.result": "Result, Optional, and `?`",
+  "examples.result": "Result and .try",
   "examples.resultTagline":
-    "Return a `Result` when something can fail, pass errors up with `?`, and match on what you get back.",
+    "A function that can fail returns a Result. Inside another one, .try takes the value out or returns the error right there.",
   "examples.purity": "Pure vs foul",
   "examples.purityTagline": "compute is pure. Calling IO.printLine makes report a foul function.",
   "examples.currying": "Currying & partial application",
   "examples.curryingTagline":
-    "Use the tilde `~` for currying a function. `_` marks an open slot (only required if it's not the next one).",
+    "The tilde ~ takes a function without calling it. Arguments after it are filled in from the left, and _ leaves one open.",
   "examples.traits": "Traits with defaults",
   "examples.traitsTagline":
-    "A trait with a default method. Each type implements it, and can override the default.",
-  "examples.mutation": "Local mutation with `var` and `!`",
+    "A trait with a default function. Each type implements the rest, and can replace the default.",
+  "examples.mutation": "Local mutation with var and !",
   "examples.mutationTagline":
-    "`!` rebinds a `var` to the method’s updated value. Frozen `let` bindings refuse it.",
+    "! gives a var the new value that the function returns. It can't be used on a let.",
   "examples.router": "Routing with a block",
   "examples.routerTagline": "The get function passes the path to a block and returns its result.",
+  "examples.mandelbrot": "Mandelbrot set",
+  "examples.mandelbrotTagline":
+    "How many steps each point takes to escape decides its character. The loop is a function that calls itself.",
+  "examples.simpleMandelbrot": "Mandelbrot with complex numbers",
+  "examples.simpleMandelbrotTagline":
+    "The same set in a dozen lines. Complex numbers use the ordinary + and *.",
+  "examples.menu": "A block as a list",
+  "examples.menuTagline":
+    "Block<[String]> collects each line of the block into a list. A line with an if is left out when it's false.",
   "examples.christmas": "Dates and cultures",
   "examples.christmasTagline": "Add days or hours with plain numbers, then ask what day it is.",
   "examples.orders": "Sum types",
@@ -328,6 +338,7 @@ const en = {
     "Write, run and share Kex programs in your browser. Nothing to install.",
   "playground.playground": "Playground",
   "playground.openExample": "Open example…",
+  "playground.noExampleFound": "No example matches.",
   "playground.editorLayout": "Editor layout",
   "playground.stackedOutputBelowEditor": "Stacked: output below editor",
   "playground.sideBySideOutput": "Side-by-side: output next to editor",
@@ -370,6 +381,10 @@ const en = {
   "tutorial.nav.make": "Attaching behavior with make",
   "tutorial.nav.chaining": "Function chaining",
   "tutorial.nav.purity": "Purity",
+  "tutorial.nav.lists": "Lists & maps",
+  "tutorial.nav.conditions": "Conditions",
+  "tutorial.nav.traits": "Traits",
+  "tutorial.nav.processes": "Typed processes",
   "tutorial.nav.smallProject": "A small project",
 
   // tutorial.chaining
@@ -392,11 +407,11 @@ const en = {
   "tutorial.functions.youCanCreateFunctions":
     "You can create functions, without naming them, these are called <em>lambdas</em>. These are very useful; for example, you can pass these as parameters to other functions, as: <code>{ |args| body }</code>:",
   "tutorial.functions.theAboveGoesThrough":
-    "The above goes through the list and applies the lambda to each element, returning a new list, doubling each element. The original list is unchanged, as kex is immutable by default.",
+    "The above goes through the list and applies the lambda to each element, returning a new list, doubling each element. The original list is unchanged, as Kex is immutable by default.",
   "tutorial.functions.thisOneOnThe":
     "This one on the other hand uses <code>filter</code> which keeps the ones for which the <em>lambda</em> returns true. Notice there are no loops here, you describe <em>what</em> to compute, and the list handles the iteration.",
   "tutorial.functions.whenALambdaJust":
-    "When a lambda just calls one method on its argument, there's a shorthand: <code>&amp;.method</code> stands in for <code>{ |x| x.method }</code>. You'll see it a lot.",
+    "When a lambda just calls one function on its argument, there's a shorthand: <code>&amp;.name</code> stands in for <code>{ |x| x.name }</code>. You'll see it a lot.",
   "tutorial.functions.toStringConvertsEach":
     `<code>.to(String)</code> converts each number to a string. Conversions can fail, so it returns an <code>Optional</code>: <code>Just(value)</code> if it worked, <code>None</code> if it didn't. <code>.or("")</code> takes the value out, or gives you <code>""</code> if there isn't one.`,
 
@@ -410,7 +425,7 @@ const en = {
   "tutorial.helloKex.inTheNextLine":
     "In the next line it will also print out the type next to the value, which is <code>String</code> in this case.",
   "tutorial.helloKex.youCanCallAny":
-    "You can call any function as if it were a method on its first argument. <code>x.f()</code> and <code>f(x)</code> mean exactly the same thing. Kex has no separate methods, only functions.",
+    "You can call any function with its first argument in front of a dot. <code>x.f()</code> and <code>f(x)</code> mean exactly the same thing. Kex has no separate methods, only functions.",
   "tutorial.helloKex.bothPrintOllehUse":
     'Both print <code>"olleh"</code>. Use whichever is easier to read.',
 
@@ -446,6 +461,9 @@ const en = {
     "Functions in Kex are <strong>pure</strong> by default: the same input always yields the same output, and calling them changes nothing about the outside world. So you can understand a function without looking at the rest of the program.",
   "tutorial.purity.anythingWithASide":
     "Anything with a side effect, like printing, reading a file or using the network, has to go in a <code>foul</code> function. <em>Pure code cannot call foul code</em>, and the type checker gives you an error if it tries.",
+  "tutorial.purity.forgotten":
+    "This function prints, but it isn't marked. The REPL on this page doesn't check that, so here is what the compiler says:",
+  "tutorial.purity.fix": "Write <code>foul</code> instead of <code>let</code>, and it compiles:",
   "tutorial.purity.theReplsTopLevel":
     "The REPL's top level (and every <code>main</code>) is implicitly foul, so you can print from here. In a real program it's best to keep the IO in a few small <code>foul</code> functions and leave the rest pure.",
   "tutorial.purity.readingInputIsA":
@@ -462,231 +480,70 @@ const en = {
   "tutorial.records.theErrorIsAn":
     "The error is an ordinary value, not an exception, so you can handle both cases with <code>match</code>, like you did with <code>None</code>.",
 
+  // tutorial.lists
+  "tutorial.lists.title": "Lists &amp; maps",
+  "tutorial.lists.list": "A list holds any number of values of one type:",
+  "tutorial.lists.first":
+    "<code>first</code> returns an Optional, because the list could be empty:",
+  "tutorial.lists.adding":
+    "Adding to a list gives you a new one. <code>[x | list]</code> puts a value in front, and <code>...</code> copies a whole list into another:",
+  "tutorial.lists.map":
+    "<code>drinks</code> itself still has three items. A <strong>map</strong> finds a value by its key, and it might not be there either:",
+  "tutorial.lists.put": "<code>put</code> returns a new map too:",
+
+  // tutorial.conditions
+  "tutorial.conditions.title": "Conditions",
+  "tutorial.conditions.thenElse":
+    "For a short choice, write <code>then</code> and <code>else</code> after the condition:",
+  "tutorial.conditions.ifElse":
+    "For more cases there is <code>if</code>, <code>elif</code> and <code>else</code>. An <code>if</code> has a value too: the last expression of the branch that runs.",
+  "tutorial.conditions.guard":
+    "An <code>if</code> can also come after a <code>return</code>, to leave a function early:",
+  "tutorial.conditions.operators":
+    "A condition has to be a <code>Bool</code>, so a number or an empty list doesn't count as true or false. Combine them with <code>&amp;&amp;</code> and <code>||</code>, and negate with <code>!</code>.",
+
+  // tutorial.traits
+  "tutorial.traits.title": "Traits",
+  "tutorial.traits.trait":
+    "A <strong>trait</strong> lists the functions a type must have. It can also bring some of its own, like <code>describe</code> here:",
+  "tutorial.traits.implement":
+    "A type implements it in a <code>make</code> block. <code>Rectangle</code> only has to say what its area is:",
+  "tutorial.traits.override": "Another type can replace the default with its own version:",
+  "tutorial.traits.argument":
+    "A function can ask for a trait instead of a type. This one takes any two shapes:",
+
+  // tutorial.processes
+  "tutorial.processes.title": "Typed processes",
+  "tutorial.processes.process":
+    "Kex programs are made of small processes that send each other messages. A <code>serving</code> block turns a record into one. The record is its state, and each <code>slot</code> is a message it accepts:",
+  "tutorial.processes.slots":
+    "<code>new.count</code> is the count in the process's next state. Start one with <code>Process.spawn</code>, then call it like anything else:",
+  "tutorial.processes.result":
+    "The answers are Results, because a process can stop or take too long to reply. When a default is good enough, use <code>.or</code>:",
+  "tutorial.processes.types":
+    `The messages have types too. In a program, <code>counter.add("two")</code> doesn't compile.`,
+
   // tutorial.smallProject
-  "tutorial.smallProject.aSmallProject": "A small project",
-  "tutorial.smallProject.letsAddUpThe":
-    "Let's add up the numbers from 1 to 100. In many languages you'd write a loop with a running total. In Kex you can use <code>reduce</code>:",
-  "tutorial.smallProject.1100IsA":
-    "<code>1..100</code> is a range. <code>reduce</code> goes through it with a running total that starts at <code>0</code>, and <code>~(+)</code> is a reference to the <code>+</code> operator, so each step adds the next number. The result is <code>5050</code>.",
-  "tutorial.smallProject.andThisOneSquares":
-    "And this one squares the odd numbers up to ten and adds them up:",
-  "tutorial.smallProject.youveNowSeenMost":
-    "You've now seen most of what you need to start writing Kex.",
+  "tutorial.smallProject.title": "A small project",
+  "tutorial.smallProject.receipt":
+    "Let's print a receipt, using what you've seen so far. First the data: what was bought, and how it was paid for.",
+  "tutorial.smallProject.total": "The total takes the price of each item and adds them up:",
+  "tutorial.smallProject.lines":
+    "The receipt has a line for each item, then the total and the payment. <code>match</code> has to cover both ways of paying:",
+  "tutorial.smallProject.order": "Now make an order and print it:",
+  "tutorial.smallProject.end":
+    "All of these functions are pure, and only the last line prints. You've now seen most of what you need to start writing Kex. There are more programs among the <a>examples</a>, and you can write your own in the <a2>playground</a2>.",
 
   // tutorial.variables
   "tutorial.variables.variablesTypes": "Variables &amp; types",
   "tutorial.variables.valuesAreBoundVia":
-    "Values are bound via <code>let</code>. Kex infers the type and the REPL prints it after the colon, <code>name</code> is a <code>String</code>, <code>count</code> an <code>Int</code>, with no annotations needed.",
+    "Values are bound via <code>let</code>. Kex infers the type and the REPL prints it after the colon, <code>name</code> is a <code>String</code>, <code>count</code> an <code>Integer</code>, with no annotations needed.",
   "tutorial.variables.aLetCantBe":
     "A <code>let</code> can't be reassigned. When you need something that changes, reach for <code>var</code> instead and then you can give it a new value:",
   "tutorial.variables.theresNoNullIn":
-    "There's no <code>null</code> in kex. A value that might be missing is an <strong>Optional&lt;T&gt;</strong> which is usually shortened to <strong><code>T?</code></strong>. It can either be <code>Just(value)</code> or <code>None</code>. The function <code>.or(default)</code> unwraps it, falling back when it's empty.",
+    "There's no <code>null</code> in Kex. A value that might be missing is an <strong>Optional&lt;T&gt;</strong> which is usually shortened to <strong><code>T?</code></strong>. It can either be <code>Just(value)</code> or <code>None</code>. The function <code>.or(default)</code> unwraps it, falling back when it's empty.",
   "tutorial.variables.oneMoreEverydayType":
-    "One more everyday type: <code>1..10</code> is a <strong>range</strong> (<strong><code>Range&lt;Int&gt;</code></strong> in this example), every integer from 1 to 10 without allocating a list up front. Turn it into one with <code>.to(List)</code>, or work with it lazily using the same <code>map</code>/<code>filter</code>/<code>sum</code> methods you'll meet next.",
-
-  // docs.index
-  "docs.index.learnKexFromExamples": "Learn Kex from examples",
-  "docs.index.documentationKex": "Documentation | Kex",
-  "docs.index.theKexLanguageDocumentation":
-    "The kex language documentation: syntax, types, functions, pattern matching, effects, traits, and the standard library.",
-  "docs.index.documentation": "Documentation",
-
-  // docs.nav
-  "docs.nav.gettingStarted": "Getting started",
-  "docs.nav.language": "Language",
-  "docs.nav.reference": "Reference",
-  "docs.nav.overview": "Overview",
-  "docs.nav.overviewBlurb": "What kex is, and isn't.",
-  "docs.nav.install": "Install",
-  "docs.nav.installBlurb": "Install script, Homebrew, Docker, source.",
-  "docs.nav.syntax": "Syntax",
-  "docs.nav.syntaxBlurb": "Structure of a kex program.",
-  "docs.nav.types": "Types",
-  "docs.nav.typesBlurb": "Records, sum types, Optional, Result.",
-  "docs.nav.functions": "Functions",
-  "docs.nav.functionsBlurb": "Lambdas, multi-clause, chaining.",
-  "docs.nav.patternMatching": "Pattern matching",
-  "docs.nav.patternMatchingBlurb": "match, destructuring, guards.",
-  "docs.nav.purity": "Purity",
-  "docs.nav.purityBlurb": "foul, ?, and the effect boundary.",
-  "docs.nav.traits": "Traits",
-  "docs.nav.traitsBlurb": "Contracts with defaults.",
-  "docs.nav.prelude": "Prelude",
-  "docs.nav.preludeBlurb": "Lists, maps, streams, IO, Math.",
-  "docs.nav.operators": "Operators",
-  "docs.nav.operatorsBlurb": "Operator table & overloading.",
-  "docs.nav.documentation": "Documentation",
-  "docs.nav.docs": "Docs",
-  "docs.nav.previous": "Previous",
-  "docs.nav.next": "Next",
-
-  // docs.functions
-  "docs.functions.functions": "Functions",
-  "docs.functions.aFunctionIsA":
-    "A function is a single expression or a <code>do … end</code> block. You can chain calls with a dot.",
-  "docs.functions.signatures": "Signatures",
-  "docs.functions.functionChaining": "Function chaining",
-  "docs.functions.valueFArgIs":
-    "<code>value.f(arg)</code> is equivalent to <code>f(value, arg)</code>. The receiver type decides which overload resolves. That's why you can chain functions that aren't defined on the type.",
-  "docs.functions.lambdasAndBlockArguments": "Lambdas and block arguments",
-  "docs.functions.capturingCurryingAndPartial": "Capturing, currying and partial application",
-  "docs.functions.funcCapturesAFunction":
-    "<code>~func</code> captures a function as a value. On its own, <code>~f</code> is just <code>f</code>. Each trailing <code>(args)</code> group partially applies it: bound arguments fill left to right, and <code>_</code> marks an explicit open slot. Once enough arguments arrive to fully saturate, the function runs immediately.",
-  "docs.functions.everyBinaryOperatorCan":
-    "Every binary operator can be captured with <code>~(op)</code>, plus <code>~(!)</code> for negation. <code>~(&amp;&amp;)</code> and <code>~(||)</code> are ordinary functions, so they evaluate both arguments rather than short-circuiting. The captured name may also be module-qualified, to any depth.",
-  "docs.functions.capturingIsAlwaysSpelled":
-    "Capturing is always spelled with <code>~</code>. <code>&amp;</code> is receiver shorthand only, as in <code>&amp;.method</code>. <code>&amp;func</code> and <code>&amp;.+</code> are not valid syntax.",
-  "docs.functions.typeDirectedMake": "Type-directed <code>make</code>",
-  "docs.functions.behaviorAttachesToA":
-    "Behavior attaches to a type through <code>make</code>. Inside, <code>@field</code> is shorthand for <code>this.field</code>, and operators overload per receiver type.",
-  "docs.functions.description": "Functions, lambdas, chaining, and currying in kex.",
-
-  // docs.operators
-  "docs.operators.operators": "Operators",
-  "docs.operators.operatorsInKexAre":
-    "Operators in kex are just methods with symbolic names, attached to a type through <code>make</code>. The same symbol can resolve to different implementations depending on the receiver.",
-  "docs.operators.operatorTable": "Operator table",
-  "docs.operators.operator": "Operator",
-  "docs.operators.purpose": "Purpose",
-  "docs.operators.overloading": "Overloading",
-  "docs.operators.defineTheOperatorAs":
-    "Define the operator as a method inside <code>make</code>. Dispatch is by receiver type, so <code>Vector2D.+</code> and <code>Vector3D.+</code> can coexist.",
-  "docs.operators.conversionConvention": "Conversion convention",
-  "docs.operators.aMethodNamedTo":
-    "A method named <code>to</code> taking a type is the canonical conversion. <code>value.to(String)</code> is how values render.",
-  "docs.operators.description": "The operator table, precedence, and how to overload per type.",
-  "docs.operators.additionConcatenation": "addition / concatenation",
-  "docs.operators.subtraction": "subtraction",
-  "docs.operators.multiplication": "multiplication",
-  "docs.operators.division": "division",
-  "docs.operators.equality": "equality",
-  "docs.operators.comparison": "comparison",
-  "docs.operators.booleanLogic": "boolean logic",
-  "docs.operators.receiverShorthandMethod": "receiver shorthand (&.method)",
-  "docs.operators.capturePartialApplicationF": "capture / partial application (~f, ~(+))",
-  "docs.operators.spreadIntoAList": "spread into a list or map",
-  "docs.operators.range110": "range (1..10)",
-  "docs.operators.mutatingCallOnA": "mutating call on a var (list.push!(4))",
-  "docs.operators.fieldShorthandInMake": "@field shorthand in make",
-
-  // docs.overview
-  "docs.overview.overview": "Overview",
-  "docs.overview.kexIsASmall":
-    "Kex is a small <strong>functional programming language</strong> with Ruby-like syntax, immutable data by default, function chaining, type-directed <code>make</code> blocks, pattern matching, and explicit side-effect boundaries.",
-  "docs.overview.itsDesignedForCode":
-    "It’s designed for code that reads like a scripting language without giving up typed records, sum types, pure functions, and predictable dispatch.",
-  "docs.overview.theShapeOfA": "The shape of a program",
-  "docs.overview.everyKexProgramStarts":
-    "Every kex program starts from <code>main</code>. <code>main</code> is the one place side effects are allowed to live, so it’s implicitly <code>foul</code>.",
-  "docs.overview.designPrinciples": "Design principles",
-  "docs.overview.functionChainingOverMethods":
-    "<strong>Function chaining over methods.</strong> <code>value.f(arg)</code> is exactly <code>f(value, arg)</code>. So you can chain any function.",
-  "docs.overview.behaviorNearItsType":
-    "<strong>Behavior near its type.</strong> <code>make</code> attaches functions, operators, and methods to a type. There are no classes and no inheritance.",
-  "docs.overview.effectsYouCanSee":
-    "<strong>Effects you can see.</strong> Pure by default; <code>foul</code> marks effectful code, and pure code can’t call it.",
-  "docs.overview.failureAsAValue":
-    "<strong>Failure as a value.</strong> <code>Result</code> and <code>Optional</code> carry errors; <code>?</code> propagates them.",
-  "docs.overview.status": "Status",
-  "docs.overview.kexCompilesToBeam":
-    "Kex compiles to BEAM bytecode and needs Erlang/OTP 27 or later to run. The compiler is written in C++20. The <a>REPL</a> and the <a2>Playground</a2> on this site run its interpreter, compiled to WebAssembly.",
-  "docs.overview.lookingForInstallSteps":
-    "Looking for install steps? See the <a>install guide</a>, or jump into <a2>syntax</a2>.",
-  "docs.overview.description": "What kex is, how it's built, and what it's for.",
-
-  // docs.patternMatching
-  "docs.patternMatching.patternMatching": "Pattern matching",
-  "docs.patternMatching.patternMatchingIsThe":
-    "Pattern matching is the primary form of branching in kex. It works in function clauses, <code>match</code> expressions, and destructuring bindings.",
-  "docs.patternMatching.matchExpressions": "<code>match</code> expressions",
-  "docs.patternMatching.multiClauseFunctions": "Multi-clause functions",
-  "docs.patternMatching.defineTheSameFunction":
-    "Define the same function several times against different patterns. Clauses are tried top to bottom.",
-  "docs.patternMatching.destructuring": "Destructuring",
-  "docs.patternMatching.ifLet": "<code>if let</code>",
-  "docs.patternMatching.guards": "Guards",
-  "docs.patternMatching.aTrailingWhenNarrows":
-    "A trailing <code>when</code> narrows a clause. The clause only fires if the guard holds.",
-  "docs.patternMatching.description": "match expressions, destructuring, and guards in kex.",
-
-  // docs.prelude
-  "docs.prelude.prelude": "Prelude",
-  "docs.prelude.theStandardLibraryHas":
-    "The standard library has collections, strings, IO, math and more. The collections share operations like <code>map</code> and <code>filter</code> through <code>Enumerable</code>.",
-  "docs.prelude.listsRanges": "Lists &amp; ranges",
-  "docs.prelude.maps": "Maps",
-  "docs.prelude.stringsChars": "Strings &amp; chars",
-  "docs.prelude.ioMath": "IO &amp; Math",
-  "docs.prelude.lazyStreams": "Lazy streams",
-  "docs.prelude.description": "Lists, maps, ranges, streams, strings, IO, and Math in kex.",
-
-  // docs.purity
-  "docs.purity.purity": "Purity",
-  "docs.purity.functionsArePureBy":
-    "Functions are pure by default. A function that reads a file, prints or spawns a process has to be marked <code>foul</code>. <strong>Pure code cannot call foul code</strong>, and the type checker enforces it.",
-  "docs.purity.pureVsFoul": "Pure vs foul",
-  "docs.purity.mainIsImplicitlyFoul":
-    "<code>main</code> is implicitly foul, so programs still have a natural place for IO.",
-  "docs.purity.localMutation": "Local mutation",
-  "docs.purity.bindingsAreImmutableBy":
-    "Bindings are immutable by default. <code>var</code> opts into local mutation, and <code>!</code> rebinds the variable to the method’s updated return value. The old value isn't changed, so anything else that refers to it stays the same.",
-  "docs.purity.description": "Pure and impure foul functions, side effects.",
-
-  // docs.syntax
-  "docs.syntax.syntax": "Syntax",
-  "docs.syntax.kexBorrowsRubysDo":
-    "Kex borrows Ruby’s <code>do … end</code> blocks and identifier conventions. Type annotations are written with <code>:</code>. It uses <code>-&gt;</code> for return types and <code>=</code> for expression-bodied functions.",
-  "docs.syntax.comments": "Comments",
-  "docs.syntax.bindings": "Bindings",
-  "docs.syntax.letBindsAnImmutable":
-    "<code>let</code> binds an immutable name. <code>var</code> opts into local mutation. The <code>!</code> suffix rebinds a <code>var</code> to a method’s updated return value.",
-  "docs.syntax.aBindingMayCarry":
-    "A binding may carry a type annotation. Inference covers most code, so an annotation is for when you want to pin the type down rather than discover it.",
-  "docs.syntax.functions": "Functions",
-  "docs.syntax.aFunctionIsEither":
-    "A function is either a single expression after <code>=</code>, or a <code>do … end</code> block ending in <code>return</code>.",
-  "docs.syntax.blocksAndLambdas": "Blocks and lambdas",
-  "docs.syntax.recordsAndConstruction": "Records and construction",
-  "docs.syntax.aBareFieldName":
-    "A bare field name is shorthand for <code>name: name</code>, mirroring how record patterns destructure with <code>{ x, y }</code>. The two forms mix freely.",
-  "docs.syntax.spread": "Spread",
-  "docs.syntax.splicesACollectionInto":
-    "<code>...</code> splices a collection into the one being built. It is a spread, not an operator. It is only valid inside a list or map literal, or as a statement in a <code>do</code> block body. In a map, later entries win, so a spread overrides what precedes it and is overridden by what follows.",
-  "docs.syntax.controlFlow": "Control flow",
-  "docs.syntax.branchingIsIfElif":
-    "Branching is <code>if / elif / else</code>, optionally with a trailing <code>if</code> guard. For anything more involved, use <a><code>match</code></a>.",
-  "docs.syntax.stringInterpolation": "String interpolation",
-  "docs.syntax.description": "The lexical and structural syntax of a kex program.",
-
-  // docs.traits
-  "docs.traits.traits": "Traits",
-  "docs.traits.traitsDeclareRequiredMethods":
-    "Traits declare required methods and may provide default implementations. A type that implements the trait gets the defaults and can override any of them.",
-  "docs.traits.declaringATrait": "Declaring a trait",
-  "docs.traits.implementingWithMake": "Implementing with <code>make</code>",
-  "docs.traits.traitConstrainedFunctions": "Trait-constrained functions",
-  "docs.traits.functionParametersCanBe":
-    "Function parameters can be constrained to a trait, so you can call any of its methods on the value.",
-  "docs.traits.builtInTraits": "Built-in traits",
-  "docs.traits.comparableAndEquatableShip":
-    "<code>Comparable</code> and <code>Equatable</code> ship with the standard library and provide derived methods like <code>lessThan?</code> / <code>equalTo?</code> from a single <code>compare</code>.",
-  "docs.traits.description": "Type contracts with required methods and default implementations.",
-
-  // docs.types
-  "docs.types.types": "Types",
-  "docs.types.kexModelsDataDirectly":
-    "Kex models data directly: <strong>records</strong> for product types, <strong><code>type</code></strong> for unions, <strong><code>?</code></strong> for optional values, and <strong><code>Result</code></strong> for fallible flows.",
-  "docs.types.records": "Records",
-  "docs.types.sumTypes": "Sum types",
-  "docs.types.optional": "Optional",
-  "docs.types.tIsSugarFor":
-    "<code>T?</code> is sugar for an optional value. Constructors are <code>Just(value)</code> and <code>None</code>. <code>.or(default)</code> unwraps with a fallback.",
-  "docs.types.result": "Result",
-  "docs.types.resultTEIs":
-    "<code>Result&lt;T, E&gt;</code> is either <code>Ok(value)</code> or <code>Error(reason)</code>. The <code>?</code> operator returns early on an <code>Error</code>, unwrapping an <code>Ok</code>.",
-  "docs.types.resultTECan":
-    "<code>Result&lt;T, E&gt;</code> can also be simplified as <code>T or! E</code>.",
-  "docs.types.description": "Records, sum types, Optional, and Result in kex.",
+    "One more everyday type: <code>1..10</code> is a <strong>range</strong> (<strong><code>Range&lt;Integer&gt;</code></strong> in this example), every integer from 1 to 10 without allocating a list up front. Turn it into one with <code>.to(List)</code>, or work with it lazily using the same <code>map</code>, <code>filter</code> and <code>sum</code> functions you'll meet next.",
 
   // client
   "client.copied": "Copied!",

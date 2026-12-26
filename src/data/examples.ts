@@ -1,5 +1,8 @@
 import generics from "~/examples/generics.kex?raw";
 import dates from "~/examples/dates.kex?raw";
+import currying from "~/examples/currying.kex?raw";
+import menu from "~/examples/menu.kex?raw";
+import result from "~/examples/result.kex?raw";
 import router from "~/examples/router.kex?raw";
 import purityFull from "~/examples/purity.kex?raw";
 import brew from "~/examples/hero/brew.kex?raw";
@@ -7,9 +10,13 @@ import capabilities from "~/examples/hero/capabilities.kex?raw";
 import christmas from "~/examples/hero/christmas.kex?raw";
 import functor from "~/examples/hero/functor.kex?raw";
 import kettle from "~/examples/hero/kettle.kex?raw";
+import mandelbrot from "~/examples/hero/mandelbrot.kex?raw";
 import monad from "~/examples/hero/monad.kex?raw";
 import orders from "~/examples/hero/orders.kex?raw";
+import simpleMandelbrot from "~/examples/hero/simple_mandelbrot.kex?raw";
 import tab from "~/examples/hero/tab.kex?raw";
+import mandelbrotOut from "~/data/terminal/mandelbrot.txt?raw";
+import simpleMandelbrotOut from "~/data/terminal/simple_mandelbrot.txt?raw";
 import type { Key } from "~/i18n";
 import { SERVER_KEX } from "~/data/landing";
 
@@ -172,36 +179,31 @@ Fizz
 ...`,
   },
   {
+    slug: "mandelbrot",
+    title: "examples.mandelbrot",
+    tagline: "examples.mandelbrotTagline",
+    category: "Control",
+    source: "examples/mandelbrot.kex",
+    code: mandelbrot.trimEnd(),
+    output: mandelbrotOut,
+  },
+  {
+    slug: "simple-mandelbrot",
+    title: "examples.simpleMandelbrot",
+    tagline: "examples.simpleMandelbrotTagline",
+    category: "Control",
+    source: "examples/simple_mandelbrot.kex",
+    code: simpleMandelbrot.trimEnd(),
+    output: simpleMandelbrotOut,
+  },
+  {
     slug: "result",
     title: "examples.result",
     tagline: "examples.resultTagline",
     category: "Effects",
     source: "examples/error_handling.kex",
-    code: `type ParseError = InvalidFormat(String) | Overflow | EmptyInput
-
-let parsePort(s: String) -> Result<Integer, ParseError> do
-  return Error(EmptyInput) if s.empty?
-
-  match Integer.parse(s) do
-    Ok(n)    => do
-      return Error(Overflow) if n > 65535
-
-      return Ok(n)
-    end
-    Error(_) => Error(InvalidFormat(s))
-  end
-end
-
-main do
-  match parsePort("8080") do
-    Ok(port)    => IO.printLine("listening on \${port}")
-    Error(why)  => IO.printLine("bad port: \${why}")
-  end
-end`,
-    // The repo's error_handling.kex has more (aspirational, not-yet-stdlib)
-    // functions below this point; they don't run in the wasm interpreter, so
-    // we ship the trimmed-but-complete version above as the playground load.
-    output: "listening on 8080",
+    code: result.trimEnd(),
+    output: '8080 -> 80\nError(InvalidFormat("http"))\nError(Overflow)',
   },
   {
     slug: "purity",
@@ -218,22 +220,8 @@ end`,
     tagline: "examples.curryingTagline",
     category: "Basics",
     source: "README.md",
-    code: `let add(a, b) = a + b
-let multiply(a, b) = a * b
-
-let inc = ~add(1)
-let double = ~multiply(2)
-
-main do
-  let multipled = [1, 2, 3].map(~multiply(10))
-  IO.printLine(multipled)
-
-  let summed = (1..100).reduce(0, ~(+))
-  IO.printLine(summed)
-end`,
-    output: `[10, 20, 30]
-5050
-`,
+    code: currying.trimEnd(),
+    output: "[2, 4, 6]\n[11, 12, 13]\n5050",
   },
   {
     slug: "traits",
@@ -290,6 +278,15 @@ end`,
     source: "router.kex",
     code: router,
     output: "GET /users",
+  },
+  {
+    slug: "menu",
+    title: "examples.menu",
+    tagline: "examples.menuTagline",
+    category: "DSL",
+    source: "menu.kex",
+    code: menu.trimEnd(),
+    output: "Drinks\nlatte: 450\ntea: 280\nDrinks\nlatte: 450\ntea: 280\ncocoa: 420",
   },
   // The homepage shows these too (src/pages/index.astro).
   {

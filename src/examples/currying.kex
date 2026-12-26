@@ -1,0 +1,10 @@
+let add(a: Integer, b: Integer) -> Integer = a + b
+let multiply(a: Integer, b: Integer) -> Integer = a * b
+
+let double = ~multiply(2)
+
+main do
+  IO.printLine([1, 2, 3].map(double))
+  IO.printLine([1, 2, 3].map(~add(10)))
+  IO.printLine((1..100).reduce(0, ~(+)))
+end

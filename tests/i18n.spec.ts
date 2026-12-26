@@ -40,7 +40,7 @@ test("changing language keeps the page and the lesson", async ({ page }) => {
   await page.goto("/repl#records");
   await page.getByRole("link", { name: "Magyar" }).click();
   await expect(page).toHaveURL(/\/hu\/repl\/?#records$/);
-  await expect(page.locator("[data-progress]")).toHaveText("5 / 9");
+  await expect(page.locator("[data-progress]")).toHaveText("7 / 13");
   await expect(page.locator('[data-lesson-panel="records"] h1')).toHaveText("Rekordok és Result");
   await page.getByRole("link", { name: "English" }).click();
   await expect(page).toHaveURL(/\/repl\/?#records$/);
@@ -58,4 +58,14 @@ test("the Hungarian playground runs a program from the examples", async ({ page 
   await page.locator("#pg-new-tab").click();
   await page.locator("#pg-new-tab").click();
   await expect(page.locator(".pg-tab-name")).toHaveText(["hello.kex", "Névtelen", "Névtelen 2"]);
+});
+
+test("the old docs pages lead to docs.kex.run", async ({ request }) => {
+  for (const [page, target] of [["", "/"], ["/purity", "/effects/"], ["/pattern-matching", "/patterns/"], ["/prelude", "/prelude/"]]) {
+    const html = await (await request.get(`/docs${page}/`)).text();
+    const to = html.match(/http-equiv="refresh" content="0;\s*url=([^"]+)"/)?.[1];
+    // Without a connection to docs.kex.run the build only knows its homepage.
+    expect(to).toMatch(/^https:\/\/docs\.kex\.run\//);
+    if (to !== "https://docs.kex.run/") expect(to!.endsWith(target)).toBe(true);
+  }
 });

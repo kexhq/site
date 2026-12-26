@@ -100,13 +100,12 @@ src/
     lessons/        Interactive tutorial chapters shown on /repl
     Code.astro       Shared "code window" component (syntax highlighting,
                       copy button, optional stdout pane, Paste-to-REPL)
-  data/              Content data: docs nav, tutorial nav, examples, features
+  data/              Content data: tutorial nav, examples, features
   lib/
     repl.ts          The in-browser REPL: xterm.js wiring, history,
                       tab-completion, and the wasm session lifecycle
   i18n/              All text, one file per language
   pages/[...lang]/   Every page, built once per language
-    docs/            Reference documentation
     repl.astro       The live REPL + tutorial page
     examples.astro   Runnable example gallery
 scripts/

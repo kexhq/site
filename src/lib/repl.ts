@@ -76,21 +76,18 @@ function loadFontSize(): number {
   return DEFAULT_REPL_FONT_SIZE;
 }
 
-// Straight port of the native REPL's `countBlocks` (see main.cxx / the
-// reference web/index.html) — counts unmatched `do`/`end` keywords at word
-// boundaries to decide whether a multi-line block is still open.
-function countBlocks(s: string): number {
-  let count = 0;
-  const isAlnum = (c: string | undefined) => c !== undefined && /[A-Za-z0-9]/.test(c);
-  for (let i = 0; i < s.length; i++) {
-    if (s.substring(i, i + 2) === "do") {
-      if (!isAlnum(s[i - 1]) && !isAlnum(s[i + 2])) count++;
-    }
-    if (s.substring(i, i + 3) === "end") {
-      if (!isAlnum(s[i - 1]) && !isAlnum(s[i + 3])) count--;
-    }
-  }
-  return count;
+// Counts the blocks still open, to decide whether to wait for more lines.
+// `do` opens one, and so does an `if` that starts a statement or a value; the
+// `if` after an expression (`return x if y`) has no `end`. Strings and
+// comments don't count.
+export function countBlocks(s: string): number {
+  const code = s.replace(/"(?:\\.|[^"\\\n])*"/g, '""').replace(/#.*/g, "");
+  const count = (re: RegExp) => code.match(re)?.length ?? 0;
+  return (
+    count(/(?<![\w.@:])do(?![\w?!:])/g) +
+    count(/(?:^|[=(,{|>]|\bdo\b|\belse\b)[ \t]*if(?![\w?!:])/gm) -
+    count(/(?<![\w.@:])end(?![\w?!:])/g)
+  );
 }
 
 // '.' and '"' are deliberately excluded so "IO.pri<TAB>" and

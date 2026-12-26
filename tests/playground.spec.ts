@@ -1,3 +1,4 @@
+import LZString from "lz-string";
 import { test, expect, type Page } from "@playwright/test";
 
 // Loading the ~2.5MB wasm interpreter + the Monaco editor chunks isn't instant
@@ -105,13 +106,14 @@ test.describe("/playground", () => {
     );
   });
 
-  test("Examples dropdown opens a new transient tab with a .kex name and auto-runs", async ({
+  test("An example from the search opens a new transient tab with a .kex name and auto-runs", async ({
     page,
   }) => {
     await page.goto("/playground");
     await waitForReady(page);
 
-    await page.locator("#pg-examples").selectOption("fact");
+    await page.locator("#pg-examples").click();
+    await page.locator('#pg-examples-list [data-slug="fact"]').click();
     // Auto-runs in the new tab — fact(4) prints 24.
     await expect(page.locator("#pg-output")).toContainText("24", {
       timeout: 20_000,
@@ -121,8 +123,46 @@ test.describe("/playground", () => {
     const tabs = await tabSnapshot(page);
     expect(tabs).toContain("  T Untitled");
     expect(tabs).toContain("* T fact.kex");
-    // Select resets to the placeholder so the same example can be re-picked.
+    // The field is empty again, ready for the next search.
     await expect(page.locator("#pg-examples")).toHaveValue("");
+  });
+
+  test("the example search filters by name, description and code", async ({ page }) => {
+    await page.goto("/playground");
+    await waitForReady(page);
+    const field = page.locator("#pg-examples");
+    const options = page.locator("#pg-examples-list [role=option]:visible");
+
+    await field.click();
+    const all = await options.count();
+    expect(all).toBeGreaterThan(20);
+    await field.fill("MANDEL");
+    await expect(options).toHaveCount(2);
+    // Only in the code of the typed server.
+    await field.fill("serving");
+    await expect(options).toContainText(["Typed server"]);
+    await field.fill("nothing like this");
+    await expect(options).toHaveCount(0);
+    await expect(page.getByText("No example matches.")).toBeVisible();
+
+    // Escape clears the search, then closes the list.
+    await field.press("Escape");
+    await expect(options).toHaveCount(all);
+    await field.press("Escape");
+    await expect(page.locator("#pg-examples-list")).toBeHidden();
+
+    // Arrows and Enter open an example.
+    await field.fill("mandel");
+    await field.press("ArrowDown");
+    await field.press("Enter");
+    await expect(page.locator("#pg-output")).toContainText("*****", { timeout: 20_000 });
+    expect(await tabSnapshot(page)).toContain("* T simple_mandelbrot.kex");
+  });
+
+  test("the Hungarian example search doesn't need accents", async ({ page }) => {
+    await page.goto("/hu/playground");
+    await page.locator("#pg-examples").fill("mertekegyseg");
+    await expect(page.locator("#pg-examples-list [role=option]:visible")).toContainText(["Mértékegységek"]);
   });
 
   test("Share encodes buffer + filename into the URL hash and copies the link", async ({
@@ -348,7 +388,8 @@ test.describe("/playground", () => {
   test("previewing an example does NOT create a saved slot", async ({ page }) => {
     await page.goto("/playground");
     await waitForReady(page);
-    await page.locator("#pg-examples").selectOption("fact");
+    await page.locator("#pg-examples").click();
+    await page.locator('#pg-examples-list [data-slug="fact"]').click();
     await expect(page.locator("#pg-output")).toContainText("24");
 
     // Reload with the hash cleared — the fact example should NOT come back
@@ -510,3 +551,22 @@ test.describe("Open in Playground links", () => {
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   });
 });
+
+// The interpreter used to lose the functions of these programs, or count their
+// lines from the wrong place.
+for (const [name, code, output] of [
+  ["a comment", "# twice\nlet twice(n: Integer) -> Integer = n * 2\n\nmain do\n  IO.printLine(twice(21))\nend", "42"],
+  ["a using", "using Complex\n\nlet size(a: Complex) -> Float = a.abs\n\nmain do\n  IO.printLine(size(Complex.of(3.0, 4.0)))\nend", "5.0"],
+  ["a constant", "let ONE = [1]\n\nlet all(n: Integer) -> [Integer] = [n | ONE]\n\nmain do\n  IO.printLine(all(2))\nend", "[2, 1]"],
+  ["main, with an error on line 2", "main do\n  nope(1)\nend", "<stdin>:2:3: runtime error: undefined function: nope"],
+  ["a comment, with an error on line 3", "# hi\nmain do\n  nope(1)\nend", "<stdin>:3:3: runtime error: undefined function: nope"],
+  ["a constant, with an error on line 4", "let ONE = 1\n\nmain do\n  nope(1)\nend", "<stdin>:4:3: runtime error: undefined function: nope"],
+] as const) {
+  test(`a program can start with ${name}`, async ({ page }) => {
+    await page.goto(`/playground#code/start.kex/${LZString.compressToEncodedURIComponent(code)}`);
+    await expect(page.locator("#pg-status")).toHaveText("ready", { timeout: 60_000 });
+    await page.waitForSelector("#pg-editor .monaco-editor");
+    await page.locator("#pg-run").click();
+    await expect(page.locator("#pg-output")).toContainText(output);
+  });
+}

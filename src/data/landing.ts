@@ -102,65 +102,6 @@ export const SERVER_ERROR = {
   message: "`add` expects argument 2 to be String, but got Integer",
 };
 
-export interface CompilerCatch {
-  title: string;
-  blurb: string;
-  code: string;
-  error: string;
-  errorCode: string;
-  href: string;
-}
-
-export const CATCHES: CompilerCatch[] = [
-  {
-    title: "Units of measure",
-    blurb: "A quantity carries its dimension in its type, so a length can't be used as a duration.",
-    code: `using Units.SI
-
-let elapsed: Duration = 3.meter`,
-    errorCode: "KEXET-0001",
-    error: "type mismatch: expected Measure<Quantity.Time>, got Measure<Quantity.Length>",
-    href: "/docs/types",
-  },
-  {
-    title: "Missing match cases",
-    blurb: "Every match is checked for exhaustiveness, and the error lists the cases you left out.",
-    code: `type Shape = Circle(Float) | Square(Float) | Tri(Float)
-
-let area(s: Shape) -> Float do
-  match s do
-    Circle(r) => r * r * 3.14
-    Square(a) => a * a
-  end
-end`,
-    errorCode: "KEXET-0107",
-    error: "non-exhaustive match on Shape: missing case(s) Tri",
-    href: "/docs/pattern-matching",
-  },
-  {
-    title: "Regex literals",
-    blurb: "Tagged literals are validated at compile time instead of failing on first use.",
-    code: `using Regex
-
-let port = regex\`(\\d+\``,
-    errorCode: "KEXEC-0054",
-    error: "missing closing parenthesis",
-    href: "/docs/syntax",
-  },
-  {
-    title: "Side effects in pure code",
-    blurb: "Functions are pure unless marked foul, and pure code can't call foul code.",
-    code: `foul readConfig(path: String) -> String do
-  FS.File.read(path).or("")
-end
-
-let port(path: String) = readConfig(path)`,
-    errorCode: "KEXEF-0001",
-    error: "cannot call foul function 'readConfig' from pure context",
-    href: "/docs/purity",
-  },
-];
-
 export const EFFECTS_CODE = `foul loadConfig() -> String do
   FS.File.read("kex.toml").or("missing")
 end`;

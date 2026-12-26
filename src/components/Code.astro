@@ -35,8 +35,8 @@ interface Props {
    * the generic "Shared".
    *
    * Defaults ON: when undefined, the link targets the displayed `code` and
-   * derives a name from the current page's URL slug (so `/docs/functions/`
-   * becomes `functions.kex`). Pass `null` to explicitly disable.
+   * derives a name from the current page's URL slug (so `/install/`
+   * becomes `install.kex`). Pass `null` to explicitly disable.
    */
   openInPlayground?: string | { code: string; name?: string } | null;
   /** Language of `code`: Kex unless said otherwise. */
@@ -66,7 +66,7 @@ const hasTop = bare || !repl;
 const label = file ?? title;
 
 // Derive a default `.kex` filename from the current page's URL slug —
-// `/docs/functions/` becomes `functions.kex`. Falls back to `snippet.kex`
+// `/install/` becomes `install.kex`. Falls back to `snippet.kex`
 // for the root page or unusual paths. Used only when the caller didn't
 // explicitly pass `openInPlayground` with its own name.
 const pageSlug =

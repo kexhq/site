@@ -10,6 +10,10 @@ import Records from "~/components/lessons/Records.astro";
 import Make from "~/components/lessons/Make.astro";
 import Chaining from "~/components/lessons/Chaining.astro";
 import Purity from "~/components/lessons/Purity.astro";
+import Lists from "~/components/lessons/Lists.astro";
+import Conditions from "~/components/lessons/Conditions.astro";
+import Traits from "~/components/lessons/Traits.astro";
+import Processes from "~/components/lessons/Processes.astro";
 import SmallProject from "~/components/lessons/SmallProject.astro";
 import T from "~/components/T.astro";
 import { i18n, localePaths } from "~/i18n";
@@ -30,6 +34,10 @@ const LESSON_COMPONENTS: Record<string, any> = {
   chaining: Chaining,
   purity: Purity,
   "small-project": SmallProject,
+  lists: Lists,
+  conditions: Conditions,
+  traits: Traits,
+  processes: Processes,
 };
 
 // Flat, ordered lesson list (drives Prev/Next and the panel order).

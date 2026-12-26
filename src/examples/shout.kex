@@ -1,0 +1,4 @@
+let shout(text: String) -> String do
+  IO.printLine(text)
+  text.upperCase
+end
