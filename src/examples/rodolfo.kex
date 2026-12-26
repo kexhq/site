@@ -17,7 +17,7 @@ main do
     end
 
     post "/echo" do |env|
-      env.request.body.to(String).try
+      env.request.body.to(String)
     end
   end
 
