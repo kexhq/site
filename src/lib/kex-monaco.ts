@@ -1,24 +1,49 @@
-// Registers a "kex" language with Monaco (Monarch tokenizer + a theme that
-// matches the static highlighter in ~/lib/highlight.ts and the `.tok-*`
-// colors in global.css), so the playground editor looks like every other
-// code block on the site.
+// Registers a "kex" language with Monaco: a Monarch tokenizer, and a theme in
+// the colors the code samples have (~/lib/shiki.ts), so the playground editor
+// looks like every other code block on the site.
 import type * as Monaco from "monaco-editor";
 
+// Reserved words, which can never be names. Mirrors the `keywords` table in
+// src/lexer/lexer.cxx of kexhq/kex; update it when that table changes.
 const KEYWORDS = [
-  "let", "var", "make", "record", "type", "do", "end", "match", "return",
-  "if", "elif", "else", "then", "unless", "trait", "foul", "implement",
-  "main", "static", "using", "module", "in", "loop", "receive", "spawn",
-  "where", "while", "for", "break", "next", "begin", "fn", "and", "or",
-  "not", "as", "is", "with", "from", "into",
+  "after", "break", "capability", "compiled", "do", "elif", "else", "end",
+  "export", "final", "foul", "if", "let", "loop", "main", "make", "match",
+  "module", "next", "private", "public", "receive", "record", "rescue",
+  "return", "serving", "slot", "spawn", "then", "this", "timeout", "trait",
+  "try", "trying", "type", "using", "var", "when", "while", "with",
 ];
 
+/** Literals and the prelude constructors, colored like constants. */
 const CONSTANTS = [
-  "true", "false", "nil",
-  "Just", "None", "Some",
+  "true", "false",
+  "Just", "None",
   "Ok", "Error",
   "Less", "Greater", "Equal",
-  "This",
+  "This", "New",
 ];
+
+// Words that are keywords only in one position, and ordinary names anywhere
+// else: `or` / `or!` in a type, `implement:`, `distinct type`, `async slot`.
+// `is` (after a type variable) and `starting` / `stopping` (at the start of a
+// line) also depend on what comes before, so the tokenizer handles those.
+const CONTEXTUAL_KEYWORD =
+  /or!?(?![\p{L}\p{N}_(!?])|implement(?=\s*:)|distinct(?=\s+type\b)|async(?=\s+slot\b)/u;
+
+/** A value name, with its optional `?` or `!` (but not the `!` of `!=`). */
+const VALUE_NAME = /[\p{Ll}\p{Lo}_][\p{L}\p{N}_]*(?:\?|!(?!=))?/u;
+
+const TYPE_NAME = /\p{Lu}[\p{L}\p{N}_]*/u;
+
+const NUMBER =
+  /0[xX][0-9a-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d[\d_]*)?/u;
+
+/** `:name`, `:name@host`; the quoted form `:"..."` is QUOTED_ATOM. */
+const ATOM = /:[\p{Ll}\p{Lo}][\p{L}\p{N}_]*[?!]?(?:@[\p{L}\p{N}_]+)*/u;
+const QUOTED_ATOM = /:"(?:[^"\\]|\\.)*"/u;
+
+const ESCAPE = /\\(?:x[0-9a-fA-F]{2}|u\{[0-9a-fA-F]{1,6}\}|.)/u;
+const CHAR =
+  /'(?:\\(?:x[0-9a-fA-F]{2}|u\{[0-9a-fA-F]{1,6}\}|.)|[^'\\\n]+)'/u;
 
 export const KEX_LANGUAGE_ID = "kex";
 
@@ -40,74 +65,128 @@ export function registerKexLanguage(monaco: typeof Monaco) {
       { open: "[", close: "]" },
       { open: "{", close: "}" },
       { open: '"', close: '"', notIn: ["string"] },
+      { open: "`", close: "`", notIn: ["string", "comment"] },
     ],
     surroundingPairs: [
       { open: "(", close: ")" },
       { open: "[", close: "]" },
       { open: "{", close: "}" },
       { open: '"', close: '"' },
+      { open: "`", close: "`" },
     ],
   });
 
   monaco.languages.setMonarchTokensProvider(KEX_LANGUAGE_ID, {
     defaultToken: "",
+    unicode: true,
     keywords: KEYWORDS,
     constants: CONSTANTS,
 
-    operators: ["->", "=>", "<-", "==", "!=", "<=", ">=", "&&", "||", ":", "??"],
-
-    symbols: /[=><!~?:&|+\-*\/^%.]+/,
-
     tokenizer: {
       root: [
-        // identifiers / keywords / constants / types
+        // `starting` / `stopping` hooks of a `serving` body
         [
-          /[A-Za-z_][A-Za-z0-9_?!]*/,
+          /^(\s*)(foul)(\s+)(starting|stopping)(?=\s*(?:do\b|\(|=))/,
+          ["", "keyword", "", "keyword"],
+        ],
+        [/^(\s*)(starting|stopping)(?=\s*(?:do\b|\(|=))/, ["", "keyword"]],
+
+        { include: "@whitespace" },
+
+        // regex tags: re`\d+`, regex$`^${word}`
+        [/(?:regex|re)(?=\$?`)/, "function"],
+
+        // ranges and spreads, before the `.` of a call
+        [/\.\.\.?/, "operator"],
+        [/(\.)(\s*)(try)(?![\p{L}\p{N}_?!])/u, ["operator", "", "keyword"]],
+        [
+          /(\.)(\s*)([\p{Ll}\p{Lo}_][\p{L}\p{N}_]*(?:\?|!(?!=))?)/u,
+          ["operator", "", "function"],
+        ],
+
+        // `A is Comparable` bounds a type variable
+        [/(\p{Lu})(\s+)(is)(?=\s+\p{Lu})/u, ["type", "", "keyword"]],
+        [
+          /(slot)(\s+)([\p{Ll}\p{Lo}_][\p{L}\p{N}_]*[?!]?)/u,
+          ["keyword", "", "function"],
+        ],
+        [CONTEXTUAL_KEYWORD, "keyword"],
+
+        [
+          TYPE_NAME,
+          { cases: { "@constants": "constant", "@default": "type" } },
+        ],
+        // a name being called, or declared with `:>` / `::>`
+        [
+          /[\p{Ll}\p{Lo}_][\p{L}\p{N}_]*(?:\?|!(?!=))?(?=[ \t]*(?:\(|::?>))/u,
+          { cases: { "@keywords": "keyword", "@default": "function" } },
+        ],
+        // a label, so that `sep:"x"` is not read as a quoted atom
+        [
+          /([\p{Ll}\p{Lo}_][\p{L}\p{N}_]*[?!]?)(:)(?=")/u,
+          [
+            { cases: { "@keywords": "keyword", "@default": "identifier" } },
+            "operator",
+          ],
+        ],
+        [
+          VALUE_NAME,
           {
             cases: {
               "@keywords": "keyword",
               "@constants": "constant",
-              "[A-Z].*": "type",
               "@default": "identifier",
             },
           },
         ],
 
-        [/@[A-Za-z_][A-Za-z0-9_?!]*/, "variable.predefined"],
+        [/@[\p{L}_][\p{L}\p{N}_]*(?:\?|!(?!=))?/u, "variable.predefined"],
+        [/%[\p{Ll}_][\p{L}\p{N}_]*/u, "variable.predefined"],
 
-        { include: "@whitespace" },
-
-        [/0[xX][0-9a-fA-F_]+/, "number.hex"],
-        [/\d[\d_]*(\.\d[\d_]*)?([eE][+-]?\d+)?/, "number"],
-
-        [/[{}()\[\]]/, "@brackets"],
-        [/[,;]/, "delimiter"],
-        [
-          /@symbols/,
-          {
-            cases: {
-              "@operators": "operator",
-              "@default": "operator",
-            },
-          },
-        ],
+        [NUMBER, "number"],
+        [CHAR, "string"],
+        [QUOTED_ATOM, "constant"],
+        [ATOM, "constant"],
 
         [/"/, { token: "string.quote", next: "@string" }],
+        [/\$`/, { token: "string.quote", next: "@interpolatedRaw" }],
+        [/`/, { token: "string.quote", next: "@raw" }],
+
+        [/#\[/, "operator"],
+        [/[{}()[\]]/, "@brackets"],
+        [/[,;]/, "delimiter"],
+        [/::?>|[=><!~?&|+\-*/^%]+|[:.@]/, "operator"],
       ],
 
       whitespace: [
         [/[ \t\r\n]+/, ""],
-        [/#.*$/, "comment"],
+        [/#(?!\[).*$/, "comment"],
       ],
 
       string: [
         [/\$\{/, { token: "delimiter.bracket", next: "@interpolation" }],
-        [/[^\\"$]+/, "string"],
-        [/\\./, "string.escape"],
+        [/[^\\"$]+|\$/, "string"],
+        [ESCAPE, "string.escape"],
         [/"/, { token: "string.quote", next: "@pop" }],
       ],
 
+      // Backtick text: no escapes but the doubled backtick.
+      raw: [
+        [/[^`]+/, "string"],
+        [/``/, "string.escape"],
+        [/`/, { token: "string.quote", next: "@pop" }],
+      ],
+
+      interpolatedRaw: [
+        [/\$\$\{|``/, "string.escape"],
+        [/\$\{/, { token: "delimiter.bracket", next: "@interpolation" }],
+        [/[^`$]+|\$/, "string"],
+        [/`/, { token: "string.quote", next: "@pop" }],
+      ],
+
+      // A nested `{` pushes this state again, so its `}` does not end the hole.
       interpolation: [
+        [/\{/, { token: "delimiter.bracket", next: "@interpolation" }],
         [/\}/, { token: "delimiter.bracket", next: "@pop" }],
         { include: "root" },
       ],
@@ -115,7 +194,7 @@ export function registerKexLanguage(monaco: typeof Monaco) {
   });
 }
 
-/** Dark theme matching the site's `.tok-*` code-block colors (global.css). */
+/** Dark theme matching the site's code-block colors (shiki.ts). */
 export function defineKexTheme(monaco: typeof Monaco) {
   monaco.editor.defineTheme("kex-dark", {
     base: "vs-dark",
@@ -127,8 +206,8 @@ export function defineKexTheme(monaco: typeof Monaco) {
       { token: "string", foreground: "c9e0a0" },
       { token: "string.quote", foreground: "c9e0a0" },
       { token: "string.escape", foreground: "e9e0cf" },
+      { token: "function", foreground: "ffe0a0" },
       { token: "number", foreground: "ffc18a" },
-      { token: "number.hex", foreground: "ffc18a" },
       { token: "operator", foreground: "d8b878" },
       { token: "delimiter", foreground: "a89a78" },
       { token: "delimiter.bracket", foreground: "e9e0cf" },
