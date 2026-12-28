@@ -25,10 +25,11 @@ async function waitForEditor(page: Page) {
 }
 
 // Replace the entire editor buffer via Monaco's textarea (focused when the
-// editor is clicked). Cmd/Ctrl+A selects all, then type replaces.
+// editor is clicked). Ctrl+A selects all, then type replaces: "Desktop Chrome"
+// says it runs on Windows, so Monaco takes Ctrl on every machine.
 async function replaceEditorText(page: Page, code: string) {
   await page.locator("#pg-editor").click();
-  await page.keyboard.press("Meta+a");
+  await page.keyboard.press("Control+a");
   await page.keyboard.type(code, { delay: 0 });
 }
 
