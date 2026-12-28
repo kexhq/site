@@ -571,3 +571,77 @@ for (const [name, code, output] of [
     await expect(page.locator("#pg-output")).toContainText(output);
   });
 }
+
+test("editor highlights the current keywords and literals", async ({ page }) => {
+  const code = [
+    "serving Counter do",
+    "  async slot bump ::> Integer",
+    "  foul starting do",
+    "  let go = @name.match(re`\\d+`).try rescue None",
+    "  let sum = 0b10 + 0o7",
+    '  send(sep:"x", :ok, :"a b", \'A\')',
+    '  let page = $`hi ${ {a: 1}.get("a") } there',
+    "    let inside",
+    "  `",
+    "  let static = 1 when this",
+  ].join("\n");
+  await page.goto(`/playground#code/syntax.kex/${LZString.compressToEncodedURIComponent(code)}`);
+  await waitForEditor(page);
+
+  const KEYWORD = "rgb(240, 201, 135)";
+  const STRING = "rgb(201, 224, 160)";
+  const NUMBER = "rgb(255, 193, 138)";
+  const CONSTANT = "rgb(230, 169, 96)";
+  const FUNCTION = "rgb(255, 224, 160)";
+  const NAME = "rgb(214, 214, 230)";
+
+  // Color of the character where `text` starts on the given line.
+  const colorOf = (line: number, text: string) =>
+    page.evaluate(
+      ([line, text]) => {
+        const rows = [...document.querySelectorAll<HTMLElement>("#pg-editor .view-line")]
+          .sort((a, b) => parseFloat(a.style.top) - parseFloat(b.style.top));
+        const row = rows[line];
+        if (!row) return "no such line";
+        let at = (row.textContent ?? "").replace(/\u00a0/g, " ").indexOf(text);
+        if (at < 0) return "no such text";
+        for (const span of row.querySelectorAll<HTMLElement>(":scope > span > span")) {
+          const length = span.textContent?.length ?? 0;
+          if (at < length) return getComputedStyle(span).color;
+          at -= length;
+        }
+        return "no span";
+      },
+      [line, text] as const,
+    );
+
+  const expected: [number, string, string][] = [
+    [0, "serving", KEYWORD],
+    [1, "async", KEYWORD],
+    [1, "slot", KEYWORD],
+    [1, "bump", FUNCTION],
+    [2, "foul", KEYWORD],
+    [2, "starting", KEYWORD],
+    [3, "match", FUNCTION], // a method here, not the keyword
+    [3, "\\d+", STRING],
+    [3, "try", KEYWORD],
+    [3, "rescue", KEYWORD],
+    [4, "0b10", NUMBER],
+    [4, "0o7", NUMBER],
+    [5, '"x"', STRING],
+    [5, ":ok", CONSTANT],
+    [5, ':"a b"', CONSTANT],
+    [5, "'A'", STRING],
+    [6, "hi", STRING],
+    [6, "get", FUNCTION],
+    [6, "there", STRING], // the record's `}` does not end the interpolation
+    [7, "let", STRING],
+    [9, "let", KEYWORD],
+    [9, "static", NAME], // no longer a keyword
+    [9, "when", KEYWORD],
+    [9, "this", KEYWORD],
+  ];
+  for (const [line, text, color] of expected) {
+    await expect.poll(() => colorOf(line, text), { message: `${line}: ${text}` }).toBe(color);
+  }
+});
