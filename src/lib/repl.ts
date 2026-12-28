@@ -139,6 +139,18 @@ function stripSharedQualifierForDisplay(matches: string[], lcp: string): string[
   return matches.map((m) => (m.length > stripLen ? m.slice(stripLen) : m));
 }
 
+/**
+ * The wasm build of Kex 0.4.0 knows a definition by its first word, and its
+ * list lacks these: it wraps them in a `main`, where they are a syntax error.
+ * A definition it does know in front makes it read the input as it stands.
+ * It goes on the same line, which keeps line numbers in errors right.
+ */
+function startWithDefinition(src: string): string {
+  return /^\s*(trait|serving|compiled|capability|distinct|foul)\b/.test(src)
+    ? `foul replStart() = (); ${src}`
+    : src;
+}
+
 export async function mountRepl(
   container: HTMLElement,
   options: ReplMountOptions = {},
@@ -345,7 +357,7 @@ export async function mountRepl(
       return;
     }
 
-    const out = await session.eval(src);
+    const out = await session.eval(startWithDefinition(src));
     term.write(out.replace(/\n/g, "\r\n"));
     writePrompt();
   };
