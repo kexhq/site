@@ -4,8 +4,8 @@
  * Kex is highlighted with the language's own TextMate grammar, copied from
  * the VS Code extension (see grammars/SOURCE for the commit), so new syntax
  * shows up here when the grammar is re-synced rather than when someone
- * remembers to edit a keyword list. Elixir and Erlang use Shiki's bundled
- * grammars. All three share one theme, built from the site's code colours.
+ * remembers to edit a keyword list. Elixir, Erlang and Gleam use Shiki's
+ * bundled grammars. They all share one theme, built from the site's code colours.
  */
 import { createHighlighter, type HighlighterGeneric, type ThemeRegistration } from "shiki";
 import kexGrammar from "./grammars/kex.tmLanguage.json";
@@ -43,13 +43,13 @@ const theme: ThemeRegistration = {
   ],
 };
 
-export type Lang = "kex" | "elixir" | "erlang" | "shellscript";
+export type Lang = "kex" | "elixir" | "erlang" | "gleam" | "shellscript";
 
 let highlighter: Promise<HighlighterGeneric<Lang, "kex-site">> | undefined;
 const load = () =>
   (highlighter ??= createHighlighter({
     themes: [theme],
-    langs: ["elixir", "erlang", "shellscript", { ...(kexGrammar as object), name: "kex" } as never],
+    langs: ["elixir", "erlang", "gleam", "shellscript", { ...(kexGrammar as object), name: "kex" } as never],
   }) as unknown as Promise<HighlighterGeneric<Lang, "kex-site">>);
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

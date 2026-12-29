@@ -13,7 +13,7 @@ for (const width of [375, 1024, 1440]) {
     );
     // Headings, text links and the main button are set in Fraunces; the switches
     // and the code windows' own buttons stay in the body sans, like the navbar.
-    // The Elixir/Erlang choice in the comparison is a column heading, like Kex's.
+    // The Erlang/Elixir/Gleam choice in the comparison is a column heading, like Kex's.
     expect(await fonts(".home :is(h1, h2, h3, strong, dt), .home a:not(nav a, figure a), .compare .others .picks button")).toEqual(["Fraunces"]);
     expect(await fonts(".picks button:not(.compare .others button), .home figure :is(a, button), .bench-filter button")).toEqual(["Cabin"]);
     expect(await fonts(".pitch p, .prose-block p, .sec-lead, .tools dd, .bench-name, footer p, footer a, nav a, #site-header a:not(.kex-wordmark)")).toEqual(["Cabin"]);

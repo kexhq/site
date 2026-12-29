@@ -51,7 +51,7 @@ const hu: Record<Key, string> = {
   "home.kexReadsLikeRuby":
     "A Kex statikusan típusos, többparadigmás nyelv a BEAM-re. A funkcionális programozásra helyezi a hangsúlyt, a szintaxisa pedig a Rubyéra hasonlít. A tisztán funkcionális kód jól láthatóan elkülönül a mellékhatásokat használóktól, így a kód kiszámíthatóbb.",
   "home.anOtpServerWhose":
-    "OTP-szerver, amelynek a hívásait is ellenőrzi a fordító. <a>Hasonlítsd össze az Elixir és az Erlang változattal.</a>",
+    "OTP-szerver, amelynek a hívásait is ellenőrzi a fordító. <a>Hasonlítsd össze az Elixir, az Erlang és a Gleam változattal.</a>",
   "home.runThisLocallyWith":
     "Ezt a gépeden futtathatod a <a>Rodolfóval</a>. A <code>/hello/Ada</code> kérésre ezt válaszolja: <code>Hello, Ada!</code>",
   "home.whyKex": "Miért a Kex?",
@@ -100,7 +100,7 @@ const hu: Record<Key, string> = {
   "home.aShoppingListIn":
     "Típusos folyamatok",
   "home.aServingBlockTurns":
-    'A <code>serving</code> blokk egy Kex rekordból típusos OTP <code>gen_server</code> szervert csinál. Minden <code>slot</code> egy üzenet, amelyet a processz elfogad. A listába csak szöveg kerülhet: írd át a <code>"coffee"</code>-t <code>42</code>-re, és a Kex változat már le sem fordul. Az Elixir és az Erlang változat elfogadja, és betesz egy számot a listába.',
+    'A <code>serving</code> blokk egy Kex rekordból típusos OTP <code>gen_server</code> szervert csinál. Minden <code>slot</code> egy üzenet, amelyet a processz elfogad. A listába csak szöveg kerülhet: írd át a <code>"coffee"</code>-t <code>42</code>-re, és a Kex változat már le sem fordul. A Gleam változat sem. Az Elixir és az Erlang változat elfogadja, és betesz egy számot a listába.',
   "home.with42InsteadOf":
     'Ha <code>"coffee"</code> helyett <code>42</code> áll ott (<a>KEXET-0491</a>):',
   "home.theLastLineIs":

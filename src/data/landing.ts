@@ -1,7 +1,8 @@
 /**
- * Code shown on the landing page. Every snippet was run: the three servers
+ * Code shown on the landing page. Every snippet was run: the four servers
  * behave the same (add returns the new count, clear empties the list), and
  * each compiler error is the output of `kex` 0.4.0-rc.7 on that snippet.
+ * The Gleam server was run with Gleam 1.19.2 and gleam_otp 1.3.0.
  * Re-run them when the language changes.
  */
 
@@ -95,6 +96,59 @@ main() ->
     io:format("~p~n", [add(Groceries, "coffee")]),
     io:format("~p~n", [add(Groceries, "milk")]),
     io:format("~p~n", [items(Groceries)]).`;
+
+export const SERVER_GLEAM = `import gleam/erlang/process.{type Subject}
+import gleam/int
+import gleam/io
+import gleam/list
+import gleam/otp/actor
+import gleam/string
+
+pub type Message {
+  Items(reply_to: Subject(List(String)))
+  Add(item: String, reply_to: Subject(Int))
+  Clear
+}
+
+pub fn start() {
+  actor.new([])
+  |> actor.on_message(handle_message)
+  |> actor.start
+}
+
+pub fn items(list: Subject(Message)) -> List(String) {
+  process.call(list, 10_000, Items)
+}
+
+pub fn add(list: Subject(Message), item: String) -> Int {
+  process.call(list, 10_000, Add(item, _))
+}
+
+pub fn clear(list: Subject(Message)) -> Nil {
+  process.send(list, Clear)
+}
+
+fn handle_message(items: List(String), message: Message) {
+  case message {
+    Items(reply_to) -> {
+      process.send(reply_to, items)
+      actor.continue(items)
+    }
+    Add(item, reply_to) -> {
+      let new = [item, ..items]
+      process.send(reply_to, list.length(new))
+      actor.continue(new)
+    }
+    Clear -> actor.continue([])
+  }
+}
+
+pub fn main() {
+  let assert Ok(actor.Started(data: groceries, ..)) = start()
+  io.println(int.to_string(add(groceries, "coffee")))
+  io.println(int.to_string(add(groceries, "milk")))
+  io.println(string.inspect(items(groceries)))
+}`;
 
 export const SERVER_ERROR = {
   code: "KEXET-0491",
