@@ -233,7 +233,8 @@ Fizz
   area :> Float
   perimeter :> Float
 
-  let describe = "area=\${this.area}" # default implementation
+  # default implementation
+  let describe = "area=\${this.area}, perimeter=\${this.perimeter}"
 end
 
 record Circle do
@@ -249,7 +250,7 @@ main do
   let c = Circle { radius: 5.0 }
   IO.printLine(c.describe)
 end`,
-    output: "area=78.53981633974483",
+    output: "area=78.53981633974483, perimeter=31.41592653589793",
   },
   {
     slug: "mutation",
