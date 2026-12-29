@@ -559,6 +559,7 @@ for (const [name, code, output] of [
   ["a comment", "# twice\nlet twice(n: Integer) -> Integer = n * 2\n\nmain do\n  IO.printLine(twice(21))\nend", "42"],
   ["a using", "using Complex\n\nlet size(a: Complex) -> Float = a.abs\n\nmain do\n  IO.printLine(size(Complex.of(3.0, 4.0)))\nend", "5.0"],
   ["a constant", "let ONE = [1]\n\nlet all(n: Integer) -> [Integer] = [n | ONE]\n\nmain do\n  IO.printLine(all(2))\nend", "[2, 1]"],
+  ["a trait, with main indented", "trait Named do\n  let label = \"a\"\nend\n  main do\n    IO.printLine(1 + 1)\n  end", "2"],
   ["main, with an error on line 2", "main do\n  nope(1)\nend", "<stdin>:2:3: runtime error: undefined function: nope"],
   ["a comment, with an error on line 3", "# hi\nmain do\n  nope(1)\nend", "<stdin>:3:3: runtime error: undefined function: nope"],
   ["a constant, with an error on line 4", "let ONE = 1\n\nmain do\n  nope(1)\nend", "<stdin>:4:3: runtime error: undefined function: nope"],
@@ -644,4 +645,133 @@ test("editor highlights the current keywords and literals", async ({ page }) => 
   for (const [line, text, color] of expected) {
     await expect.poll(() => colorOf(line, text), { message: `${line}: ${text}` }).toBe(color);
   }
+});
+
+// Every run starts from nothing: what an earlier run defined must not be seen.
+test.describe("/playground runs the program as it is now", () => {
+  const circle = (area: string) => `record Circle do
+radius : Float
+end
+make Circle do
+let area = ${area}
+end
+main do
+IO.printLine(Circle { radius: 5.0 }.area)
+end`;
+  const open = async (page: Page, code: string) => {
+    await page.goto(`/playground#code/edit.kex/${LZString.compressToEncodedURIComponent(code)}`);
+    await waitForReady(page);
+  };
+  // In one go: typed key by key, a program sets off the editor's completion.
+  const setProgram = async (page: Page, code: string) => {
+    await page.locator("#pg-editor").click();
+    await page.keyboard.press("Control+a");
+    await page.keyboard.insertText(code);
+  };
+  const run = (page: Page) => page.locator("#pg-run").click();
+  const output = (page: Page) => page.locator("#pg-output");
+
+  test("after an edit to a function in a make block", async ({ page }) => {
+    await open(page, circle("@radius"));
+    await run(page);
+    await expect(output(page)).toHaveText("5.0");
+    // More than once: each run has to leave a clean start for the next.
+    for (const [area, printed] of [["@radius * 2.0", "10.0"], ["@radius * 3.0", "15.0"]]) {
+      await setProgram(page, circle(area));
+      await run(page);
+      await expect(output(page)).toHaveText(printed);
+    }
+  });
+
+  test("after an edit to a trait's default function", async ({ page }) => {
+    const shape = (text: string) => `trait Named do
+let label = "${text}"
+end
+record Circle do
+radius : Float
+end
+make Circle, implement: Named do
+end
+main do
+IO.printLine(Circle { radius: 5.0 }.label)
+end`;
+    await open(page, shape("before"));
+    await run(page);
+    await expect(output(page)).toHaveText("before");
+    await setProgram(page, shape("after"));
+    await run(page);
+    await expect(output(page)).toHaveText("after");
+  });
+
+  test("after a function it still calls is removed", async ({ page }) => {
+    const main = "main do\nIO.printLine(twice(21))\nend";
+    await open(page, `let twice(n: Integer) -> Integer = n * 2\n${main}`);
+    await run(page);
+    await expect(output(page)).toHaveText("42");
+    await setProgram(page, main);
+    await run(page);
+    await expect(output(page)).toContainText("twice");
+    await expect(output(page)).not.toHaveText("42");
+  });
+
+  test("in another tab that uses the same names", async ({ page }) => {
+    await open(page, circle("@radius"));
+    await run(page);
+    await expect(output(page)).toHaveText("5.0");
+    await page.locator("#pg-new-tab").click();
+    await setProgram(page, circle("@radius * 4.0"));
+    await run(page);
+    await expect(output(page)).toHaveText("20.0");
+  });
+
+  test("when Run is pressed again right away", async ({ page }) => {
+    await open(page, circle("@radius"));
+    await run(page);
+    await run(page);
+    await run(page);
+    await expect(page.locator("#pg-status")).toHaveText("ready");
+    await expect(output(page)).toHaveText("5.0");
+    await setProgram(page, circle("@radius * 2.0"));
+    await run(page);
+    await expect(output(page)).toHaveText("10.0");
+  });
+
+  for (const [name, code, error] of [
+    ["a syntax error", 'main do\nIO.printLine("a"\nend', "KEXEP-0066"],
+    ["a runtime error", "main do\nnope(1)\nend", "undefined function: nope"],
+  ]) {
+    test(`and shows ${name} in red, on the screen`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await open(page, code);
+      await run(page);
+      await expect(output(page)).toContainText(error);
+      await expect(output(page)).toHaveAttribute("data-state", "error");
+      await expect(output(page).locator("..")).toBeInViewport({ ratio: 0.99 });
+    });
+  }
+});
+
+test("the editor's completion list is in the editor's font", async ({ page }) => {
+  await page.goto(`/playground#code/x.kex/${LZString.compressToEncodedURIComponent("let circle = 1\n")}`);
+  await waitForEditor(page);
+  await page.locator("#pg-editor").click();
+  await page.keyboard.press("Control+End");
+  await page.keyboard.type("cir", { delay: 50 });
+  await expect(page.locator(".suggest-widget .label-name").first()).toHaveCSS("font-family", /monospace/);
+});
+
+test("a runtime error is underlined in the editor until the next edit", async ({ page }) => {
+  // The constant puts a line in front of what the interpreter sees.
+  const code = "let ONE = 1\n\nmain do\n  nope(1)\nend";
+  await page.goto(`/playground#code/x.kex/${LZString.compressToEncodedURIComponent(code)}`);
+  await waitForReady(page);
+  await page.locator("#pg-run").click();
+  const mark = page.locator("#pg-editor .squiggly-error");
+  await expect(mark).toHaveCount(1);
+  const [marked, line] = await Promise.all([mark.boundingBox(), page.locator("#pg-editor .view-line", { hasText: "nope" }).boundingBox()]);
+  expect(Math.abs(marked!.y - line!.y)).toBeLessThan(line!.height);
+  await page.locator("#pg-editor").click();
+  await page.keyboard.press("Control+End");
+  await page.keyboard.type(" ");
+  await expect(mark).toHaveCount(0);
 });

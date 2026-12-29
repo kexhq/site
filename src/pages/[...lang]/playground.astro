@@ -258,8 +258,8 @@ const grouped = categories
       data-layout="stacked"
       class="grid overflow-hidden border border-[var(--color-line)] bg-[var(--color-code-bg)] border-t-0"
     >
-      <div id="pg-editor-pane" class="surface-code relative min-h-[420px]">
-        <div id="pg-editor" class="h-[800px]"></div>
+      <div id="pg-editor-pane" class="surface-code relative">
+        <div id="pg-editor"></div>
       </div>
 
       <div id="pg-split-handle"></div>
@@ -394,149 +394,12 @@ const grouped = categories
   #pg-editor-pane {
     border-bottom: 1px solid var(--color-code-border);
   }
-  /* Draggable split handle between editor and output. Hidden in stacked
-     mode; visible only in side-by-side (desktop). The grid ratio is set
-     inline by JS (not via CSS custom properties — browsers reject var()
-     attached to the fr unit). */
-  #pg-split-handle {
-    display: none;
+  /* Stacked, the output has to fit on the screen below it. */
+  #pg-editor {
+    height: clamp(280px, 48vh, 800px);
   }
-  @media (min-width: 1024px) {
-    #pg-split[data-layout="side"] {
-      grid-template-columns: 1fr 8px 1fr;
-    }
-    #pg-split[data-layout="side"] > * {
-      min-width: 0;
-    }
-    #pg-split[data-layout="side"] #pg-editor-pane {
-      border-bottom: 0;
-    }
-    #pg-split[data-layout="side"] #pg-split-handle {
-      display: block;
-      cursor: col-resize;
-      background: linear-gradient(
-        to right,
-        var(--color-code-bg) 0%,
-        var(--color-code-bg) 45%,
-        var(--color-code-border) 45%,
-        var(--color-code-border) 55%,
-        var(--color-code-bg) 55%,
-        var(--color-code-bg) 100%
-      );
-    }
-    #pg-split[data-layout="side"] #pg-split-handle:hover,
-    #pg-split[data-layout="side"] #pg-split-handle.dragging {
-      background: linear-gradient(
-        to right,
-        var(--color-code-bg) 0%,
-        var(--color-code-bg) 32%,
-        var(--color-accent) 32%,
-        var(--color-accent) 68%,
-        var(--color-code-bg) 68%,
-        var(--color-code-bg) 100%
-      );
-    }
-  }
-
-  /* Tab styling. Tabs sit on the toolbar's bottom edge and visually connect
-     to the active editor pane (active tab's bottom border disappears into
-     the editor below). */
-  .pg-tab {
-    position: relative;
-    top: 1px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 8px 5px 10px;
-    border: 1px solid var(--color-line);
-    border-radius: 6px 6px 0 0;
-    background: var(--color-bg-subtle);
-    color: var(--color-ink-soft);
-    font-family: var(--font-mono);
-    font-size: 11.5px;
-    line-height: 1;
-    cursor: pointer;
-    user-select: none;
-    max-width: 220px;
-    flex-shrink: 0;
-  }
-  .pg-tab:hover {
-    background: var(--color-bg-muted);
-  }
-  .pg-tab[aria-selected="true"] {
-    background: var(--color-code-bg);
-    color: #e9e0cf;
-    border-color: var(--color-code-border);
-    z-index: 1;
-  }
-  /* Transient marker: a small dot before the name so unsaved tabs are
-     distinguishable at a glance. Active transient gets the accent color. */
-  .pg-tab[data-transient="true"]::before {
-    content: "●";
-    color: var(--color-faint);
-    font-size: 8px;
-    line-height: 1;
-  }
-  .pg-tab[data-transient="true"][aria-selected="true"]::before {
-    color: #f0c987;
-  }
-  .pg-tab[data-transient="true"] .pg-tab-name {
-    font-style: italic;
-  }
-
-  .pg-tab-name {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 150px;
-    display: inline-block;
-  }
-  .pg-tab-name[contenteditable="true"] {
-    /* Inline rename mode. Outline replaces the text-overflow ellipsis clip
-       so the full text is editable. */
-    outline: 1px solid var(--color-accent);
-    outline-offset: 2px;
-    border-radius: 2px;
-    padding: 0 2px;
-    max-width: none;
-  }
-
-  .pg-tab-close {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 14px;
-    height: 14px;
-    border: 0;
-    background: none;
-    color: inherit;
-    opacity: 0.45;
-    font-size: 14px;
-    line-height: 1;
-    cursor: pointer;
-    padding: 0;
-  }
-  .pg-tab-close:hover {
-    opacity: 1;
-  }
-</style>
-
-<style is:global>
-  #pg-output[data-state="error"] {
-    color: #e0a0a0;
-  }
-  #pg-output[data-state="idle"] {
-    color: #6b6b80;
-    font-style: italic;
-  }
-  /* Layout: default is stacked (editor on top, output below).
-     `data-layout="side"` puts them side-by-side on large screens; mobile
-     always stacks since there's no room for two columns. */
-  #pg-split {
-    grid-template-columns: 1fr;
-  }
-  #pg-editor-pane {
-    border-bottom: 1px solid var(--color-code-border);
+  #pg-output-pane {
+    scroll-margin-bottom: 12px;
   }
   /* Draggable split handle between editor and output. Hidden in stacked
      mode; visible only in side-by-side (desktop). The grid ratio is set
@@ -554,6 +417,9 @@ const grouped = categories
     }
     #pg-split[data-layout="side"] #pg-editor-pane {
       border-bottom: 0;
+    }
+    #pg-split[data-layout="side"] #pg-editor {
+      height: 800px;
     }
     #pg-split[data-layout="side"] #pg-split-handle {
       display: block;
@@ -1200,6 +1066,10 @@ const grouped = categories
     if (!handle) return;
     runIndicator?.classList.remove("hidden");
     await handle.run();
+    // An error nobody scrolls to looks like a run that did nothing.
+    if (splitEl.dataset.layout !== "side") {
+      document.getElementById("pg-output-pane")!.scrollIntoView({ block: "nearest" });
+    }
     runIndicator?.classList.add("hidden");
     const t = activeTab();
     if (t) {
