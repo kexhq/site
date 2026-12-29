@@ -98,14 +98,14 @@ const hu: Record<Key, string> = {
   "home.theCompilerChecksMore":
     "A fordító nem csak a mellékhatásokat ellenőrzi, hanem például azt is, hogy a minták minden esetet lefednek-e, a mértékegységeket és a <a>reguláris kifejezéseket</a>. Minden hibaüzenetnek van saját oldala az <a2>oops.kex.run</a2> címen.",
   "home.aShoppingListIn":
-    "Típusos folyamatok",
+    "Típusos processzek",
   "home.aServingBlockTurns":
-    'A <code>serving</code> blokk egy Kex rekordból típusos OTP <code>gen_server</code> szervert csinál. Minden <code>slot</code> egy üzenet, amelyet a processz elfogad. A listába csak szöveg kerülhet: írd át a <code>"coffee"</code>-t <code>42</code>-re, és a Kex változat már le sem fordul. A Gleam változat sem. Az Elixir és az Erlang változat elfogadja, és betesz egy számot a listába.',
+    'A <code>serving</code> blokk egy Kex rekordból típusos OTP <code>gen_server</code> szervert csinál. Minden <code>slot</code> egy üzenet, amelyet a processz elfogad. A listába csak szöveg kerülhet: írd át a <code>"coffee"</code>-t <code>42</code>-re, és a Kex és a Gleam változat fordítási hibát ad. Az Elixir és az Erlang változat elfogadja, és betesz egy számot a listába.',
   "home.with42InsteadOf":
     'Ha <code>"coffee"</code> helyett <code>42</code> áll ott (<a>KEXET-0491</a>):',
   "home.theLastLineIs":
     "Az utolsó sorban az <code>add</code> hibájából látszik a hívóoldali szignatúra. Minden hívás <code>Result</code>-ot ad vissza, mert lehet, hogy a szerver már leállt, vagy nem válaszol időben, és a fordító azt is megköveteli, hogy ez is kezelve legyen.",
-  "home.dsls": "DSL-ek és kódgenerálás fordítási időben",
+  "home.dsls": "DSL és kódgenerálás fordítási időben",
   "home.dslsLead":
     "Blokkokkal saját domain-specifikus nyelvet készíthetsz a Kexen belül. A <a>kv86</a> egy Kexben írt PC-emulátor, ami beépítetten tartalmaz egy saját x86 assemblert.",
   "home.dslsProgram":
@@ -140,6 +140,48 @@ const hu: Record<Key, string> = {
   "home.examples": "Példák",
   "home.showTheServerIn": "Milyen nyelven mutassuk a szervert",
   "home.runTheseInClaude": "A bővítményt ezekkel a parancsokkal telepítheted Claude Code-ban.",
+  "home.versus.title": "Kex, Gleam, Elixir és Erlang",
+  "home.versus.lead": "Ez a táblázat összehasonlítja az egyes nyelveket egymással, kiváltképp, hogy mit kezdenek a fordítók ugyanazokkal a hibákkal. A <a>Kex vs Elixir</a> oldal részletesebben összehasonlítja a kettőt.",
+  "home.versus.caption": "Kex 0.4.0, Gleam 1.19.2, Elixir {elixir} és Erlang/OTP 29 alapján.",
+  "home.versus.syntax": "A szintaxis ihletője",
+  "home.versus.ruby": "Ruby",
+  "home.versus.rubyLoosely": "Ruby, lazábban",
+  "home.versus.rust": "Rust",
+  "home.versus.prolog": "Prolog",
+  "home.versus.types": "Típusok",
+  "home.versus.wrongType": "Rossz típusú argumentum",
+  "home.versus.missingCase": "Kimaradt eset a mintaillesztésből",
+  "home.versus.sideEffects": "Mellékhatások",
+  "home.versus.wrongMessage": "Rossz üzenet egy szervernek",
+  "home.versus.deadServer": "Már leállt szerver hívása",
+  "home.versus.bitPatterns": "Mintaillesztés bináris adatra",
+  "home.versus.compileTime": "Kód fordítási időben",
+  "home.versus.compilesTo": "Mire fordul",
+  "home.versus.packages": "Csomagok",
+  "home.versus.stableSince": "Stabil",
+  "home.versus.static": "Statikus, következtetve",
+  "home.versus.gradual": "Fokozatos, következtetve",
+  "home.versus.dynamic": "Dinamikus",
+  "home.versus.compileError": "Fordítási hiba",
+  "home.versus.warningWhenCertain": "Figyelmeztetés, ha biztosan hibás",
+  "home.versus.crash": "Futás közben száll el",
+  "home.versus.foul": "<code>foul</code> jelöli",
+  "home.versus.notMarked": "Nincs jelölve",
+  "home.versus.notChecked": "Nincs ellenőrizve",
+  "home.versus.returnsResult": "<code>Error</code> a válasz",
+  "home.versus.callerCrashes": "A hívó is elszáll",
+  "home.versus.yes": "Van",
+  "home.versus.no": "Nincs",
+  "home.versus.compiledBlocks": "<code>compiled</code> blokkok",
+  "home.versus.macros": "Makrók",
+  "home.versus.beam": "BEAM",
+  "home.versus.beamAndJavaScript": "BEAM, JavaScript",
+  "home.versus.gitWithTey": "Gitből, Teyjel",
+  "home.versus.hex": "Hex",
+  "home.versus.notYet": "Még nem",
+  "home.versus.year2024": "2024 óta",
+  "home.versus.year2014": "2014 óta",
+  "home.versus.the1990s": "Az 1990-es évek óta",
   "home.fasterThanErlangAnd": "Átlagosan gyorsabb, mint az Erlang és az Elixir",
   "home.averagedOverTheWhole":
     "Az összes program átlagában. A {n} programból {slower} még lassabb, mint Elixirben; ezek a grafikon alján vannak.",
@@ -166,8 +208,8 @@ const hu: Record<Key, string> = {
   "home.showcase.units": "Mértékegységek",
   "home.showcase.unitsBlurb":
     "A mennyiség magával viszi a mértékegységét, és osztáskor is a helyes egység jön ki.",
-  "home.showcase.processes": "Folyamatok",
-  "home.showcase.processesBlurb": "A könnyű folyamatok üzenetekkel beszélnek egymással.",
+  "home.showcase.processes": "Processzek",
+  "home.showcase.processesBlurb": "A könnyű processzek üzenetekkel kommunikálnak egymással.",
   "home.showcase.dates": "Dátumok",
   "home.showcase.typedServer": "Típusos szerver",
   "home.showcase.webServer": "Webszerver",
@@ -320,9 +362,9 @@ const hu: Record<Key, string> = {
   "examples.capabilities": "Capabilityk",
   "examples.capabilitiesTagline":
     "A with blokkon belül a Notes.load nem fájlt olvas, hanem minden a FakeNotes-tól érkezik. A greeting függvényen nem kell változtatni.",
-  "examples.brew": "Folyamatok",
+  "examples.brew": "Processzek",
   "examples.brewTagline":
-    "Minden ital a saját folyamatában készül, így három is csak annyi ideig tart, mint a leglassabb.",
+    "Minden ital a saját processzében készül, így három is csak annyi ideig tart, mint a leglassabb.",
   "examples.shoppingList": "Típusos szerver",
   "examples.shoppingListTagline": "OTP-szerver, amelynek a hívásait is ellenőrzi a fordító.",
   "examples.aTourOfKex": "A Kex rövid, önmagukban is működő példákon",
@@ -401,7 +443,7 @@ const hu: Record<Key, string> = {
   "tutorial.nav.lists": "Listák és mapek",
   "tutorial.nav.conditions": "Feltételek",
   "tutorial.nav.traits": "Traitek",
-  "tutorial.nav.processes": "Típusos folyamatok",
+  "tutorial.nav.processes": "Típusos processzek",
   "tutorial.nav.smallProject": "Egy kis projekt",
 
   // tutorial.chaining
@@ -530,9 +572,9 @@ const hu: Record<Key, string> = {
     "Egy függvény típus helyett traitet is kérhet. Ez bármelyik két alakzattal működik:",
 
   // tutorial.processes
-  "tutorial.processes.title": "Típusos folyamatok",
+  "tutorial.processes.title": "Típusos processzek",
   "tutorial.processes.process":
-    "A Kex programok kis folyamatokból állnak, amelyek üzeneteket küldenek egymásnak. A <code>serving</code> blokk egy rekordból csinál folyamatot. A rekord az állapota, és minden <code>slot</code> egy üzenet, amelyet elfogad:",
+    "A Kex programok kis processzekből állnak, amelyek üzeneteket küldenek egymásnak. A <code>serving</code> blokk egy rekordból csinál folyamatot. A rekord az állapota, és minden <code>slot</code> egy üzenet, amelyet elfogad:",
   "tutorial.processes.slots":
     "A <code>new.count</code> a folyamat következő állapotának számlálója. A <code>Process.spawn</code> elindítja, utána ugyanúgy hívhatod, mint bármi mást:",
   "tutorial.processes.result":

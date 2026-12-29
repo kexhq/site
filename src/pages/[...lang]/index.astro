@@ -24,6 +24,7 @@ import {
   SERVER_ERLANG,
   SERVER_GLEAM,
 } from "~/data/landing";
+import { LANGUAGES, LANGUAGE_ROWS } from "~/data/languages";
 
 // The effects story. Each step was checked with kex 0.4.0-rc.7: the second
 // gives checkout.ansi (`kex --colors checkout.kex`), the spec passes.
@@ -471,6 +472,35 @@ const examples = [
         <div class="min-w-0">
           <AgentDemo />
         </div>
+      </div>
+    </section>
+
+    <!-- ===================== LANGUAGES ===================== -->
+    <section id="languages" class="border-t border-[var(--color-line)]">
+      <div class="container-page py-12 sm:py-16">
+        <div class="split">
+          <h2 class="sec-h2"><T id="home.versus.title" /></h2>
+          <p class="sec-lead"><T id="home.versus.lead" a={{ class: "link", href: guide.elixir }} /></p>
+        </div>
+        <div class="versus mt-8" tabindex="0" role="region" aria-label={t("home.versus.title")}>
+          <table>
+            <thead>
+              <tr>
+                <td></td>
+                {LANGUAGES.map((name) => <th scope="col">{name}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {LANGUAGE_ROWS.map(({ label, cells }) => (
+                <tr>
+                  <th scope="row"><T id={label} /></th>
+                  {cells.map((cell) => <td><T id={cell} /></td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="caption mt-6">{t("home.versus.caption", { elixir: "1.20.5" })}</p>
       </div>
     </section>
 
@@ -968,11 +998,67 @@ const examples = [
     box-shadow: 0 2px 0 var(--color-ink);
   }
   .compare .col-head + figure,
-  .compare .col-head + div figure {
+  .compare .others [data-compare-panel] figure {
     margin-top: 16px;
   }
   .compare > :first-child > figure:first-of-type {
     border-color: var(--color-accent);
+  }
+  /* Kex beside the other BEAM languages. On a phone it scrolls sideways
+     under the row names. */
+  .versus {
+    overflow-x: auto;
+  }
+  .versus table {
+    width: 100%;
+    min-width: 46rem;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--detail-size);
+    line-height: 1.4;
+  }
+  .versus :is(th, td) {
+    padding: 11px 16px 11px 0;
+    text-align: left;
+    vertical-align: baseline;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .versus thead th {
+    font: 500 1.25rem/1 var(--font-display);
+    color: var(--color-muted);
+    border-bottom-color: var(--color-line-strong);
+  }
+  .versus thead td {
+    border-bottom-color: var(--color-line-strong);
+  }
+  .versus thead th:nth-child(2) {
+    font-weight: 650;
+    color: var(--color-accent-strong);
+    border-bottom-color: var(--color-accent);
+  }
+  .versus tbody th {
+    width: 28%;
+    font-weight: 400;
+    color: var(--color-muted);
+  }
+  .versus tbody td {
+    color: var(--color-ink-soft);
+  }
+  .versus tbody td:nth-child(2) {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .versus code {
+    font-size: 0.9em;
+  }
+  @media (max-width: 640px) {
+    .versus :is(tbody th, thead td) {
+      position: sticky;
+      left: 0;
+      width: 8.5rem;
+      min-width: 8.5rem;
+      background: var(--color-bg);
+    }
   }
   .compare .vs {
     font: italic 500 1.125rem/1 var(--font-display);
