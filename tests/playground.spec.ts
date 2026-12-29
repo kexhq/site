@@ -560,9 +560,9 @@ for (const [name, code, output] of [
   ["a using", "using Complex\n\nlet size(a: Complex) -> Float = a.abs\n\nmain do\n  IO.printLine(size(Complex.of(3.0, 4.0)))\nend", "5.0"],
   ["a constant", "let ONE = [1]\n\nlet all(n: Integer) -> [Integer] = [n | ONE]\n\nmain do\n  IO.printLine(all(2))\nend", "[2, 1]"],
   ["a trait, with main indented", "trait Named do\n  let label = \"a\"\nend\n  main do\n    IO.printLine(1 + 1)\n  end", "2"],
-  ["main, with an error on line 2", "main do\n  nope(1)\nend", "<stdin>:2:3: runtime error: undefined function: nope"],
-  ["a comment, with an error on line 3", "# hi\nmain do\n  nope(1)\nend", "<stdin>:3:3: runtime error: undefined function: nope"],
-  ["a constant, with an error on line 4", "let ONE = 1\n\nmain do\n  nope(1)\nend", "<stdin>:4:3: runtime error: undefined function: nope"],
+  ["main, with an error on line 2", "main do\n  IO.printLine(1 / 0)\nend", "<stdin>:2:"],
+  ["a comment, with an error on line 3", "# hi\nmain do\n  IO.printLine(1 / 0)\nend", "<stdin>:3:"],
+  ["a constant, with an error on line 4", "let ONE = 1\n\nmain do\n  IO.printLine(1 / 0)\nend", "<stdin>:4:"],
 ] as const) {
   test(`a program can start with ${name}`, async ({ page }) => {
     await page.goto(`/playground#code/start.kex/${LZString.compressToEncodedURIComponent(code)}`);
@@ -738,7 +738,8 @@ end`;
 
   for (const [name, code, error] of [
     ["a syntax error", 'main do\nIO.printLine("a"\nend', "KEXEP-0066"],
-    ["a runtime error", "main do\nnope(1)\nend", "undefined function: nope"],
+    ["a runtime error", "main do\nIO.printLine(1 / 0)\nend", "runtime error"],
+    ["a type error", 'main do\nlet n: Integer = "a"\nend', "2:"],
   ]) {
     test(`and shows ${name} in red, on the screen`, async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 720 });
@@ -762,16 +763,90 @@ test("the editor's completion list is in the editor's font", async ({ page }) =>
 
 test("a runtime error is underlined in the editor until the next edit", async ({ page }) => {
   // The constant puts a line in front of what the interpreter sees.
-  const code = "let ONE = 1\n\nmain do\n  nope(1)\nend";
+  const code = "let ONE = 1\n\nmain do\n  IO.printLine(1 / 0)\nend";
   await page.goto(`/playground#code/x.kex/${LZString.compressToEncodedURIComponent(code)}`);
   await waitForReady(page);
   await page.locator("#pg-run").click();
   const mark = page.locator("#pg-editor .squiggly-error");
   await expect(mark).toHaveCount(1);
-  const [marked, line] = await Promise.all([mark.boundingBox(), page.locator("#pg-editor .view-line", { hasText: "nope" }).boundingBox()]);
+  const [marked, line] = await Promise.all([mark.boundingBox(), page.locator("#pg-editor .view-line", { hasText: "1 / 0" }).boundingBox()]);
   expect(Math.abs(marked!.y - line!.y)).toBeLessThan(line!.height);
   await page.locator("#pg-editor").click();
   await page.keyboard.press("Control+End");
   await page.keyboard.type(" ");
   await expect(mark).toHaveCount(0);
+});
+
+test.describe("/playground checks the program as `kex` does", () => {
+  const PURE = "let hour -> Integer = DateTime.now.hour\n\nmain do\n  IO.printLine(hour)\nend";
+  const open = async (page: Page, code: string) => {
+    await page.goto(`/playground#code/check.kex/${LZString.compressToEncodedURIComponent(code)}`);
+    await waitForReady(page);
+  };
+  const errors = (page: Page) => page.locator("#pg-editor .squiggly-error");
+
+  test("and doesn't run one with an error", async ({ page }) => {
+    await open(page, PURE);
+    await page.locator("#pg-run").click();
+    await expect(page.locator("#pg-output")).toHaveText(
+      "1:35: [KEXEF-0001]: Error, cannot call foul function 'DateTime.now' from pure context",
+    );
+    await expect(page.locator("#pg-output")).toHaveAttribute("data-state", "error");
+    await expect(page.locator("#pg-status")).toHaveText("ready");
+  });
+
+  test("and underlines errors without a run, until they are fixed", async ({ page }) => {
+    await open(page, PURE);
+    await expect(errors(page)).toHaveCount(1);
+    await expect(page.locator("#pg-output")).toHaveAttribute("data-state", "idle");
+    await page.locator("#pg-editor").click();
+    await page.keyboard.press("Control+a");
+    await page.keyboard.insertText(PURE.replace("let hour", "foul hour"));
+    await expect(errors(page)).toHaveCount(0);
+    await page.locator("#pg-run").click();
+    await expect(page.locator("#pg-output")).toHaveText(/^\d+$/);
+  });
+
+  test("and links the hover to the error's page", async ({ page }) => {
+    await open(page, PURE);
+    await expect(errors(page)).toHaveCount(1);
+    await errors(page).hover({ force: true });
+    const hover = page.locator(".monaco-hover", { hasText: "cannot call foul function" });
+    await expect(hover).toBeVisible();
+    await expect(hover.locator("a", { hasText: "KEXEF-0001" })).toBeVisible();
+  });
+
+  test("and underlines the right place after an accent and an emoji", async ({ page }) => {
+    await open(page, 'let twice(n: Integer) -> Integer = n * 2\nlet all = ["á😀", twice("á")]');
+    await expect(errors(page)).toHaveCount(1);
+    const [mark, line] = await Promise.all([errors(page).boundingBox(), page.locator("#pg-editor .view-line").nth(1).boundingBox()]);
+    expect(Math.abs(mark!.y - line!.y)).toBeLessThan(line!.height);
+  });
+
+  test("and checks a program with a compiled block only when it runs", async ({ page }) => {
+    await open(page, `compiled do\n  let TWO = 2\nend\n\n${PURE}`);
+    await page.waitForTimeout(1500);
+    await expect(errors(page)).toHaveCount(0);
+    await page.locator("#pg-run").click();
+    await expect(page.locator("#pg-output")).toContainText("KEXEF-0001");
+    await expect(errors(page)).toHaveCount(1);
+  });
+
+  test("and finds nothing wrong with the examples", async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.goto("/examples");
+    const links = await page.locator('a[href*="/playground#code"]').evaluateAll((all) => [...new Set(all.map((a) => (a as HTMLAnchorElement).href))]);
+    expect(links.length).toBeGreaterThan(10);
+    await page.goto("/playground");
+    await waitForReady(page);
+    const programs = links.map((href) => LZString.decompressFromEncodedURIComponent(href.split("/").pop()!));
+    const found = await page.evaluate(async (all) => {
+      const { Kex } = await new Function("return import('/kex-repl/index.mjs')")();
+      const kex = await Kex.create();
+      const wrong: string[] = [];
+      for (const code of all) for (const d of await kex.check(code)) wrong.push(`${code.slice(0, 40)}: ${d.message}`);
+      return wrong;
+    }, programs);
+    expect(found).toEqual([]);
+  });
 });
