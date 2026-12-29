@@ -44,8 +44,8 @@ export const SHOWCASE: Showcase[] = [
     "title": "home.showcase.traits",
     "source": "examples/traits.kex",
     "blurb": "home.showcase.traitsBlurb",
-    "code": "trait Shape do\n  area :> Float\n  perimeter :> Float\n\n  let describe = \"area=${this.area}\" # default implementation\nend\n\nrecord Circle do\n  radius: Float\nend\n\nmake Circle, implement: Shape do\n  let area = Math.PI * @radius * @radius\n  let perimeter = 2.0 * Math.PI * @radius\nend\n\nmain do\n  let c = Circle { radius: 5.0 }\n  IO.printLine(c.describe)\nend",
-    "output": "area=78.53981633974483"
+    "code": "trait Shape do\n  area :> Float\n  perimeter :> Float\n\n  # default implementation\n  let describe = \"area=${this.area}, perimeter=${this.perimeter}\"\nend\n\nrecord Circle do\n  radius: Float\nend\n\nmake Circle, implement: Shape do\n  let area = Math.PI * @radius * @radius\n  let perimeter = 2.0 * Math.PI * @radius\nend\n\nmain do\n  let c = Circle { radius: 5.0 }\n  IO.printLine(c.describe)\nend",
+    "output": "area=78.53981633974483, perimeter=31.41592653589793"
   },
   {
     "slug": "operators",
