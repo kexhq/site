@@ -48,7 +48,7 @@ const en = {
   "home.kexReadsLikeRuby":
     "Kex is a statically typed multiparadigm language for the BEAM, with an emphasis on functional programming and a syntax similar to Ruby. Pure code and side effects are explicitly separated to make the code more predictable.",
   "home.anOtpServerWhose":
-    "An OTP server whose calls are type-checked. <a>Compare the Elixir and Erlang versions.</a>",
+    "An OTP server whose calls are type-checked. <a>Compare the Elixir, Erlang and Gleam versions.</a>",
   "home.runThisLocallyWith":
     "Run this locally with <a>Rodolfo</a>. A request to <code>/hello/Ada</code> returns <code>Hello, Ada!</code>",
   "home.whyKex": "Why Kex?",
@@ -91,7 +91,7 @@ const en = {
     "The compiler checks more than effects: exhaustive matches, units of measure and <a>regular expression literals</a>, among others. Every diagnostic has a page on <a2>oops.kex.run</a2>.",
   "home.aShoppingListIn": "Typed process support",
   "home.aServingBlockTurns":
-    'A <code>serving</code> block turns a Kex record into an OTP <code>gen_server</code> server with types. Each <code>slot</code> is a message it accepts. The list only takes strings: change <code>"coffee"</code> to <code>42</code> and the Kex version stops compiling. The Elixir and Erlang versions accept it and put a number in the list.',
+    'A <code>serving</code> block turns a Kex record into an OTP <code>gen_server</code> server with types. Each <code>slot</code> is a message it accepts. The list only takes strings: change <code>"coffee"</code> to <code>42</code> and the Kex version stops compiling. The Gleam version refuses it too. The Elixir and Erlang versions accept it and put a number in the list.',
   "home.with42InsteadOf":
     'With <code>42</code> instead of <code>"coffee"</code> (<a>KEXET-0491</a>):',
   "home.theLastLineIs":

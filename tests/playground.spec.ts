@@ -528,10 +528,10 @@ test.describe("Open in Playground links", () => {
     await expect(page.locator('#genserver a[aria-label="Open in Playground"]')).toHaveCount(1);
   });
 
-  test("all three shopping list examples show the same client operations", async ({ page }) => {
+  test("all four shopping list examples show the same client operations", async ({ page }) => {
     await page.goto("/");
     const section = page.locator("#genserver");
-    for (const language of ["kex", "elixir", "erlang"]) {
+    for (const language of ["kex", "elixir", "erlang", "gleam"]) {
       if (language !== "kex") {
         await section.locator(`[data-compare-choice="${language}"]`).click();
       }

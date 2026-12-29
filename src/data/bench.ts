@@ -1,5 +1,5 @@
 /**
- * Kex against Erlang and Elixir, from bench.kex.run's raw session data.
+ * Kex against Erlang, Elixir and Gleam, from bench.kex.run's raw session data.
  *
  * Read from GitHub at build time (like `latestRelease`), so the daily deploy
  * carries the night's session without anyone editing copy. The numbers use
@@ -12,6 +12,10 @@
  *   of variation) is unreliable and is never the headline.
  *
  * The suite figure is the geometric mean of the benchmark ratios.
+ *
+ * Gleam joined the suite after the others, so older sessions lack it. It
+ * counts in a session only when every benchmark has it, so its average covers
+ * the same programs as the others'.
  */
 
 const RESULTS_API = "https://api.github.com/repos/kexhq/bench/contents/results";
@@ -23,15 +27,20 @@ const TREND_SESSIONS = 14;
 const MAX_CONTROL_SPREAD = 0.03;
 const PROCESS_TIMED = new Set(["startup"]);
 
-export type Rival = "erlang" | "elixir";
+export type Rival = "erlang" | "elixir" | "gleam";
 /** The first is what the chart shows until the visitor picks another. */
-export const RIVALS: Rival[] = ["elixir", "erlang"];
+const RIVALS: Rival[] = ["elixir", "erlang", "gleam"];
+
+/** The rivals a session measured. */
+export const rivalsIn = (session: SessionSummary): Rival[] =>
+  RIVALS.filter((rival) => session[rival] !== undefined);
 
 export interface BenchmarkRatio {
   benchmark: string;
   /** kex time / rival time: below 1 means Kex is faster. */
   erlang: number;
   elixir: number;
+  gleam?: number;
 }
 
 export interface SessionSummary {
@@ -41,6 +50,7 @@ export interface SessionSummary {
   /** Geometric mean over the suite of kex / rival. */
   erlang: number;
   elixir: number;
+  gleam?: number;
   benchmarks: BenchmarkRatio[];
 }
 
@@ -48,7 +58,7 @@ export interface BenchData {
   /** The newest reliable session. */
   latest: SessionSummary;
   /** Reliable sessions, oldest first, ending with `latest`. */
-  trend: { date: string; erlang: number; elixir: number }[];
+  trend: { date: string; erlang: number; elixir: number; gleam?: number }[];
   live: boolean;
 }
 
@@ -105,9 +115,10 @@ export function summarize(data: Session): SessionSummary | undefined {
   const benchmarks = names.flatMap((benchmark) => {
     const erlang = ratio(benchmark, "erlang");
     const elixir = ratio(benchmark, "elixir");
-    return erlang && elixir ? [{ benchmark, erlang, elixir }] : [];
+    return erlang && elixir ? [{ benchmark, erlang, elixir, gleam: ratio(benchmark, "gleam") }] : [];
   });
   if (benchmarks.length === 0) return undefined;
+  const gleam = benchmarks.flatMap((b) => b.gleam ?? []);
 
   const version =
     data.implementations.find((i) => i.implementation === "kex@head")?.version ?? "";
@@ -117,6 +128,7 @@ export function summarize(data: Session): SessionSummary | undefined {
     reliable: controlSpread !== undefined && controlSpread <= MAX_CONTROL_SPREAD,
     erlang: geomean(benchmarks.map((b) => b.erlang)),
     elixir: geomean(benchmarks.map((b) => b.elixir)),
+    gleam: gleam.length === benchmarks.length ? geomean(gleam) : undefined,
     benchmarks,
   };
 }
@@ -164,7 +176,7 @@ async function load(): Promise<BenchData> {
   if (!latest) throw new Error("no reliable session");
   return {
     latest,
-    trend: sessions.map(({ date, erlang, elixir }) => ({ date, erlang, elixir })),
+    trend: sessions.map(({ date, erlang, elixir, gleam }) => ({ date, erlang, elixir, gleam })),
     live: true,
   };
 }

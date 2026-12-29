@@ -1,16 +1,18 @@
 ---
 /**
- * Kex's speed against Erlang and Elixir, from bench.kex.run's latest reliable
+ * Kex's speed against Erlang, Elixir and Gleam, from bench.kex.run's latest reliable
  * session (see src/data/bench.ts). Two stat tiles carry the suite geomean and
  * its trend; below them one diverging row per benchmark, on a log scale
  * centred on "same speed". Each row is labelled, so the rows are also the
  * table view; hover or focus adds the other runtime's figure.
  */
-import { benchData, BENCH_SITE, RIVALS, speedPhrase, type Rival } from "~/data/bench";
+import { benchData, BENCH_SITE, rivalsIn, speedPhrase, type Rival } from "~/data/bench";
 import T from "~/components/T.astro";
 import { i18n } from "~/i18n";
 
-const { t, locale } = i18n(Astro.url);
+const { t: translate, locale } = i18n(Astro.url);
+// Hungarian puts "az" before Erlang and Elixir, but "a" before Gleam.
+const t: typeof translate = (...args) => translate(...args).replace(/\baz Gleam/g, "a Gleam");
 
 interface Props {
   /** Show the two headline tiles with their trend lines. */
@@ -18,7 +20,8 @@ interface Props {
 }
 const { tiles = true } = Astro.props;
 const { latest, trend } = await benchData();
-const NAMES: Record<Rival, string> = { erlang: "Erlang", elixir: "Elixir" };
+const NAMES: Record<Rival, string> = { erlang: "Erlang", elixir: "Elixir", gleam: "Gleam" };
+const rivals = rivalsIn(latest);
 
 /** Speedup: how many times faster Kex is (rival time / kex time). */
 const speedup = (ratio: number) => 1 / ratio;
@@ -31,39 +34,43 @@ const times = (ratio: number) => {
   return `${shown}× ${s >= 1 ? t("bench.faster") : t("bench.slower")}`;
 };
 
-// One scale for both rivals, so switching does not rescale the bars.
+// One scale for every rival, so switching does not rescale the bars.
 const extent = Math.max(
-  ...latest.benchmarks.flatMap((b) => RIVALS.map((r) => Math.abs(Math.log2(b[r])))),
+  ...latest.benchmarks.flatMap((b) => rivals.map((r) => Math.abs(Math.log2(b[r]!)))),
 );
 const half = 50; // percent of the track on each side of "same speed"
 const barWidth = (ratio: number) => (Math.abs(Math.log2(ratio)) / extent) * half;
 
 const rows = (rival: Rival) =>
-  [...latest.benchmarks].sort((a, b) => a[rival] - b[rival]);
+  [...latest.benchmarks].sort((a, b) => a[rival]! - b[rival]!);
 
 // Sparkline: speedup over the trend sessions, "same speed" as a hairline.
 const W = 220, H = 56, PAD = 6;
-const allSpeedups = trend.flatMap((t) => RIVALS.map((r) => speedup(t[r])));
+/** The sessions that measured `rival`; all share the last one's date. */
+const trendOf = (rival: Rival) =>
+  trend.flatMap((s) => (s[rival] === undefined ? [] : [{ date: s.date, ratio: s[rival] }]));
+const allSpeedups = rivals.flatMap((r) => trendOf(r).map((s) => speedup(s.ratio)));
 const lo = Math.min(1, ...allSpeedups) * 0.95;
 const hi = Math.max(1, ...allSpeedups) * 1.05;
-const sx = (i: number) => PAD + (i * (W - 2 * PAD)) / Math.max(1, trend.length - 1);
+const sx = (i: number, count: number) => PAD + (i * (W - 2 * PAD)) / Math.max(1, count - 1);
 const sy = (v: number) => H - PAD - ((v - lo) / (hi - lo)) * (H - 2 * PAD);
 const line = (rival: Rival) =>
-  trend.map((t, i) => `${i ? "L" : "M"}${sx(i).toFixed(1)} ${sy(speedup(t[rival])).toFixed(1)}`).join(" ");
+  trendOf(rival).map((s, i, all) => `${i ? "L" : "M"}${sx(i, all.length).toFixed(1)} ${sy(speedup(s.ratio)).toFixed(1)}`).join(" ");
 const shortDate = (d: string) =>
   new Date(`${d}T00:00:00Z`).toLocaleDateString(locale.tag, { month: "short", day: "numeric", timeZone: "UTC" });
 ---
 <div class="bench" data-bench>
   <div class="bench-filter" role="group" aria-label={t("bench.compareKexWith")}>
     <span><T id="bench.comparedWith" /></span>
-    {RIVALS.map((rival, i) => (
+    {rivals.map((rival, i) => (
       <button type="button" data-rival-choice={rival} aria-pressed={i === 0 ? "true" : "false"}>{NAMES[rival]}</button>
     ))}
   </div>
 
   {tiles && <div class="bench-tiles">
-    {RIVALS.map((rival, i) => {
-      const phrase = speedPhrase(latest[rival]);
+    {rivals.map((rival, i) => {
+      const phrase = speedPhrase(latest[rival]!);
+      const trend = trendOf(rival);
       const last = trend.length - 1;
       return (
         <div class="bench-tile" data-rival-tile={rival} data-active={i === 0 ? "true" : "false"}>
@@ -74,17 +81,17 @@ const shortDate = (d: string) =>
             <svg class="bench-spark" viewBox={`0 0 ${W} ${H}`} role="img"
               aria-label={t("bench.trend", {
                 rival: NAMES[rival], n: trend.length,
-                first: times(trend[0][rival]), firstDate: shortDate(trend[0].date),
-                last: times(trend[last][rival]), lastDate: shortDate(trend[last].date),
+                first: times(trend[0].ratio), firstDate: shortDate(trend[0].date),
+                last: times(trend[last].ratio), lastDate: shortDate(trend[last].date),
               })}>
               <line class="spark-par" x1={PAD} x2={W - PAD} y1={sy(1)} y2={sy(1)} />
-              <text class="spark-par-label" x={W - PAD} y={sy(1) + (speedup(trend[last][rival]) >= 1 ? 12 : -5)} text-anchor="end">{t("bench.sameSpeed")}</text>
+              <text class="spark-par-label" x={W - PAD} y={sy(1) + (speedup(trend[last].ratio) >= 1 ? 12 : -5)} text-anchor="end">{t("bench.sameSpeed")}</text>
               <path class="spark-line" d={line(rival)} />
-              <circle class="spark-now" cx={sx(last)} cy={sy(speedup(trend[last][rival]))} r="4" />
+              <circle class="spark-now" cx={sx(last, trend.length)} cy={sy(speedup(trend[last].ratio))} r="4" />
               {trend.map((t, j) => (
-                <rect class="spark-hit" x={sx(j) - (W - 2 * PAD) / Math.max(1, trend.length - 1) / 2} y="0"
+                <rect class="spark-hit" x={sx(j, trend.length) - (W - 2 * PAD) / Math.max(1, trend.length - 1) / 2} y="0"
                   width={(W - 2 * PAD) / Math.max(1, trend.length - 1)} height={H}
-                  data-tip={`${shortDate(t.date)}: ${times(t[rival])}`} />
+                  data-tip={`${shortDate(t.date)}: ${times(t.ratio)}`} />
               ))}
             </svg>
           )}
@@ -94,12 +101,12 @@ const shortDate = (d: string) =>
     })}
   </div>}
 
-  {RIVALS.map((rival, i) => (
+  {rivals.map((rival, i) => (
     <div class="bench-rows" data-rival-rows={rival} hidden={i !== 0}>
       <div class="bench-axis" aria-hidden="true"><span><T id="bench.slower" /></span><span><T id="bench.sameSpeed" /></span><span><T id="bench.faster" /></span></div>
       <ul aria-label={t("bench.kexAgainstRivalPer", { rival: NAMES[rival] })}>
         {[{ ...latest, benchmark: t("bench.average") }, ...rows(rival)].map((b, n) => {
-          const r = b[rival];
+          const r = b[rival]!;
           const other: Rival = rival === "erlang" ? "elixir" : "erlang";
           const faster = r < 1;
           const w = barWidth(r);
@@ -167,7 +174,7 @@ const shortDate = (d: string) =>
   .bench-filter > span { margin-right: 8px; }
   .bench-filter button { padding: 7px 13px; border: 1px solid var(--color-line-strong); border-radius: 4px; color: var(--color-ink-soft); cursor: pointer; }
   .bench-filter button[aria-pressed="true"] { background: var(--color-accent); border-color: var(--color-accent); color: var(--pressed-ink); }
-  .bench-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--color-line); border: 1px solid var(--color-line); border-radius: 8px; overflow: hidden; }
+  .bench-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1px; background: var(--color-line); border: 1px solid var(--color-line); border-radius: 8px; overflow: hidden; }
   .bench-tile { background: var(--tile); padding: 26px 28px 20px; transition: background .2s; }
   .bench-tile[data-active="true"] { background: var(--tile-active); }
   .bench-tile-label { font: 12px var(--font-mono); color: var(--color-muted); letter-spacing: .04em; }

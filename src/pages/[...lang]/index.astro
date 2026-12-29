@@ -22,6 +22,7 @@ import {
   SERVER_KEX,
   SERVER_ELIXIR,
   SERVER_ERLANG,
+  SERVER_GLEAM,
 } from "~/data/landing";
 
 // The effects story. Each step was checked with kex 0.4.0-rc.7: the second
@@ -380,6 +381,13 @@ const examples = [
               >
                 Elixir
               </button>
+              <button
+                type="button"
+                data-compare-choice="gleam"
+                aria-pressed="false"
+              >
+                Gleam
+              </button>
             </div>
           </div>
           <div data-compare-panel="erlang">
@@ -395,6 +403,14 @@ const examples = [
               code={SERVER_ELIXIR}
               lang="elixir"
               file="shopping_list.exs"
+              openInPlayground={null}
+            />
+          </div>
+          <div data-compare-panel="gleam" hidden>
+            <Code
+              code={SERVER_GLEAM}
+              lang="gleam"
+              file="shopping_list.gleam"
               openInPlayground={null}
             />
           </div>
