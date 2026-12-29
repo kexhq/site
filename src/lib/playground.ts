@@ -28,6 +28,20 @@ const nativeImport: (specifier: string) => Promise<any> = new Function(
   "return import(specifier)",
 ) as (specifier: string) => Promise<any>;
 
+/** What the package's `check` answers, as `kex -C --json` in the terminal. */
+interface KexDiagnostic {
+  severity: "error" | "warning";
+  file: string;
+  line: number;
+  column: number;
+  message: string;
+  code?: string;
+  url?: string;
+  startOffset?: number;
+  endOffset?: number;
+  labels?: (Pick<KexDiagnostic, "file" | "line" | "column" | "startOffset" | "endOffset"> & { message: string })[];
+}
+
 export interface PlaygroundHandle {
   destroy(): void;
   /** Runs the current buffer through the interpreter, replaces the output pane. */
@@ -208,6 +222,7 @@ export async function mountPlayground(
   let suppressNextEdit = false;
   editor.onDidChangeModelContent(() => {
     markErrors("");
+    checkSoon();
     if (suppressNextEdit) {
       suppressNextEdit = false;
       return;
@@ -221,6 +236,63 @@ export async function mountPlayground(
   });
 
   opts.statusEl.textContent = tc("client.ready");
+
+  // From where a diagnostic says it is to where it ends, or to the end of the
+  // word there. `check` counts offsets as JavaScript does.
+  const rangeOf = (at: Pick<KexDiagnostic, "line" | "column" | "startOffset" | "endOffset">) => {
+    const model = editor.getModel()!;
+    const start = at.startOffset === undefined
+      ? model.validatePosition({ lineNumber: at.line, column: at.column })
+      : model.getPositionAt(at.startOffset);
+    let end = at.endOffset === undefined ? start : model.getPositionAt(at.endOffset);
+    if (end.lineNumber === start.lineNumber && end.column === start.column) {
+      end = { lineNumber: start.lineNumber, column: model.getWordAtPosition(start)?.endColumn ?? start.column + 1 } as typeof end;
+    }
+    return {
+      startLineNumber: start.lineNumber,
+      startColumn: start.column,
+      endLineNumber: end.lineNumber,
+      endColumn: end.column,
+    };
+  };
+
+  const markDiagnostics = (found: KexDiagnostic[]) => {
+    const model = editor.getModel()!;
+    const here = (at: { file: string }) => at.file === "<stdin>";
+    monaco.editor.setModelMarkers(model, "kex-check", found.filter(here).map((d) => ({
+      ...rangeOf(d),
+      severity: d.severity === "error" ? monaco.MarkerSeverity.Error : monaco.MarkerSeverity.Warning,
+      message: d.message,
+      code: d.code && d.url ? { value: d.code, target: monaco.Uri.parse(d.url) } : d.code,
+      relatedInformation: d.labels?.filter(here).map((label) => ({
+        ...rangeOf(label),
+        resource: model.uri,
+        message: label.message,
+      })),
+    })));
+  };
+
+  // Checks the program once typing pauses. One with a `compiled` block is only
+  // checked by Run: checking runs the block, and a half-written one could keep
+  // the page busy.
+  let checkTimer: ReturnType<typeof setTimeout> | null = null;
+  const checkSoon = () => {
+    if (checkTimer) clearTimeout(checkTimer);
+    checkTimer = setTimeout(async () => {
+      checkTimer = null;
+      const src = editor.getValue();
+      if (src.trim().length === 0 || /\bcompiled\b/.test(src)) return markDiagnostics([]);
+      // A program is running; the next session comes after it.
+      if (!next) return checkSoon();
+      try {
+        const found = await (await next).kex.check(src);
+        if (editor.getModel() && editor.getValue() === src) markDiagnostics(found);
+      } catch {
+        // Run shows what is wrong with the interpreter.
+      }
+    }, 400);
+  };
+  checkSoon();
 
   // Underlines the places an output names, as `<stdin>:2:3: message`.
   const markErrors = (out: string) => {
@@ -262,6 +334,18 @@ export async function mountPlayground(
     next = null;
     try {
       const { kex: session, printed } = await taken;
+      // Refused as `kex` refuses it in the terminal: with an error, it doesn't run.
+      const found: KexDiagnostic[] = await session.check(src);
+      markDiagnostics(found);
+      const errors = found.filter((d) => d.severity === "error");
+      if (errors.length > 0) {
+        renderOutput(errors.map((d) =>
+          `${d.file === "<stdin>" ? "" : `${d.file}:`}${d.line}:${d.column}: ${d.code ? `[${d.code}]: ` : ""}Error, ${d.message}`,
+        ).join("\n"), true);
+        editor.revealLineInCenterIfOutsideViewport(errors[0].line);
+        opts.statusEl.textContent = tc("client.ready");
+        return;
+      }
       const [imports, program] = splitUsing(src);
       if (imports) await session.eval(imports);
       const [source, shift] = startWithDefinition(program);
@@ -311,6 +395,7 @@ export async function mountPlayground(
 
   const destroy = () => {
     if (editTimer) clearTimeout(editTimer);
+    if (checkTimer) clearTimeout(checkTimer);
     next?.then(({ kex }) => kex.destroy()).catch(() => {});
     editor.dispose();
   };
