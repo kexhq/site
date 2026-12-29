@@ -99,7 +99,7 @@ function splitUsing(src: string): [imports: string, program: string] {
  * on a line of its own, which `shift` takes off the line numbers again.
  */
 function startWithDefinition(program: string): [program: string, shift: number] {
-  if (!/^main\b/m.test(program) || /^(foul|module|type|record|make)\b/.test(program)) return [program, 0];
+  if (!/^[ \t]*main\b/m.test(program) || /^(foul|module|type|record|make)\b/.test(program)) return [program, 0];
   const start = "foul playgroundStart() = ()";
   if (/^\s*(#.*)?(\n|$)/.test(program)) return [program.replace(/^.*/, start), 0];
   return [`${start}\n${program}`, 1];
@@ -155,13 +155,29 @@ export async function mountPlayground(
     nativeImport("/kex-repl/index.mjs").then((m: any) => m),
   ]);
 
-  // What the program prints, in order. eval() returns stdout only, and
-  // IO.inspect writes to stderr.
-  let printed: { text: string; err: boolean }[] = [];
-  const session = await Kex.create({
-    print: (text: string) => printed.push({ text, err: false }),
-    printErr: (text: string) => printed.push({ text, err: true }),
-  });
+  const createSession = async () => {
+    // What the program prints, in order. eval() returns stdout only, and
+    // IO.inspect writes to stderr.
+    const printed: { text: string; err: boolean }[] = [];
+    const kex = await Kex.create({
+      print: (text: string) => printed.push({ text, err: false }),
+      printErr: (text: string) => printed.push({ text, err: true }),
+    });
+    return { kex, printed };
+  };
+  // Every run gets a session of its own: a session keeps the functions of a
+  // `make` block, so an edited one would go on running as it was. Creating
+  // one takes most of a second, so the next is made ahead of time.
+  let next: ReturnType<typeof createSession> | null = createSession();
+  await next;
+  const prepareNext = () => {
+    if (next) return;
+    const made = (next = createSession());
+    // If that fails, the next run tries again and shows the error.
+    made.catch(() => {
+      if (next === made) next = null;
+    });
+  };
 
   const editor = monaco.editor.create(opts.editorContainer, {
     value: opts.initialCode,
@@ -191,6 +207,7 @@ export async function mountPlayground(
   let editTimer: ReturnType<typeof setTimeout> | null = null;
   let suppressNextEdit = false;
   editor.onDidChangeModelContent(() => {
+    markErrors("");
     if (suppressNextEdit) {
       suppressNextEdit = false;
       return;
@@ -204,6 +221,27 @@ export async function mountPlayground(
   });
 
   opts.statusEl.textContent = tc("client.ready");
+
+  // Underlines the places an output names, as `<stdin>:2:3: message`.
+  const markErrors = (out: string) => {
+    const model = editor.getModel()!;
+    const markers = [...out.matchAll(/<stdin>:(\d+):(\d+): (.*)/g)].flatMap(([, l, c, message]) => {
+      const lineNumber = Number(l);
+      if (lineNumber < 1 || lineNumber > model.getLineCount()) return [];
+      const column = Math.min(Number(c), model.getLineMaxColumn(lineNumber));
+      const word = model.getWordAtPosition({ lineNumber, column });
+      return [{
+        severity: monaco.MarkerSeverity.Error,
+        message,
+        startLineNumber: lineNumber,
+        startColumn: column,
+        endLineNumber: lineNumber,
+        endColumn: word?.endColumn ?? column + 1,
+      }];
+    });
+    monaco.editor.setModelMarkers(model, "kex", markers);
+    if (markers[0]) editor.revealLineInCenterIfOutsideViewport(markers[0].startLineNumber);
+  };
 
   const renderOutput = (text: string, isError = false) => {
     const stripped = stripAnsi(text).replace(/\n$/, "");
@@ -220,8 +258,10 @@ export async function mountPlayground(
       return;
     }
     opts.statusEl.textContent = tc("client.running");
+    const taken = next ?? createSession();
+    next = null;
     try {
-      printed = [];
+      const { kex: session, printed } = await taken;
       const [imports, program] = splitUsing(src);
       if (imports) await session.eval(imports);
       const [source, shift] = startWithDefinition(program);
@@ -229,15 +269,19 @@ export async function mountPlayground(
       // The interpreter routes compile-time / parse errors through the same
       // result channel, so we can't reliably tell success from failure by
       // return value alone. Treat anything that looks like a kex error
-      // report (a line beginning with "error:" or "Error") as the error
+      // report (a line beginning with "error:", "Error" or "[KEXEP-0066]: Error") as the error
       // state purely for pane coloring.
       const looksLikeError =
-        /(^|\n)\s*(error|Error|ParseError|TypeError)\b/.test(stripAnsi(out));
+        /(^|\n)\s*(\[KEX\w+-\d+\]: )?(error|Error|ParseError|TypeError)\b/.test(stripAnsi(out));
       renderOutput(out, looksLikeError);
+      markErrors(looksLikeError ? stripAnsi(out) : "");
       opts.statusEl.textContent = tc("client.ready");
     } catch (err) {
       renderOutput(String(err instanceof Error ? err.message : err), true);
       opts.statusEl.textContent = tc("client.error");
+    } finally {
+      taken.then(({ kex }) => kex.destroy()).catch(() => {});
+      prepareNext();
     }
   };
 
@@ -267,7 +311,7 @@ export async function mountPlayground(
 
   const destroy = () => {
     if (editTimer) clearTimeout(editTimer);
-    session.destroy();
+    next?.then(({ kex }) => kex.destroy()).catch(() => {});
     editor.dispose();
   };
 
