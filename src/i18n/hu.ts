@@ -183,6 +183,7 @@ const hu: Record<Key, string> = {
   "home.versus.year2014": "2014 óta",
   "home.versus.the1990s": "Az 1990-es évek óta",
   "home.fasterThanErlangAnd": "Átlagosan gyorsabb, mint az Erlang és az Elixir",
+  "home.fasterThanErlangElixirAndGleam": "Átlagosan gyorsabb, mint az Erlang, az Elixir és a Gleam",
   "home.averagedOverTheWhole":
     "Az összes program átlagában. A {n} programból {slower} még lassabb, mint Elixirben; ezek a grafikon alján vannak.",
   "home.readTheOverview": "Áttekintés (angolul)",

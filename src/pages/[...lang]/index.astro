@@ -63,6 +63,9 @@ const release = await latestRelease();
 const bench = await benchData();
 const vsErlang = speedPhrase(bench.latest.erlang);
 const vsElixir = speedPhrase(bench.latest.elixir);
+// Gleam is missing from a session that did not run it on every program.
+const fasterThanGleam =
+  bench.latest.gleam !== undefined && speedPhrase(bench.latest.gleam).word === "faster";
 const slowerThanElixir = bench.latest.benchmarks.filter(
   (b) => b.elixir >= 1.03,
 ).length;
@@ -510,7 +513,7 @@ const examples = [
         <div>
           <h2 class="sec-h2">
             {vsErlang.word === "faster" && vsElixir.word === "faster"
-              ? t("home.fasterThanErlangAnd")
+              ? t(fasterThanGleam ? "home.fasterThanErlangElixirAndGleam" : "home.fasterThanErlangAnd")
               : t("home.benchmarks")}
           </h2>
           {slowerThanElixir > 0 && (

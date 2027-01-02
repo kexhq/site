@@ -174,6 +174,7 @@ const en = {
   "home.versus.year2014": "2014",
   "home.versus.the1990s": "The 1990s",
   "home.fasterThanErlangAnd": "Faster than Erlang and Elixir, on average",
+  "home.fasterThanErlangElixirAndGleam": "Faster than Erlang, Elixir and Gleam, on average",
   "home.averagedOverTheWhole":
     "Averaged over the whole suite. {slower} of the {n} programs are still slower than in Elixir; they're at the bottom of the chart.",
   "home.readTheOverview": "Read the overview",
